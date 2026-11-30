@@ -29,6 +29,14 @@ function formatearFecha(iso) {
 }
 
 const SLO_DISPONIBILIDAD = 99
+const ULTIMO_REGISTRO_MINUTOS = 15
+
+function minutosDesde(iso) {
+  if (!iso) return null
+  const fecha = new Date(iso)
+  if (Number.isNaN(fecha.getTime())) return null
+  return (Date.now() - fecha.getTime()) / 60000
+}
 
 function TarjetaKpi({ etiqueta, valor, detalle, alerta }) {
   return (
@@ -73,8 +81,13 @@ function Monitoreo() {
   const [exportando, setExportando] = useState(false)
   const [error, setError] = useState('')
 
+  const minutosSinRegistros = minutosDesde(kpis?.ultimoRegistroEn)
+  const datosDetenidos =
+    minutosSinRegistros !== null && minutosSinRegistros > ULTIMO_REGISTRO_MINUTOS
+
   const cargar = async () => {
     setError('')
+    setCargando(true)
     try {
       const datos = await obtenerRegistros()
       setRegistros(datos.registros)
@@ -122,19 +135,27 @@ function Monitoreo() {
     <Stack spacing={3}>
       <EncabezadoPagina
         titulo="Monitoreo"
-        descripcion="Registros reales de acceso: quién entró, a qué ruta, con qué estatus y a qué hora. Forma parte de los SLI del SLA."
+        descripcion="Registros reales de acceso: quién entró, a qué ruta, con qué estatus y a qué hora. Forma parte de los SLI del SLA. Se muestran los últimos 1000 registros de la API."
       >
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
           <Button variant="outlined" onClick={cargar} disabled={cargando}>
             Actualizar
           </Button>
           <Button variant="contained" onClick={exportar} disabled={exportando}>
-            {exportando ? 'Exportando…' : 'Exportar CSV'}
+            {exportando ? 'Exportando…' : 'Exportar CSV (1000)'}
           </Button>
         </Stack>
       </EncabezadoPagina>
 
       {error && <Alert severity="error">{error}</Alert>}
+
+      {datosDetenidos && (
+        <Alert severity="warning">
+          El último registro es de hace {Math.round(minutosSinRegistros)} minutos.
+          El archivo de logs pudo dejar de escribirse: revise el espacio en disco
+          del servidor.
+        </Alert>
+      )}
 
       {kpis && kpis.total > 0 && (
         <Box
@@ -164,7 +185,11 @@ function Monitoreo() {
           <TarjetaKpi
             etiqueta="ERRORES 5XX"
             valor={kpis.errores5xx}
-            detalle={kpis.errores5xx === 0 ? 'Sin fallas del servidor' : 'Revisar registro'}
+            detalle={
+              kpis.errores4xx > 0
+                ? `${kpis.errores4xx} respuestas 4xx aparte`
+                : 'Sin fallas del servidor'
+            }
             alerta={kpis.errores5xx > 0}
           />
           <TarjetaKpi
