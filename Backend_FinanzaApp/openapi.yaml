@@ -3124,6 +3124,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /soporte/tickets/{idTicket}/catalogar:
+    post:
+      tags:
+        - Soporte
+      summary: Catalogar un reporte de ayuda
+      description: >-
+        Asigna categoría y/o prioridad al ticket. Solo el personal con rol
+        ADMIN o TRABAJADOR. Un ticket cerrado ya no se puede catalogar.
+      operationId: catalogarTicket
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: idTicket
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoria:
+                  type: string
+                  enum:
+                    - GENERAL
+                    - CUENTA
+                    - CARTERA
+                    - PAGOS
+                    - ERROR
+                    - OTRO
+                  example: PAGOS
+                prioridad:
+                  type: string
+                  enum:
+                    - BAJA
+                    - MEDIA
+                    - ALTA
+                    - URGENTE
+                  example: ALTA
+      responses:
+        '200':
+          description: Ticket catalogado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketRespuesta'
+        '400':
+          description: Categoría o prioridad inválida, o sin campos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Token no proporcionado o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Solo el personal con rol ADMIN o TRABAJADOR puede catalogar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El ticket no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: El ticket está cerrado o eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: No se pudo catalogar el ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /soporte/tickets/{idTicket}/cerrar:
     post:
       tags:

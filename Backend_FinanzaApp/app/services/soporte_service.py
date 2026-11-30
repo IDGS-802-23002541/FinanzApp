@@ -284,6 +284,10 @@ def catalogar_ticket(id_ticket, datos):
     if ticket.estado == "ELIMINADO":
         return {"ok": False, "mensaje": "El ticket fue eliminado."}, 409
 
+    # CA2: un ticket cerrado queda de solo lectura.
+    if ticket.estado == "CERRADO":
+        return {"ok": False, "mensaje": "El ticket está cerrado."}, 409
+
     cambios, error = _validar_catalogo(datos)
     if error:
         return {"ok": False, "mensaje": error}, 400
@@ -332,6 +336,10 @@ def crear_respuesta(id_ticket, datos):
     ticket, error = _buscar_ticket(id_ticket)
     if error:
         return error
+
+    # CA2: no se responde un ticket cerrado (queda de solo lectura).
+    if ticket.estado == "CERRADO":
+        return {"ok": False, "mensaje": "El ticket está cerrado."}, 409
 
     respuesta = RespuestaTicket(
         ticketId=ticket.idTicket,
@@ -501,6 +509,17 @@ def cerrar_ticket(id_ticket, datos):
                 AsignacionTicket.esActual == db.true(),
             )
         ).scalar_one_or_none()
+
+        # CA3: el trabajador solo cierra lo asignado a él; el admin, cualquiera.
+        if (
+            current_user.rolGlobal == "TRABAJADOR"
+            and (actual is None or actual.trabajadorId != current_user.idUsuario)
+        ):
+            return {
+                "ok": False,
+                "mensaje": "Solo puedes cerrar los tickets asignados a ti.",
+            }, 403
+
         if actual is not None and observaciones:
             actual.observaciones = observaciones
 
