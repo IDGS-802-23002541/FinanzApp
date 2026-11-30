@@ -154,15 +154,14 @@ def test_calcular_proxima_ejecucion_rechaza_frecuencia_desconocida():
         pago_service.calcular_proxima_ejecucion(date(2026, 12, 1), "BIMESTRAL")
 
 
-def test_colaborador_puede_editar(monkeypatch):
+def test_colaborador_no_puede_editar(monkeypatch):
     monkeypatch.setattr(
         pago_service,
         "_pago_y_membresia",
         lambda id_pago: (PagoFalso(), MiembroFalso(rol="COLABORADOR"), None),
     )
-    # Con un cuerpo vacío el permiso se pasa y falla la validacion, no el rol.
-    payload, status = pago_service.editar(4, {})
-    assert status == 400
+    payload, status = pago_service.editar(4, {"nombre": "Otro"})
+    assert status == 403
     assert payload["ok"] is False
 
 

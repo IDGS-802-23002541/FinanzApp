@@ -83,6 +83,13 @@ def crear(datos):
 
     if membresia is None:
         return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    if membresia.rol != "ADMIN":
+        return {
+            "ok": False,
+            "mensaje": (
+                "Solo el propietario de la cartera puede crear pagos recurrentes."
+            ),
+        }, 403
 
     cambios, error = _validar(datos)
     if error:
@@ -208,9 +215,16 @@ def listar(cartera_id=None, estado=None, pagina="1", por_pagina="20"):
 
 
 def editar(id_pago, datos):
-    pago, _, error = _pago_y_membresia(id_pago)
+    pago, membresia, error = _pago_y_membresia(id_pago)
     if error:
         return error
+    if membresia.rol != "ADMIN":
+        return {
+            "ok": False,
+            "mensaje": (
+                "Solo el propietario de la cartera puede editar pagos recurrentes."
+            ),
+        }, 403
 
     cambios, error = _validar(datos, pago)
     if error:
@@ -244,9 +258,16 @@ def editar(id_pago, datos):
 
 
 def eliminar(id_pago):
-    pago, _, error = _pago_y_membresia(id_pago)
+    pago, membresia, error = _pago_y_membresia(id_pago)
     if error:
         return error
+    if membresia.rol != "ADMIN":
+        return {
+            "ok": False,
+            "mensaje": (
+                "Solo el propietario de la cartera puede cancelar pagos recurrentes."
+            ),
+        }, 403
 
     pago.estado = "CANCELADO"
 
