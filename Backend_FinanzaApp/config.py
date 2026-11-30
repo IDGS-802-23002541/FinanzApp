@@ -23,6 +23,12 @@ class Config:
     EMAIL_CONNECTION_STRING = os.getenv("EMAIL_CONNECTION_STRING")
     EMAIL_REMITENTE = os.getenv("EMAIL_REMITENTE")
 
+    # Orígenes que pueden llamar a la API desde el navegador (Vite dev/preview).
+    CORS_ORIGENES = os.getenv(
+        "CORS_ORIGENES",
+        "http://localhost:5173,http://localhost:4173",
+    )
+    
     DB_SERVER = os.getenv("DB_SERVER")
     DB_PORT = os.getenv("DB_PORT", "1433")
     DB_NAME = os.getenv("DB_NAME")

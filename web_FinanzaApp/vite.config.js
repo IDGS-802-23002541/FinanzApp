@@ -75,4 +75,17 @@ export default defineConfig({
       '/admin': api(),
     },
   },
+  preview: {
+    proxy: {
+      '/auth': api(),
+      '/carteras': api(),
+      '/reportes': api(),
+      '/comentarios': api(),
+      '/transacciones': api(),
+      '/pagos-recurrentes': api(),
+      '/soporte': api(),
+      '/admin': api(),
+      '/notificaciones': api(),
+    },
+  },
 })

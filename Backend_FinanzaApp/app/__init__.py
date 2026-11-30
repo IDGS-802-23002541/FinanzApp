@@ -9,7 +9,7 @@ a la base de datos SQL Server mediante SQLAlchemy y registrar los modelos y ruta
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, g, jsonify, send_from_directory
+from flask import Flask, g, jsonify, send_from_directory, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -24,6 +24,33 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
     configurar_logs(app)
+
+     # CORS solo para los orígenes de desarrollo configurados. En producción el
+    # SPA lo sirve este mismo Flask (wwwroot), así que no hace falta CORS.
+    origenes = {
+        origen.strip()
+        for origen in app.config.get("CORS_ORIGENES", "").split(",")
+        if origen.strip()
+    }
+
+    @app.before_request
+    def responder_preflight():
+        if request.method == "OPTIONS" and request.headers.get("Origin") in origenes:
+            return "", 204
+
+    @app.after_request
+    def agregar_cors(respuesta):
+        origen = request.headers.get("Origin")
+        if origen in origenes:
+            respuesta.headers["Access-Control-Allow-Origin"] = origen
+            respuesta.headers["Access-Control-Allow-Headers"] = (
+                "Authorization, Content-Type"
+            )
+            respuesta.headers["Access-Control-Allow-Methods"] = (
+                "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            )
+            respuesta.headers["Vary"] = "Origin"
+        return respuesta
 
     from app import models
     from app.routes.admin import admin_bp
