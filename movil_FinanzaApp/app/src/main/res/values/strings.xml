@@ -127,6 +127,7 @@
     <string name="detalle_titulo">Detalle de cartera</string>
     <string name="detalle_estado">Estado</string>
     <string name="detalle_presupuesto">Presupuesto inicial</string>
+    <string name="detalle_disponible">Disponible del presupuesto</string>
     <string name="detalle_graficas">Gráficas</string>
     <string name="detalle_colaboradores">Colaboradores</string>
     <string name="detalle_rol_colaborador">Colaborador</string>

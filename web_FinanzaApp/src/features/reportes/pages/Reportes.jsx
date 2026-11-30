@@ -13,6 +13,8 @@ import {
 import { filtrarCarteras, listarPeriodos } from '../../carteras/api.js'
 import GraficaBarras from '../../carteras/components/GraficaBarras.jsx'
 import GraficaDona from '../../carteras/components/GraficaDona.jsx'
+import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
+import { IconoArchivo } from '../../../components/ui/Iconos.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import {
@@ -108,7 +110,10 @@ function Reportes() {
         if (!vigente) return
         // Los reportes incluyen activas y finalizadas, solo del propietario.
         const unicas = new Map()
-        for (const cartera of [...activas, ...finalizadas]) {
+        for (const cartera of [
+          ...activas.carteras,
+          ...finalizadas.carteras,
+        ]) {
           if (cartera.rol === 'Propietario') unicas.set(cartera.id, cartera)
         }
         setCarteras([...unicas.values()])
@@ -204,6 +209,18 @@ function Reportes() {
     const valor = evento.target.value
     setReporte(null)
     setError('')
+
+    if (campo === 'carteraId') {
+      // Al elegir una cartera su tipo se refleja en el filtro.
+      const cartera = carteras.find((c) => String(c.id) === String(valor))
+      setFiltros((actual) => ({
+        ...actual,
+        carteraId: valor,
+        tipo: cartera ? cartera.tipo : actual.tipo,
+      }))
+      return
+    }
+
     setFiltros((actual) => {
       if (campo === 'tipo') {
         return {
@@ -307,7 +324,7 @@ function Reportes() {
               helperText={
                 carterasFiltradas.length === 0
                   ? 'No hay carteras de este tipo.'
-                  : 'Elige una cartera.'
+                  : 'El reporte es de una sola cartera.'
               }
             >
               {carterasFiltradas.map((cartera) => (
@@ -399,17 +416,25 @@ function Reportes() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {!cargando && !reporte && !error && (
-        <Alert severity="info">
-          {!filtros.carteraId
-            ? 'Selecciona una cartera para generar el reporte.'
-            : 'Elige un periodo para generar el reporte.'}
-        </Alert>
+        <EstadoVacio
+          Icono={IconoArchivo}
+          titulo={filtros.carteraId ? 'Listo para consultar' : 'Elige una cartera'}
+          descripcion={
+            filtros.carteraId
+              ? 'Presiona "Actualizar vista previa" para ver los indicadores y las gráficas.'
+              : 'El reporte se genera sobre una cartera. Elige el tipo y luego la cartera.'
+          }
+        />
       )}
 
       {cargando ? (
         <Cargando variante="detalle" tarjetas={4} />
       ) : reporte && !reporte.hayDatos ? (
-        <Alert severity="info">No hay datos para los filtros seleccionados.</Alert>
+        <EstadoVacio
+          Icono={IconoArchivo}
+          titulo="No hay datos en ese periodo"
+          descripcion="Prueba con otro rango de fechas o con otra cartera."
+        />
       ) : reporte ? (
         <>
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
@@ -452,3 +477,4 @@ function Reportes() {
 }
 
 export default Reportes
+

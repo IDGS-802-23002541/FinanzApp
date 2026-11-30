@@ -114,7 +114,9 @@ function ListaCarteras() {
 
       try {
         const datos = await filtrarCarteras(filtros)
-        if (vigente) setCarteras(datos)
+        if (!vigente) return
+        setCarteras(datos.carteras)
+        setTotales(datos.totales ?? null)
       } catch (err) {
         if (vigente) setError(err.message)
       } finally {
@@ -128,36 +130,6 @@ function ListaCarteras() {
       vigente = false
     }
   }, [filtros, recarga])
-
-  // Contadores de las pestañas: se piden aparte porque el listado principal va
-  // filtrado por tipo y búsqueda. Por eso un useEffect similar
-  useEffect(() => {
-    let vigente = true
-
-    const cargarTotales = async () => {
-      try {
-        const datos = await filtrarCarteras({ estado: filtros.estado })
-        if (!vigente) return
-
-        setTotales({
-          propias: datos.filter((cartera) => cartera.rol === 'Propietario')
-            .length,
-          compartidas: datos.filter((cartera) => cartera.rol === 'Colaborador')
-            .length,
-          tipos: [...new Set(datos.map((cartera) => cartera.tipo))],
-        })
-      } catch {
-        // Si falla el conteo, las pestañas se quedan sin número.
-        if (vigente) setTotales(null)
-      }
-    }
-
-    cargarTotales()
-
-    return () => {
-      vigente = false
-    }
-  }, [filtros.estado, recarga])
 
   // Se compara contra el estado inicial: "Mis carteras" ya es un filtro por defecto.
   const hayFiltros =

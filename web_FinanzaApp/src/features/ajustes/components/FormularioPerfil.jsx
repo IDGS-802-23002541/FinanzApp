@@ -130,9 +130,9 @@ function FormularioPerfil() {
         >
           <TextField
             size="small"
+            required
             label="Nombre"
             autoComplete="given-name"
-            required
             value={formulario.nombreUsuario}
             onChange={actualizar('nombreUsuario')}
             error={Boolean(errores.nombreUsuario)}
@@ -141,7 +141,7 @@ function FormularioPerfil() {
           />
           <TextField
             size="small"
-            label="Apellido paterno"
+            label="Primer apellido"
             autoComplete="family-name"
             value={formulario.apaterno}
             onChange={actualizar('apaterno')}
@@ -151,7 +151,7 @@ function FormularioPerfil() {
           />
           <TextField
             size="small"
-            label="Apellido materno"
+            label="Segundo apellido"
             value={formulario.amaterno}
             onChange={actualizar('amaterno')}
             error={Boolean(errores.amaterno)}
@@ -160,10 +160,10 @@ function FormularioPerfil() {
           />
           <TextField
             size="small"
+            required
             label="Correo electrónico"
             type="email"
             autoComplete="email"
-            required
             value={formulario.correo}
             onChange={actualizar('correo')}
             error={Boolean(errores.correo)}

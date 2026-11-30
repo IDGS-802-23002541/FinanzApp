@@ -19,7 +19,9 @@ data class ResumenCartera(
     val presupuestoInicial: Double = 0.0,
     val totalIngresos: Double = 0.0,
     val totalGastos: Double = 0.0,
-    val saldo: Double = 0.0
+    val saldo: Double = 0.0,
+    /** Disponible del presupuesto (guía de gasto), distinto del saldo de caja. */
+    val disponiblePresupuesto: Double? = null
 )
 
 data class PeriodoCartera(

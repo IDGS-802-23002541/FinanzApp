@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import g, request
-from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
+from flask_jwt_extended import decode_token
 
 log = logging.getLogger("finanzapp.acceso")
 log.setLevel(logging.INFO)
@@ -58,13 +58,16 @@ def configurar_logs(app):
         g.request_id = uuid.uuid4().hex[:12]
         g.inicio = time.perf_counter()
         g.usuario_id = None
-        # optional=True para no exigir token; solo lee la identidad si viene.
-        try:
-            verify_jwt_in_request(optional=True)
-            g.usuario_id = get_jwt_identity()
-        except Exception:
-            # Token invalido o expirado: el endpoint protegido responde su 401.
-            g.usuario_id = None
+        # Se decodifica el token solo para el log: `decode_token` valida firma y
+        # vigencia sin consultar la sesión, así no se duplica la validación que
+        # hace el propio endpoint protegido.
+        encabezado = request.headers.get("Authorization", "")
+        if encabezado.startswith("Bearer "):
+            try:
+                g.usuario_id = decode_token(encabezado[7:].strip()).get("sub")
+            except Exception:
+                # Token invalido o expirado: el endpoint protegido responde su 401.
+                g.usuario_id = None
 
     @app.after_request
     def registrar_peticion(respuesta):

@@ -67,8 +67,13 @@ async function peticion(ruta, opciones = {}, puedeRenovar = true) {
   })
 
   // El access token dura 15 minutos: se renueva una vez y se repite la llamada.
-  if (respuesta.status === 401 && puedeRenovar && !ruta.startsWith('/auth/login')) {
-    if (await renovarSesion()) return peticion(ruta, opciones, false)
+  // Si no se puede renovar (o el 401 persiste) se cierra la sesión y el
+  // ProtectedRoute manda al login en lugar de pintar el error en la pantalla.
+  if (respuesta.status === 401 && !ruta.startsWith('/auth/login')) {
+    if (puedeRenovar && (await renovarSesion())) {
+      return peticion(ruta, opciones, false)
+    }
+    cerrarSesionLocal()
   }
 
   if (!respuesta.ok) {

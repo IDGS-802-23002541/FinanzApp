@@ -32,11 +32,13 @@ def create_app():
     from app.routes.categorias import categorias_bp
     from app.routes.invitaciones import invitaciones_bp
     from app.routes.miembros import miembros_bp
+    from app.routes.notificaciones import notificaciones_bp
     from app.routes.reportes import reportes_bp
     from app.routes.pagos import pagos_bp
     from app.routes.soporte import soporte_bp
     from app.routes.transacciones import transacciones_bp
     from app.routes.comentarios import comentarios_bp
+    # Monitoreo de la materia: se conserva el código pero no se registra.
     from app.routes.monitoreo import monitoreo_bp
 
     app.register_blueprint(admin_bp)
@@ -45,15 +47,21 @@ def create_app():
     app.register_blueprint(categorias_bp)
     app.register_blueprint(invitaciones_bp)
     app.register_blueprint(miembros_bp)
+    app.register_blueprint(notificaciones_bp)
     app.register_blueprint(reportes_bp)
     app.register_blueprint(pagos_bp)
     app.register_blueprint(soporte_bp)
     app.register_blueprint(transacciones_bp)
     app.register_blueprint(comentarios_bp)
+    # Monitoreo de la materia: se comenta el registro y el hilo de muestreo.
     app.register_blueprint(monitoreo_bp)
 
     @jwt.user_lookup_loader
     def cargar_usuario(_jwt_header, jwt_data):
+        # `sesion_revocada` ya trajo el usuario en la misma consulta.
+        usuario = g.get("usuario_jwt")
+        if usuario is not None:
+            return usuario
         return db.session.get(models.Usuario, int(jwt_data["sub"]))
 
     @jwt.token_in_blocklist_loader
@@ -62,12 +70,31 @@ def create_app():
         if sesion_id is None:
             return True
 
-        sesion = db.session.get(models.SesionUsuario, sesion_id)
-        if sesion is None or sesion.fechaRevocacion is not None:
+        usuario_id = int(jwt_data["sub"])
+        fila = db.session.execute(
+            db.select(models.SesionUsuario, models.Usuario)
+            .join(
+                models.Usuario,
+                models.Usuario.idUsuario == models.SesionUsuario.usuarioId,
+            )
+            .where(
+                models.SesionUsuario.idSesion == sesion_id,
+                models.SesionUsuario.usuarioId == usuario_id,
+            )
+        ).first()
+        if fila is None:
+            return True
+
+        sesion, usuario = fila
+        if sesion.fechaRevocacion is not None:
             return True
 
         ahora = datetime.now(timezone.utc).replace(tzinfo=None)
-        return sesion.fechaExpiracion <= ahora
+        if sesion.fechaExpiracion <= ahora:
+            return True
+
+        g.usuario_jwt = usuario
+        return False
 
     @jwt.unauthorized_loader
     def sin_token(_motivo):
@@ -88,8 +115,8 @@ def create_app():
     @app.get("/salud")
     def salud():
         try:
+            # Una sola consulta: basta para comprobar la conexión.
             base = db.session.execute(text("SELECT DB_NAME()")).scalar_one()
-            db.session.execute(text("SELECT 1"))
         except SQLAlchemyError:
             return (
                 jsonify(
@@ -114,7 +141,7 @@ def create_app():
             }
         )
 
-    # La puse de prueba para ver si todo salia bien con la coneccion a BD
+    # Ruta de prueba de la conexión a BD: health check del CI y del despliegue.
     @app.get("/prueba")
     def prueba():
         try:
@@ -143,6 +170,7 @@ def create_app():
                 "mensaje": "Conexión a SQL Server correcta.",
             }
         )
+
 
     wwwroot = Path(app.root_path).parent / "wwwroot"
 

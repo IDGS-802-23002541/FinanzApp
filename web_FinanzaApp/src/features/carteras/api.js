@@ -114,9 +114,12 @@ export async function filtrarCarteras(filtros = {}) {
   if (busqueda) params.append('busqueda', busqueda)
 
   const query = params.toString()
-  const { data } = await api.get(`/carteras${query ? `?${query}` : ''}`)
+  const { data, totales } = await api.get(
+    `/carteras${query ? `?${query}` : ''}`,
+  )
 
-  return data.map(aVistaCartera)
+  // Los contadores vienen en la misma respuesta para no repetir la petición.
+  return { carteras: data.map(aVistaCartera), totales }
 }
 
 // Regla de negocio: las carteras de tipo Hogar no manejan presupuesto ni fechas.

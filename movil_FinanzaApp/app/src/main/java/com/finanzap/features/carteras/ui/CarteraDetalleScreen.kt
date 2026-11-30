@@ -238,6 +238,10 @@ private fun DetalleCartera(
     val totalIngresos = resumen?.totalIngresos ?: 0.0
     val totalGastos = resumen?.totalGastos ?: 0.0
     val saldo = resumen?.saldo ?: 0.0
+    // El disponible del presupuesto es distinto del saldo de caja: las
+    // aportaciones no aumentan el presupuesto.
+    val disponible =
+        resumen?.disponiblePresupuesto ?: (presupuesto - totalGastos)
     val avance = if (presupuesto > 0.0) {
         ((totalGastos / presupuesto) * 100).toInt().coerceIn(0, 100)
     } else {
@@ -360,6 +364,27 @@ private fun DetalleCartera(
             )
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.detalle_disponible),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = formatearMoneda(disponible),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (disponible < 0) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
+            )
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
 
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -382,7 +407,7 @@ private fun DetalleCartera(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp),
-            color = if (saldo < 0) {
+            color = if (disponible < 0) {
                 MaterialTheme.colorScheme.secondary
             } else {
                 MaterialTheme.colorScheme.primary

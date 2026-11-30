@@ -42,7 +42,7 @@ function Registro() {
       nuevos.nombreUsuario = 'Ingresa tu nombre.'
     }
     if (!formulario.apaterno.trim()) {
-      nuevos.apaterno = 'Ingresa tu apellido paterno.'
+      nuevos.apaterno = 'Ingresa tu primer apellido.'
     }
     if (!formulario.amaterno.trim()) {
       nuevos.amaterno = 'Ingresa tu apellido materno.'
@@ -114,9 +114,9 @@ function Registro() {
       <Box component="form" noValidate onSubmit={manejarEnvio} sx={{ mt: 4 }}>
         <Stack spacing={2.5}>
           <TextField
+            required
             label="Nombre(s)"
             autoComplete="given-name"
-            required
             value={formulario.nombreUsuario}
             onChange={actualizarCampo('nombreUsuario')}
             error={Boolean(errores.nombreUsuario)}
@@ -124,9 +124,9 @@ function Registro() {
           />
 
           <TextField
-            label="Apellido paterno"
-            autoComplete="family-name"
             required
+            label="Primer apellido"
+            autoComplete="family-name"
             value={formulario.apaterno}
             onChange={actualizarCampo('apaterno')}
             error={Boolean(errores.apaterno)}
@@ -134,8 +134,7 @@ function Registro() {
           />
 
           <TextField
-            label="Apellido materno"
-            required
+            label="Segundo apellido (opcional)"
             value={formulario.amaterno}
             onChange={actualizarCampo('amaterno')}
             error={Boolean(errores.amaterno)}
@@ -143,10 +142,10 @@ function Registro() {
           />
 
           <TextField
+            required
             label="Correo electrónico"
             type="email"
             autoComplete="email"
-            required
             value={formulario.correo}
             onChange={actualizarCampo('correo')}
             error={Boolean(errores.correo)}
@@ -154,9 +153,9 @@ function Registro() {
           />
 
           <CampoContrasena
+            required
             label="Contraseña"
             autoComplete="new-password"
-            required
             value={formulario.contrasenia}
             onChange={actualizarCampo('contrasenia')}
             error={Boolean(errores.contrasenia)}
@@ -164,9 +163,9 @@ function Registro() {
           />
 
           <CampoContrasena
+            required
             label="Confirmar contraseña"
             autoComplete="new-password"
-            required
             value={formulario.confirmarContrasenia}
             onChange={actualizarCampo('confirmarContrasenia')}
             error={Boolean(errores.confirmarContrasenia)}

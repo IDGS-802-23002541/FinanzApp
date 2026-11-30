@@ -550,11 +550,42 @@ def listar(estado="ACTIVA", tipo="", rol="", busqueda=""):
         serializar_cartera(cartera, membresia.rol, admins.get(cartera.idCartera))
         for membresia, cartera in filas
     ]
+    # Los contadores de las pestañas vienen en la misma respuesta: el front ya
+    # no necesita pedir el listado una segunda vez.
+    sin_filtros = not (tipo or rol or busqueda)
     return {
         "ok": True,
         "data": data,
+        "totales": _totales(estado, filas if sin_filtros else None),
         "mensaje": "Carteras obtenidas correctamente.",
     }, 200
+
+
+def _totales(estado, filas=None):
+    """Carteras propias y compartidas del usuario para el estado pedido."""
+    if filas is not None:
+        propias = sum(1 for membresia, _ in filas if membresia.rol == "ADMIN")
+        return {"propias": propias, "compartidas": len(filas) - propias}
+
+    filas_rol = db.session.execute(
+        db.select(MiembroCartera.rol, func.count())
+        .join(Cartera, Cartera.idCartera == MiembroCartera.carteraId)
+        .where(
+            MiembroCartera.usuarioId == current_user.idUsuario,
+            MiembroCartera.estado == "ACTIVO",
+            Cartera.estado == estado,
+        )
+        .group_by(MiembroCartera.rol)
+    ).all()
+
+    propias = 0
+    compartidas = 0
+    for rol_bd, cantidad in filas_rol:
+        if rol_bd == "ADMIN":
+            propias = cantidad
+        else:
+            compartidas += cantidad
+    return {"propias": propias, "compartidas": compartidas}
 
 
 def _con_balance(data, cartera, id_cartera):
@@ -579,8 +610,13 @@ def obtener(id_cartera):
         from app.services import cartera_detalle_service
 
         detalle = cartera_detalle_service.resumen_y_series(cartera, None)
-        data = serializar_cartera(cartera, membresia.rol, _admin(id_cartera))
-        data["colaboradores"] = cartera_detalle_service.colaboradores(id_cartera)
+        filas_miembros = cartera_detalle_service.miembros(id_cartera)
+        data = serializar_cartera(
+            cartera, membresia.rol, _admin_en(filas_miembros)
+        )
+        data["colaboradores"] = cartera_detalle_service.colaboradores(
+            id_cartera, filas_miembros
+        )
         data.update(detalle)
         data = _con_balance(data, cartera, id_cartera)
     except SQLAlchemyError:
@@ -607,8 +643,13 @@ def detalle(id_cartera, periodo_id=None, desde=None, hasta=None):
             )
         except ValueError as exc:
             return {"ok": False, "mensaje": str(exc)}, 400
-        data = serializar_cartera(cartera, membresia.rol, _admin(id_cartera))
-        data["colaboradores"] = cartera_detalle_service.colaboradores(id_cartera)
+        filas_miembros = cartera_detalle_service.miembros(id_cartera)
+        data = serializar_cartera(
+            cartera, membresia.rol, _admin_en(filas_miembros)
+        )
+        data["colaboradores"] = cartera_detalle_service.colaboradores(
+            id_cartera, filas_miembros
+        )
         data.update(detalle)
         data = _con_balance(data, cartera, id_cartera)
     except SQLAlchemyError:
@@ -667,6 +708,14 @@ def _admin(id_cartera):
         )
     ).first()
     return fila[0] if fila else None
+
+
+def _admin_en(filas_miembros):
+    """Reutiliza los miembros ya cargados en lugar de consultarlos otra vez."""
+    for membresia, usuario in filas_miembros:
+        if membresia.rol == "ADMIN":
+            return usuario
+    return None
 
 
 __all__ = [

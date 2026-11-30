@@ -24,11 +24,11 @@ function CampoContrasena({
 
   return (
     <TextField
+      required={required}
       label={label}
       type={visible ? 'text' : 'password'}
       autoComplete={autoComplete}
       size={size}
-      required={required}
       value={value}
       onChange={onChange}
       error={error}
