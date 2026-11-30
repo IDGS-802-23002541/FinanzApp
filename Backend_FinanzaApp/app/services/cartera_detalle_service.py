@@ -1,14 +1,15 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from sqlalchemy import func
+from sqlalchemy import Date, and_, func
 
 from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
 
 
-def colaboradores(id_cartera):
-    filas = db.session.execute(
+def miembros(id_cartera):
+    """Miembros activos de la cartera, para reusar la misma consulta."""
+    return db.session.execute(
         db.select(MiembroCartera, Usuario)
         .join(Usuario, Usuario.idUsuario == MiembroCartera.usuarioId)
         .where(
@@ -17,6 +18,12 @@ def colaboradores(id_cartera):
         )
         .order_by(MiembroCartera.fechaUnion, MiembroCartera.usuarioId)
     ).all()
+
+
+def colaboradores(id_cartera, filas_miembros=None):
+    filas = (
+        filas_miembros if filas_miembros is not None else miembros(id_cartera)
+    )
 
     return [
         {
@@ -110,7 +117,10 @@ def _balance_por_participante(filtros):
 
 
 def resumen_y_series(cartera, periodo_id=None, desde=None, hasta=None):
-    periodo = _validar_periodo(cartera, periodo_id)
+    # Se cargan los periodos una sola vez: sirven para validar el periodo y
+    # para armar la serie, sin repetir la consulta.
+    periodos = _periodos(cartera) if periodo_id not in (None, "") else None
+    periodo = _validar_periodo(cartera, periodo_id, periodos)
     rango = None if periodo else _validar_rango(desde, hasta)
 
     filtros = [
@@ -132,47 +142,59 @@ def resumen_y_series(cartera, periodo_id=None, desde=None, hasta=None):
         "disponiblePresupuesto": float(presupuesto - gastos),
     }
 
-    resumen_periodo = None
     filtros_categoria = filtros
     if periodo:
-        filtros_periodo = [
+        filtros_categoria = [
             Transaccion.carteraId == cartera.idCartera,
             Transaccion.estado == "ACTIVO",
             *_filtros_fechas(periodo),
         ]
-        ingresos_periodo, gastos_periodo = _sumas(filtros_periodo)
+
+    serie = _serie_ingresos_egresos(cartera, periodo, rango, periodos)
+
+    resumen_periodo = None
+    if periodo:
+        # El total del periodo sale de la misma serie, sin otra consulta.
+        fila = next(
+            (dato for dato in serie if dato["periodoId"] == periodo.idPeriodo),
+            None,
+        )
+        ingresos_periodo = fila["ingresos"] if fila else 0.0
+        gastos_periodo = fila["gastos"] if fila else 0.0
         resumen_periodo = {
             "periodoId": periodo.idPeriodo,
             "nombre": periodo.nombre,
             "fechaInicio": periodo.fechaInicio.isoformat(),
             "fechaFin": periodo.fechaFin.isoformat(),
-            "totalIngresos": float(ingresos_periodo),
-            "totalGastos": float(gastos_periodo),
-            "balance": float(ingresos_periodo - gastos_periodo),
+            "totalIngresos": ingresos_periodo,
+            "totalGastos": gastos_periodo,
+            "balance": ingresos_periodo - gastos_periodo,
         }
-        filtros_categoria = filtros_periodo
 
     return {
         "resumen": resumen,
         "resumenPeriodo": resumen_periodo,
         "series": {
-            "ingresosVsEgresos": _serie_ingresos_egresos(cartera, periodo, rango),
+            "ingresosVsEgresos": serie,
             "gastosPorCategoria": _gastos_por_categoria(filtros_categoria),
         },
     }
 
 
-def _validar_periodo(cartera, periodo_id):
+def _validar_periodo(cartera, periodo_id, periodos=None):
     if periodo_id in (None, ""):
         return None
     try:
         periodo_id = int(periodo_id)
     except (TypeError, ValueError):
         raise ValueError("El periodoId debe ser un número entero.")
-    periodo = db.session.get(Periodo, periodo_id)
-    if periodo is None or periodo.carteraId != cartera.idCartera:
-        raise ValueError("El periodo no es válido para esta cartera.")
-    return periodo
+
+    if periodos is None:
+        periodos = _periodos(cartera)
+    for periodo in periodos:
+        if periodo.idPeriodo == periodo_id:
+            return periodo
+    raise ValueError("El periodo no es válido para esta cartera.")
 
 
 def _validar_rango(desde, hasta):
@@ -233,14 +255,17 @@ def _filtros_rango(rango):
     return filtros
 
 
-def _serie_ingresos_egresos(cartera, periodo=None, rango=None):
+def _serie_ingresos_egresos(cartera, periodo=None, rango=None, periodos=None):
     # Con periodoId se conserva el agrupado por los periodos de la cartera.
     if periodo is not None:
-        return _serie_por_periodos(cartera)
+        return _serie_por_periodos(cartera, periodos)
 
     # Sin rango se mantiene el comportamiento histórico: periodos si existen.
-    if rango is None and _periodos(cartera):
-        return _serie_por_periodos(cartera)
+    if rango is None:
+        if periodos is None:
+            periodos = _periodos(cartera)
+        if periodos:
+            return _serie_por_periodos(cartera, periodos)
 
     filtros = [
         Transaccion.carteraId == cartera.idCartera,
@@ -263,26 +288,72 @@ def _periodos(cartera):
     )
 
 
-def _serie_por_periodos(cartera):
-    serie = []
-    for periodo in _periodos(cartera):
-        filtros = [
-            Transaccion.carteraId == cartera.idCartera,
-            Transaccion.estado == "ACTIVO",
-            *_filtros_fechas(periodo),
-        ]
-        ingresos, gastos = _sumas(filtros)
-        serie.append(
-            {
-                "periodoId": periodo.idPeriodo,
-                "nombre": periodo.nombre,
-                "fechaInicio": periodo.fechaInicio.isoformat(),
-                "fechaFin": periodo.fechaFin.isoformat(),
-                "ingresos": float(ingresos),
-                "gastos": float(gastos),
-            }
+def _serie_por_periodos(cartera, periodos=None):
+    if periodos is None:
+        periodos = _periodos(cartera)
+    if not periodos:
+        return []
+
+    # Una sola consulta: se agrupa cada movimiento en su periodo por fecha.
+    fecha = func.cast(Transaccion.fechaTransaccion, Date)
+    filas = db.session.execute(
+        db.select(
+            Periodo.idPeriodo,
+            Periodo.nombre,
+            Periodo.fechaInicio,
+            Periodo.fechaFin,
+            Transaccion.tipo,
+            func.coalesce(func.sum(Transaccion.monto), 0),
         )
-    return serie
+        .outerjoin(
+            Transaccion,
+            and_(
+                Transaccion.carteraId == cartera.idCartera,
+                Transaccion.estado == "ACTIVO",
+                fecha >= Periodo.fechaInicio,
+                fecha <= Periodo.fechaFin,
+            ),
+        )
+        .where(Periodo.carteraId == cartera.idCartera)
+        .group_by(
+            Periodo.idPeriodo,
+            Periodo.nombre,
+            Periodo.fechaInicio,
+            Periodo.fechaFin,
+            Transaccion.tipo,
+        )
+        .order_by(Periodo.fechaInicio, Periodo.idPeriodo)
+    ).all()
+
+    acumulado = {}
+    for id_periodo, nombre, inicio, fin, tipo, total in filas:
+        datos = acumulado.setdefault(
+            id_periodo,
+            {
+                "periodoId": id_periodo,
+                "nombre": nombre,
+                "fechaInicio": inicio.isoformat(),
+                "fechaFin": fin.isoformat(),
+                "ingresos": Decimal("0"),
+                "gastos": Decimal("0"),
+            },
+        )
+        if tipo == "INGRESO":
+            datos["ingresos"] = Decimal(total)
+        elif tipo == "GASTO":
+            datos["gastos"] = Decimal(total)
+
+    return [
+        {
+            **datos,
+            "ingresos": float(datos["ingresos"]),
+            "gastos": float(datos["gastos"]),
+        }
+        for datos in sorted(
+            acumulado.values(),
+            key=lambda item: (item["fechaInicio"], item["periodoId"]),
+        )
+    ]
 
 
 def _serie_mensual(filtros):
