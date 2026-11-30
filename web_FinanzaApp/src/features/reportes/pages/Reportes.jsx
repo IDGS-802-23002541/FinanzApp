@@ -4,17 +4,22 @@ import {
   Box,
   Button,
   CircularProgress,
+  ListSubheader,
   MenuItem,
   Paper,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
-import { filtrarCarteras } from '../../carteras/api.js'
+import { filtrarCarteras, listarPeriodos } from '../../carteras/api.js'
 import GraficaBarras from '../../carteras/components/GraficaBarras.jsx'
 import GraficaDona from '../../carteras/components/GraficaDona.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
-import { fechasDePreset, formatearMonto } from '../../../utils/formato.js'
+import {
+  fechasDePreset,
+  formatearFecha,
+  formatearMonto,
+} from '../../../utils/formato.js'
 import { descargarReporte, obtenerVistaPreviaReporte } from '../api.js'
 
 const TIPOS = [
@@ -35,9 +40,28 @@ const PRESETS = [
 const FILTROS_INICIALES = {
   tipo: '',
   carteraId: '',
-  preset: 'mes',
+  preset: '',
   fechaInicio: '',
   fechaFin: '',
+}
+
+// Las opciones de periodo propio de la cartera se guardan como "periodo:<id>".
+const idPeriodoDePreset = (preset) =>
+  preset.startsWith('periodo:') ? preset.slice('periodo:'.length) : ''
+
+// Arma los filtros que espera la API: o un periodo de la cartera o un rango.
+function construirFiltros(filtros) {
+  const periodoId = idPeriodoDePreset(filtros.preset)
+  if (periodoId) {
+    return { ...filtros, periodoId, fechaInicio: '', fechaFin: '' }
+  }
+  const rango = fechasDePreset(filtros.preset)
+  return {
+    ...filtros,
+    periodoId: '',
+    fechaInicio: rango?.desde ?? '',
+    fechaFin: rango?.hasta ?? '',
+  }
 }
 
 function TarjetaIndicador({ etiqueta, valor }) {
@@ -64,6 +88,7 @@ function TarjetaIndicador({ etiqueta, valor }) {
 
 function Reportes() {
   const [carteras, setCarteras] = useState([])
+  const [periodos, setPeriodos] = useState([])
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
   const [reporte, setReporte] = useState(null)
   const [cargando, setCargando] = useState(false)
@@ -99,31 +124,67 @@ function Reportes() {
     ? carteras.filter((cartera) => cartera.tipo === filtros.tipo)
     : carteras
 
-  const conFechas = () => {
-    const rango = fechasDePreset(filtros.preset)
-    return {
-      ...filtros,
-      fechaInicio: rango?.desde ?? '',
-      fechaFin: rango?.hasta ?? '',
+  // Al elegir cartera se cargan sus periodos reales para no adivinar el rango.
+  useEffect(() => {
+    if (!filtros.carteraId) {
+      setPeriodos([])
+      return
     }
-  }
 
-  const cargarVistaPrevia = async () => {
-    if (!filtros.carteraId) return
+    let vigente = true
+    listarPeriodos(filtros.carteraId)
+      .then((datos) => {
+        if (vigente) setPeriodos(Array.isArray(datos) ? datos : [])
+      })
+      .catch(() => {
+        if (vigente) setPeriodos([])
+      })
 
+    return () => {
+      vigente = false
+    }
+  }, [filtros.carteraId])
+
+  // La vista previa se carga sola cuando hay cartera y periodo elegidos.
+  useEffect(() => {
+    // Un periodo propio de la cartera ya trae sus fechas; no necesita rango.
+    const esPeriodoCartera = Boolean(idPeriodoDePreset(filtros.preset))
+    // El periodo personalizado necesita ambas fechas antes de consultar.
+    const periodoListo =
+      esPeriodoCartera ||
+      (filtros.preset === 'personalizado'
+        ? Boolean(filtros.fechaInicio && filtros.fechaFin)
+        : Boolean(filtros.preset))
+
+    if (!filtros.carteraId || !periodoListo) {
+      setReporte(null)
+      setError('')
+      setCargando(false)
+      return
+    }
+
+    // Bandera para descartar respuestas viejas si los filtros cambian rapido.
+    let vigente = true
     setCargando(true)
     setError('')
 
-    try {
-      const datos = await obtenerVistaPreviaReporte(conFechas())
-      setReporte(datos)
-    } catch (err) {
-      setError(err.message)
-      setReporte(null)
-    } finally {
-      setCargando(false)
+    obtenerVistaPreviaReporte(construirFiltros(filtros))
+      .then((datos) => {
+        if (vigente) setReporte(datos)
+      })
+      .catch((err) => {
+        if (!vigente) return
+        setError(err.message)
+        setReporte(null)
+      })
+      .finally(() => {
+        if (vigente) setCargando(false)
+      })
+
+    return () => {
+      vigente = false
     }
-  }
+  }, [filtros])
 
   const cambiarFiltro = (campo) => (evento) => {
     const valor = evento.target.value
@@ -135,7 +196,21 @@ function Reportes() {
           ...actual,
           tipo: valor,
           carteraId: '',
-          preset: 'mes',
+          preset: '',
+          fechaInicio: '',
+          fechaFin: '',
+        }
+      }
+      if (campo === 'carteraId') {
+        // Al elegir cartera se autocompleta el tipo y se resetea el periodo.
+        const cartera = carteras.find(
+          (item) => String(item.id) === String(valor),
+        )
+        return {
+          ...actual,
+          carteraId: valor,
+          tipo: cartera?.tipo ?? actual.tipo,
+          preset: '',
           fechaInicio: '',
           fechaFin: '',
         }
@@ -149,7 +224,7 @@ function Reportes() {
     setError('')
 
     try {
-      await descargarReporte(conFechas(), formato)
+      await descargarReporte(construirFiltros(filtros), formato)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -230,7 +305,31 @@ function Reportes() {
               value={filtros.preset}
               onChange={cambiarFiltro('preset')}
               size="small"
+              disabled={!filtros.carteraId}
+              helperText={
+                filtros.preset
+                  ? undefined
+                  : filtros.carteraId
+                    ? 'Elige un periodo.'
+                    : 'Primero elige una cartera.'
+              }
             >
+              {periodos.length > 0 && (
+                <ListSubheader>Periodos de la cartera</ListSubheader>
+              )}
+              {periodos.map((periodo) => (
+                <MenuItem
+                  key={periodo.idPeriodo}
+                  value={`periodo:${periodo.idPeriodo}`}
+                >
+                  {periodo.nombre} (
+                  {formatearFecha(periodo.fechaInicio.slice(0, 10))} –{' '}
+                  {formatearFecha(periodo.fechaFin.slice(0, 10))})
+                </MenuItem>
+              ))}
+              {periodos.length > 0 && (
+                <ListSubheader>Otros rangos</ListSubheader>
+              )}
               {PRESETS.map((preset) => (
                 <MenuItem key={preset.valor} value={preset.valor}>
                   {preset.etiqueta}
@@ -262,13 +361,6 @@ function Reportes() {
 
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <Button
-              variant="contained"
-              onClick={cargarVistaPrevia}
-              disabled={cargando || !filtros.carteraId}
-            >
-              {cargando ? 'Consultando...' : 'Actualizar vista previa'}
-            </Button>
-            <Button
               variant="outlined"
               onClick={() => exportar('CSV')}
               disabled={Boolean(exportando) || !reporte?.hayDatos}
@@ -290,9 +382,9 @@ function Reportes() {
 
       {!cargando && !reporte && !error && (
         <Alert severity="info">
-          {filtros.carteraId
-            ? 'Presiona "Actualizar vista previa" para consultar el reporte.'
-            : 'Selecciona una cartera para generar el reporte.'}
+          {!filtros.carteraId
+            ? 'Selecciona una cartera para generar el reporte.'
+            : 'Elige un periodo para generar el reporte.'}
         </Alert>
       )}
 
