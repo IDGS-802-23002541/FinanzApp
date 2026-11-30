@@ -16,6 +16,7 @@ def listar(idCartera):
         periodo_id=request.args.get("periodoId"),
         desde=request.args.get("desde"),
         hasta=request.args.get("hasta"),
+        sin_periodo=request.args.get("sinPeriodo", "").lower() in ("1", "true", "si"),
     )
     return jsonify(payload), status
 
