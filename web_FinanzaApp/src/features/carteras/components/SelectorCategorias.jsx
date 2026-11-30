@@ -24,7 +24,7 @@ function filtrarCategorias(opciones, { inputValue }) {
 }
 
 // Selector de categorias de una cartera (HU-05.4): busca y crea al vuelo.
-function SelectorCategorias({ idCartera, tipo, value, onChange }) {
+function SelectorCategorias({ idCartera, tipo, value, onChange, required = false }) {
     const [opciones, setOpciones] = useState([])
     const [cargando, setCargando] = useState(false)
     const [creando, setCreando] = useState(false)
@@ -115,8 +115,9 @@ return (
         renderInput={(params) => (
             <TextField
             {...params}
-            label="Categoria"
-            placeholder='Buscar o escribir una nueva'
+            required={required}
+            label="Categoría"
+            placeholder="Buscar o escribir una nueva"
             />
         )}
         />

@@ -177,6 +177,7 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
           <Stack spacing={2}>
             <TextField
               size="small"
+              required
               label="Nombre de la cartera"
               placeholder="Ej. Casa Borja"
               value={formulario.nombre}
@@ -211,6 +212,7 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
               <TextField
                 size="small"
                 select
+                required
                 label="Categoría"
                 disabled={esEdicion}
                 value={formulario.categoria}

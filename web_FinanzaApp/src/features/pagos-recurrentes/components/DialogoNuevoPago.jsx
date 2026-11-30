@@ -127,6 +127,7 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
           <Stack spacing={2}>
             <TextField
               size="small"
+              required
               label="Concepto"
               placeholder="Ej. Renta"
               value={formulario.nombre}
@@ -160,6 +161,7 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
 
               <TextField
                 size="small"
+                required
                 label="Monto"
                 placeholder="$0.00"
                 type="number"
@@ -173,6 +175,7 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
               <TextField
                 size="small"
                 select
+                required
                 label="Frecuencia"
                 value={formulario.frecuencia}
                 onChange={actualizar('frecuencia')}
@@ -188,6 +191,7 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
 
               <TextField
                 size="small"
+                required
                 label="Fecha de corte"
                 type="date"
                 value={formulario.fechaCorte}

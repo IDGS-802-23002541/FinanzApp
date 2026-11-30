@@ -42,7 +42,7 @@ function Registro() {
       nuevos.nombreUsuario = 'Ingresa tu nombre.'
     }
     if (!formulario.apaterno.trim()) {
-      nuevos.apaterno = 'Ingresa tu apellido paterno.'
+      nuevos.apaterno = 'Ingresa tu primer apellido.'
     }
     if (!formulario.correo.trim()) {
       nuevos.correo = 'Ingresa tu correo electrónico.'
@@ -111,6 +111,7 @@ function Registro() {
       <Box component="form" noValidate onSubmit={manejarEnvio} sx={{ mt: 4 }}>
         <Stack spacing={2.5}>
           <TextField
+            required
             label="Nombre(s)"
             autoComplete="given-name"
             value={formulario.nombreUsuario}
@@ -120,7 +121,8 @@ function Registro() {
           />
 
           <TextField
-            label="Apellido paterno"
+            required
+            label="Primer apellido"
             autoComplete="family-name"
             value={formulario.apaterno}
             onChange={actualizarCampo('apaterno')}
@@ -129,12 +131,13 @@ function Registro() {
           />
 
           <TextField
-            label="Apellido materno (opcional)"
+            label="Segundo apellido (opcional)"
             value={formulario.amaterno}
             onChange={actualizarCampo('amaterno')}
           />
 
           <TextField
+            required
             label="Correo electrónico"
             type="email"
             autoComplete="email"
@@ -145,6 +148,7 @@ function Registro() {
           />
 
           <CampoContrasena
+            required
             label="Contraseña"
             autoComplete="new-password"
             value={formulario.contrasenia}
@@ -154,6 +158,7 @@ function Registro() {
           />
 
           <CampoContrasena
+            required
             label="Confirmar contraseña"
             autoComplete="new-password"
             value={formulario.confirmarContrasenia}

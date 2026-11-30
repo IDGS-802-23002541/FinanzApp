@@ -18,11 +18,13 @@ function CampoContrasena({
   helperText,
   autoComplete,
   size,
+  required,
 }) {
   const [visible, setVisible] = useState(false)
 
   return (
     <TextField
+      required={required}
       label={label}
       type={visible ? 'text' : 'password'}
       autoComplete={autoComplete}
