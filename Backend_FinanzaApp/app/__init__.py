@@ -25,7 +25,7 @@ def create_app():
     jwt.init_app(app)
     configurar_logs(app)
 
-     # CORS solo para los orígenes de desarrollo configurados. En producción el
+    # CORS solo para los orígenes de desarrollo configurados. En producción el
     # SPA lo sirve este mismo Flask (wwwroot), así que no hace falta CORS.
     origenes = {
         origen.strip()
