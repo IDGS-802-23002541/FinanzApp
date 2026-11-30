@@ -7,7 +7,6 @@ import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from flask import g, request
@@ -34,12 +33,13 @@ def _configurar_handlers():
     manejador.setFormatter(logging.Formatter("%(message)s"))
     log.addHandler(manejador)
 
-    # Archivo rotado y pequeño: los registros se leen y exportan desde /monitoreo.
+    # Archivo persistente (/home en App Service): los registros se leen y
+    # exportan desde /monitoreo. shortcut: sin rotación, porque gunicorn corre
+    # 2 workers y RotatingFileHandler no es seguro entre procesos. El servicio
+    # lee solo la cola del archivo, así que su tamaño no afecta la respuesta.
     try:
         RUTA_LOG_ACCESO.parent.mkdir(parents=True, exist_ok=True)
-        archivo = RotatingFileHandler(
-            RUTA_LOG_ACCESO, maxBytes=512_000, backupCount=2, encoding="utf-8"
-        )
+        archivo = logging.FileHandler(RUTA_LOG_ACCESO, encoding="utf-8")
         archivo.setFormatter(logging.Formatter("%(message)s"))
         log.addHandler(archivo)
     except OSError:
