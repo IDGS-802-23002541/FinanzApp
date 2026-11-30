@@ -1,7 +1,9 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
+from calendar import monthrange
 
 from flask_jwt_extended import current_user
+from sqlalchemy import func
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
@@ -10,7 +12,9 @@ from app.models import (
     Invitacion,
     MiembroCartera,
     Notificacion,
+    Periodo,
     PreferenciaUsuario,
+    Transaccion,
     Usuario,
 )
 from app.utils import validacion
@@ -26,17 +30,87 @@ TIPOS_ENTRADA = {"HOGAR", "VIAJE", "EVENTO", "OTRO", "OTRA"}
 ESTADOS_CARTERA = {"ACTIVA", "ARCHIVADA", "FINALIZADA"}
 MAPA_ROL_BD = {"PROPIETARIO": "ADMIN", "COLABORADOR": "CONTRIBUYENTE"}
 
+MESES = [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
+]
+
+
+def _rango_de_periodos(cartera):
+    """Rango con el que se generan los meses de la cartera."""
+    if cartera.fechaInicio and cartera.fechaFin:
+        return cartera.fechaInicio, cartera.fechaFin
+
+    # Sin fechas (Hogar): desde el primer movimiento hasta hoy.
+    primera = db.session.execute(
+        db.select(func.min(Transaccion.fechaTransaccion)).where(
+            Transaccion.carteraId == cartera.idCartera,
+            Transaccion.estado == "ACTIVO",
+        )
+    ).scalar()
+    inicio = primera.date() if primera else date.today()
+    return inicio, date.today()
+
+
+def generar_periodos(cartera):
+    """Crea un periodo por mes calendario dentro del rango de la cartera.
+
+    Es aditivo: nunca borra periodos existentes (pueden tener movimientos).
+    Devuelve cuántos periodos nuevos se agregaron.
+    """
+    inicio, fin = _rango_de_periodos(cartera)
+    if not inicio or not fin or fin < inicio:
+        return 0
+
+    existentes = set(
+        db.session.execute(
+            db.select(Periodo.nombre).where(Periodo.carteraId == cartera.idCartera)
+        )
+        .scalars()
+        .all()
+    )
+
+    creados = 0
+    actual = date(inicio.year, inicio.month, 1)
+    while actual <= fin:
+        ultimo_dia = monthrange(actual.year, actual.month)[1]
+        desde = max(actual, inicio)
+        hasta = min(date(actual.year, actual.month, ultimo_dia), fin)
+        nombre = f"{MESES[actual.month - 1]} {actual.year}"
+
+        if nombre not in existentes:
+            db.session.add(
+                Periodo(
+                    carteraId=cartera.idCartera,
+                    nombre=nombre,
+                    fechaInicio=desde,
+                    fechaFin=hasta,
+                    estado="ACTIVO",
+                )
+            )
+            creados += 1
+
+        siguiente = actual.month % 12 + 1
+        anio = actual.year + (1 if actual.month == 12 else 0)
+        actual = date(anio, siguiente, 1)
+
+    return creados
+
 
 def crear(datos):
-    nombre = datos.get("nombre")
-    if not isinstance(nombre, str):
-        return {"ok": False, "mensaje": "El nombre es obligatorio."}, 400
-    nombre = nombre.strip()
-    if not nombre or len(nombre) > 100:
-        return {
-            "ok": False,
-            "mensaje": "El nombre debe tener entre 1 y 100 caracteres.",
-        }, 400
+    nombre, error = validacion.nombre_cartera_valido(datos.get("nombre"))
+    if error:
+        return {"ok": False, "mensaje": error}, 400
 
     tipo = datos.get("tipo")
     if not isinstance(tipo, str):
@@ -57,11 +131,7 @@ def crear(datos):
         }, 400
 
     bruto = datos.get("presupuestoInicial", 0)
-    if (
-    isinstance(bruto, bool)
-    or not isinstance(bruto, (int, float))
-    or bruto < 0
-):
+    if isinstance(bruto, bool) or not isinstance(bruto, (int, float)) or bruto < 0:
         return {
             "ok": False,
             "mensaje": "El presupuesto debe ser un número mayor o igual a 0.",
@@ -102,6 +172,7 @@ def crear(datos):
                 estado="ACTIVO",
             )
         )
+        generar_periodos(cartera)
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
@@ -122,10 +193,7 @@ def editar(id_cartera, datos):
     if membresia.rol != "ADMIN":
         return {
             "ok": False,
-            "mensaje": (
-                "Solo el propietario o administrador puede editar la "
-                "cartera."
-            ),
+            "mensaje": ("Solo el propietario o administrador puede editar la cartera."),
         }, 403
 
     if cartera.estado == "FINALIZADA":
@@ -140,6 +208,10 @@ def editar(id_cartera, datos):
 
     for campo, valor in cambios.items():
         setattr(cartera, campo, valor)
+
+    # Al mover las fechas se agregan los meses que falten, sin borrar los que ya
+    # tienen movimientos.
+    generar_periodos(cartera)
 
     try:
         db.session.commit()
@@ -167,8 +239,7 @@ def inactivar(id_cartera):
         return {
             "ok": False,
             "mensaje": (
-                "Solo el propietario o administrador puede inactivar la "
-                "cartera."
+                "Solo el propietario o administrador puede inactivar la cartera."
             ),
         }, 403
 
@@ -184,12 +255,16 @@ def inactivar(id_cartera):
     cartera.estado = "ARCHIVADA"
     ahora = _ahora()
     try:
-        activas = db.session.execute(
-            db.select(Invitacion).where(
-                Invitacion.carteraId == id_cartera,
-                Invitacion.estado == "ACTIVA",
+        activas = (
+            db.session.execute(
+                db.select(Invitacion).where(
+                    Invitacion.carteraId == id_cartera,
+                    Invitacion.estado == "ACTIVA",
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         for invitacion in activas:
             invitacion.estado = "REVOCADA"
             invitacion.fechaRevocacion = ahora
@@ -218,8 +293,7 @@ def reactivar(id_cartera):
         return {
             "ok": False,
             "mensaje": (
-                "Solo el propietario o administrador puede reactivar la "
-                "cartera."
+                "Solo el propietario o administrador puede reactivar la cartera."
             ),
         }, 403
 
@@ -258,19 +332,13 @@ def finalizar(id_cartera):
     if membresia.rol != "ADMIN":
         return {
             "ok": False,
-            "mensaje": (
-                "Solo el propietario o administrador puede cerrar la "
-                "cartera."
-            ),
+            "mensaje": ("Solo el propietario o administrador puede cerrar la cartera."),
         }, 403
 
     if cartera.tipo not in ("VIAJE", "EVENTO"):
         return {
             "ok": False,
-            "mensaje": (
-                "Solo las carteras de tipo viaje o evento pueden "
-                "finalizarse."
-            ),
+            "mensaje": ("Solo las carteras de tipo viaje o evento pueden finalizarse."),
         }, 400
 
     if cartera.estado == "FINALIZADA":
@@ -301,9 +369,7 @@ def finalizar(id_cartera):
     return {
         "ok": True,
         "data": {
-            "cartera": serializar_cartera(
-                cartera, membresia.rol, _admin(id_cartera)
-            ),
+            "cartera": serializar_cartera(cartera, membresia.rol, _admin(id_cartera)),
             "balance": balance,
         },
         "mensaje": "Cartera finalizada correctamente.",
@@ -311,17 +377,31 @@ def finalizar(id_cartera):
 
 
 def _notificar_cierre(cartera):
-    miembros = db.session.execute(
-        db.select(MiembroCartera.usuarioId).where(
-            MiembroCartera.carteraId == cartera.idCartera,
-            MiembroCartera.estado == "ACTIVO",
-            MiembroCartera.usuarioId != current_user.idUsuario,
+    miembros = (
+        db.session.execute(
+            db.select(MiembroCartera.usuarioId).where(
+                MiembroCartera.carteraId == cartera.idCartera,
+                MiembroCartera.estado == "ACTIVO",
+                MiembroCartera.usuarioId != current_user.idUsuario,
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
+
+    preferencias = {}
+    if miembros:
+        preferencias = dict(
+            db.session.execute(
+                db.select(
+                    PreferenciaUsuario.usuarioId,
+                    PreferenciaUsuario.notificacionesApp,
+                ).where(PreferenciaUsuario.usuarioId.in_(miembros))
+            ).all()
+        )
 
     for usuario_id in miembros:
-        preferencia = db.session.get(PreferenciaUsuario, usuario_id)
-        if preferencia is not None and not preferencia.notificacionesApp:
+        if preferencias.get(usuario_id) is False:
             continue
         db.session.add(
             Notificacion(
@@ -337,23 +417,9 @@ def _validar_edicion(datos, cartera):
     cambios = {}
 
     if "nombre" in datos:
-        nombre = datos.get("nombre")
-        if not isinstance(nombre, str):
-            return None, (
-                {"ok": False, "mensaje": "El nombre es obligatorio."},
-                400,
-            )
-        nombre = nombre.strip()
-        if not nombre or len(nombre) > 100:
-            return None, (
-                {
-                    "ok": False,
-                    "mensaje": (
-                        "El nombre debe tener entre 1 y 100 caracteres."
-                    ),
-                },
-                400,
-            )
+        nombre, error = validacion.nombre_cartera_valido(datos.get("nombre"))
+        if error:
+            return None, ({"ok": False, "mensaje": error}, 400)
         cambios["nombre"] = nombre
 
     if "descripcion" in datos:
@@ -392,18 +458,11 @@ def _validar_edicion(datos, cartera):
 
     if "presupuestoInicial" in datos:
         bruto = datos.get("presupuestoInicial")
-        if (
-            isinstance(bruto, bool)
-            or not isinstance(bruto, (int, float))
-            or bruto < 0
-        ):
+        if isinstance(bruto, bool) or not isinstance(bruto, (int, float)) or bruto < 0:
             return None, (
                 {
                     "ok": False,
-                    "mensaje": (
-                        "El presupuesto debe ser un número mayor o igual "
-                        "a 0."
-                    ),
+                    "mensaje": ("El presupuesto debe ser un número mayor o igual a 0."),
                 },
                 400,
             )
@@ -417,9 +476,7 @@ def _validar_edicion(datos, cartera):
                 return None, (
                     {
                         "ok": False,
-                        "mensaje": (
-                            "Las fechas deben tener formato YYYY-MM-DD."
-                        ),
+                        "mensaje": ("Las fechas deben tener formato YYYY-MM-DD."),
                     },
                     400,
                 )
@@ -436,9 +493,7 @@ def _validar_edicion(datos, cartera):
         return None, (
             {
                 "ok": False,
-                "mensaje": (
-                    "La fecha fin no puede ser anterior a la fecha inicio."
-                ),
+                "mensaje": ("La fecha fin no puede ser anterior a la fecha inicio."),
             },
             400,
         )
@@ -479,9 +534,7 @@ def listar(estado="ACTIVA", tipo="", rol="", busqueda=""):
         if busqueda:
             consulta = consulta.where(Cartera.nombre.contains(busqueda))
         filas = db.session.execute(
-            consulta.order_by(
-                Cartera.fechaCreacion.desc(), Cartera.idCartera.desc()
-            )
+            consulta.order_by(Cartera.fechaCreacion.desc(), Cartera.idCartera.desc())
         ).all()
     except SQLAlchemyError:
         return {
@@ -504,15 +557,45 @@ def listar(estado="ACTIVA", tipo="", rol="", busqueda=""):
         admins = {cartera_id: usuario for cartera_id, usuario in admin_filas}
 
     data = [
-        serializar_cartera(cartera, membresia.rol, 
-        admins.get(cartera.idCartera))
+        serializar_cartera(cartera, membresia.rol, admins.get(cartera.idCartera))
         for membresia, cartera in filas
     ]
+    # Los contadores de las pestañas vienen en la misma respuesta: el front ya
+    # no necesita pedir el listado una segunda vez.
+    sin_filtros = not (tipo or rol or busqueda)
     return {
         "ok": True,
         "data": data,
+        "totales": _totales(estado, filas if sin_filtros else None),
         "mensaje": "Carteras obtenidas correctamente.",
     }, 200
+
+
+def _totales(estado, filas=None):
+    """Carteras propias y compartidas del usuario para el estado pedido."""
+    if filas is not None:
+        propias = sum(1 for membresia, _ in filas if membresia.rol == "ADMIN")
+        return {"propias": propias, "compartidas": len(filas) - propias}
+
+    filas_rol = db.session.execute(
+        db.select(MiembroCartera.rol, func.count())
+        .join(Cartera, Cartera.idCartera == MiembroCartera.carteraId)
+        .where(
+            MiembroCartera.usuarioId == current_user.idUsuario,
+            MiembroCartera.estado == "ACTIVO",
+            Cartera.estado == estado,
+        )
+        .group_by(MiembroCartera.rol)
+    ).all()
+
+    propias = 0
+    compartidas = 0
+    for rol_bd, cantidad in filas_rol:
+        if rol_bd == "ADMIN":
+            propias = cantidad
+        else:
+            compartidas += cantidad
+    return {"propias": propias, "compartidas": compartidas}
 
 
 def _con_balance(data, cartera, id_cartera):
@@ -537,8 +620,11 @@ def obtener(id_cartera):
         from app.services import cartera_detalle_service
 
         detalle = cartera_detalle_service.resumen_y_series(cartera, None)
-        data = serializar_cartera(cartera, membresia.rol, _admin(id_cartera))
-        data["colaboradores"] = cartera_detalle_service.colaboradores(id_cartera)
+        filas_miembros = cartera_detalle_service.miembros(id_cartera)
+        data = serializar_cartera(cartera, membresia.rol, _admin_en(filas_miembros))
+        data["colaboradores"] = cartera_detalle_service.colaboradores(
+            id_cartera, filas_miembros
+        )
         data.update(detalle)
         data = _con_balance(data, cartera, id_cartera)
     except SQLAlchemyError:
@@ -565,9 +651,10 @@ def detalle(id_cartera, periodo_id=None, desde=None, hasta=None):
             )
         except ValueError as exc:
             return {"ok": False, "mensaje": str(exc)}, 400
-        data = serializar_cartera(cartera, membresia.rol, _admin(id_cartera))
+        filas_miembros = cartera_detalle_service.miembros(id_cartera)
+        data = serializar_cartera(cartera, membresia.rol, _admin_en(filas_miembros))
         data["colaboradores"] = cartera_detalle_service.colaboradores(
-            id_cartera
+            id_cartera, filas_miembros
         )
         data.update(detalle)
         data = _con_balance(data, cartera, id_cartera)
@@ -627,6 +714,14 @@ def _admin(id_cartera):
         )
     ).first()
     return fila[0] if fila else None
+
+
+def _admin_en(filas_miembros):
+    """Reutiliza los miembros ya cargados en lugar de consultarlos otra vez."""
+    for membresia, usuario in filas_miembros:
+        if membresia.rol == "ADMIN":
+            return usuario
+    return None
 
 
 __all__ = [

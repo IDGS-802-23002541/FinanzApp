@@ -156,7 +156,9 @@ data class ResumenCarteraDto(
     val presupuestoInicial: Double = 0.0,
     val totalIngresos: Double = 0.0,
     val totalGastos: Double = 0.0,
-    val saldo: Double = 0.0
+    val saldo: Double = 0.0,
+    /** Lo que queda del presupuesto (presupuesto - gastos). */
+    val disponiblePresupuesto: Double? = null
 )
 
 @Serializable
@@ -217,7 +219,8 @@ fun CarteraDto.aCarteraDetalle(): CarteraDetalle {
             presupuestoInicial = resumenApi?.presupuestoInicial ?: presupuestoInicial,
             totalIngresos = resumenApi?.totalIngresos ?: 0.0,
             totalGastos = resumenApi?.totalGastos ?: 0.0,
-            saldo = resumenApi?.saldo ?: 0.0
+            saldo = resumenApi?.saldo ?: 0.0,
+            disponiblePresupuesto = resumenApi?.disponiblePresupuesto
         ),
         series = SeriesCartera(
             ingresosVsEgresos = seriesApi?.ingresosVsEgresos.orEmpty().map {

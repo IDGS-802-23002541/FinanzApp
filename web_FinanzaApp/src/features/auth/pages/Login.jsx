@@ -99,6 +99,7 @@ function Login() {
       <Box component="form" noValidate onSubmit={manejarEnvio} sx={{ mt: 4 }}>
         <Stack spacing={2.5}>
           <TextField
+            required
             label="Correo electrónico"
             type="email"
             autoComplete="email"
@@ -109,6 +110,7 @@ function Login() {
           />
 
           <CampoContrasena
+            required
             label="Contraseña"
             autoComplete="current-password"
             value={contrasena}

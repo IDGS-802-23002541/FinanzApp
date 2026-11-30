@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -27,6 +26,7 @@ import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
 import DialogoNuevoPago from '../components/DialogoNuevoPago.jsx'
 import { IconoCheck, IconoMas } from '../../../components/ui/Iconos.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 
 const COLUMNAS = [
   'Concepto',
@@ -36,6 +36,18 @@ const COLUMNAS = [
   'Próximo vencimiento',
   'Estado',
 ]
+
+// El backend devuelve el enum; la tabla y las tarjetas muestran el texto.
+const FRECUENCIAS_TEXTO = {
+  DIARIO: 'Diario',
+  SEMANAL: 'Semanal',
+  QUINCENAL: 'Quincenal',
+  MENSUAL: 'Mensual',
+  ANUAL: 'Anual',
+}
+
+const textoFrecuencia = (frecuencia) =>
+  FRECUENCIAS_TEXTO[frecuencia] ?? frecuencia
 
 const sxBoton = {
   px: 2,
@@ -73,6 +85,9 @@ function PagosCartera() {
   const [eliminando, setEliminando] = useState(false)
   const [marcandoId, setMarcandoId] = useState(null)
   const [aviso, setAviso] = useState('')
+  // Guarda la recarga en la que se cerró: al recargar la lista reaparece.
+  const [recargaRecordatorioCerrado, setRecargaRecordatorioCerrado] =
+    useState(null)
   const [errorAccion, setErrorAccion] = useState('')
   const [recarga, setRecarga] = useState(0)
 
@@ -112,6 +127,15 @@ function PagosCartera() {
     'Sin categoría'
 
   const hoy = hoyISO()
+
+  // El recordatorio se recalcula con los pagos: al recargar la lista vuelve a
+  // mostrarse si sigue habiendo vencimientos.
+  const pagosPorVencer = pagos.filter(
+    (pago) =>
+      pago.estado === 'Pendiente' && venceHoyOAntes(pago.proximaEjecucion, hoy),
+  )
+  const recordatorioVisible =
+    pagosPorVencer.length > 0 && recargaRecordatorioCerrado !== recarga
 
   const manejarGuardado = () => {
     setDialogoAbierto(false)
@@ -194,6 +218,20 @@ function PagosCartera() {
         )}
       </Box>
 
+      {recordatorioVisible && (
+        <Alert
+          severity="warning"
+          onClose={() => setRecargaRecordatorioCerrado(recarga)}
+        >
+          {pagosPorVencer.length === 1
+            ? `Tienes un pago por vencer: ${pagosPorVencer[0].nombre}.`
+            : `Tienes ${pagosPorVencer.length} pagos por vencer: ${pagosPorVencer
+                .map((pago) => pago.nombre)
+                .join(', ')}.`}{' '}
+          Márcalos como hechos cuando los pagues.
+        </Alert>
+      )}
+
       {aviso && (
         <Alert severity="success" onClose={() => setAviso('')}>
           {aviso}
@@ -207,9 +245,7 @@ function PagosCartera() {
       )}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={32} />
-        </Box>
+        <Cargando variante="tabla" columnas={6} filas={4} />
       ) : error ? (
         <Alert
           severity="error"
@@ -277,7 +313,7 @@ function PagosCartera() {
                   <Typography
                     sx={{ mt: 0.25, fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}
                   >
-                    {nombreCategoria(pago.categoriaId)} · {pago.frecuencia}
+                    {nombreCategoria(pago.categoriaId)} · {textoFrecuencia(pago.frecuencia)}
                   </Typography>
                   <Typography
                     sx={{ fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}
@@ -392,7 +428,7 @@ function PagosCartera() {
                   <TableCell align="right" sx={{ fontWeight: 700 }}>
                     {formatearMonto(pago.monto)}
                   </TableCell>
-                  <TableCell>{pago.frecuencia}</TableCell>
+                  <TableCell>{textoFrecuencia(pago.frecuencia)}</TableCell>
                   <TableCell>
                     <Typography sx={{ fontSize: '0.875rem' }}>
                       {pago.proximaEjecucion
@@ -593,4 +629,3 @@ function PagosCartera() {
 }
 
 export default PagosCartera
-

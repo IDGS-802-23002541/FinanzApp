@@ -64,9 +64,19 @@ yarn-error.log*
 Backend_FinanzaApp/metricas/
 Backend_FinanzaApp/reportes/
 
+# Capturas y trazas del MCP de Playwright
+.playwright-mcp/
+
 # =========================
 # Temporales
 # =========================
 *.tmp
 *.temp
 *.swp
+# Logs de acceso del backend (se leen y exportan desde /monitoreo)
+Backend_FinanzaApp/logs/
+
+# Firma del APK: nunca subir el keystore ni sus contraseñas
+*.jks
+*.keystore
+movil_FinanzaApp/keystore.properties

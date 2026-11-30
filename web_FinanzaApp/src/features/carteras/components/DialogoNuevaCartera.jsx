@@ -67,6 +67,11 @@ function validar({ nombre, categoria, presupuesto, fechaInicio, fechaFin }) {
   // Las carteras de Hogar no manejan presupuesto ni fechas.
   if (!admitePeriodo(categoria)) return errores
 
+  if (presupuesto !== '' && Number.isNaN(Number(presupuesto))) {
+    errores.presupuesto = 'El presupuesto debe ser un número.'
+    return errores
+  }
+
   if (presupuesto !== '' && Number(presupuesto) < 0) {
     errores.presupuesto = 'El presupuesto no puede ser negativo.'
   }
@@ -172,6 +177,7 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
           <Stack spacing={2}>
             <TextField
               size="small"
+              required
               label="Nombre de la cartera"
               placeholder="Ej. Casa Borja"
               value={formulario.nombre}
@@ -206,6 +212,7 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
               <TextField
                 size="small"
                 select
+                required
                 label="Categoría"
                 disabled={esEdicion}
                 value={formulario.categoria}

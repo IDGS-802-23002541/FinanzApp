@@ -1027,6 +1027,38 @@
       "event": []
     },
     {
+      "name": "43b - Monitoreo: listar registros de acceso",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/monitoreo/registros?limite=50",
+        "description": "Esperado: 200 solo con token ADMIN. Devuelve los últimos registros de acceso: fecha y hora, estatus, método, ruta, usuario y duración. 403 con cliente o trabajador."
+      },
+      "response": [],
+      "event": []
+    },
+    {
+      "name": "43c - Monitoreo: exportar registros a CSV",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/monitoreo/registros.csv",
+        "description": "Esperado: 200 solo con token ADMIN. Descarga el CSV legible (Fecha y hora, Estatus, Método, Ruta, Usuario, Duración (ms)). 403 con cliente o trabajador."
+      },
+      "response": [],
+      "event": []
+    },
+    {
       "name": "Carteras",
       "item": [
         {

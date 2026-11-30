@@ -4,7 +4,7 @@ Referencia: SLA Ruiz v1.0 (08/11/2026)
 
 URLS VERIFICADAS (25/11/2026):
   - Portal (usuarios): https://finanzapp.vellumdigitall.online/  -> 200 (HTML)
-  - Origen Azure: https://finanzapp-efaydwe0heemd0ad.mexicocentral-01.azurewebsites.net/ -> 200
+  - Origen Azure: https://finanzapp-dk.azurewebsites.net/ -> 200  (movido a Denmark East el 30/11/2026)
   - Health API + BD: /prueba -> 200, base db71911, 19 tablas
   - Conclusion: el dominio propio redirige a la misma app de Azure. Para usuarios usar el dominio propio;
     para monitoreo directo usar el hostname de Azure.

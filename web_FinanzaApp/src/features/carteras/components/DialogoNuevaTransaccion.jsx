@@ -157,6 +157,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
             >
               <TextField
                 size="small"
+                required
                 label="Monto"
                 placeholder="$0.00"
                 type="text"
@@ -171,6 +172,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
 
               <TextField
                 size="small"
+                required
                 label="Fecha"
                 type="date"
                 value={formulario.fecha}
@@ -186,6 +188,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
                 <SelectorCategorias
                   idCartera={idCartera}
                   tipo="GASTO"
+                  required
                   value={formulario.categoriaId}
                   onChange={cambiarCategoria}
                 />

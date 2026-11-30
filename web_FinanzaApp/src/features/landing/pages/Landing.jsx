@@ -33,7 +33,11 @@ import {
   IconoPersonas,
 } from '../../../components/ui/Iconos.jsx'
 
-const APK_URL = import.meta.env.VITE_APK_URL ?? ''
+// Descarga del APK: la variable permite apuntar a otro build; sin ella se usa
+// la última release publicada en GitHub.
+const APK_URL =
+  import.meta.env.VITE_APK_URL ||
+  'https://github.com/IDGS-802-23002541/FinanzApp/releases/latest/download/finanzapp.apk'
 
 // Material temporal de demostración. Al entregar el video propio se cambian
 // estas dos rutas por /media/demo-finanzapp.mp4 y su poster (public/media/).

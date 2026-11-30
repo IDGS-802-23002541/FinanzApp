@@ -4,7 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -17,6 +16,7 @@ import TarjetaCartera from '../components/TarjetaCartera.jsx'
 import DialogoNuevaCartera from '../components/DialogoNuevaCartera.jsx'
 import { filtrarCarteras, inactivarCartera } from '../api.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import {
   IconoArchivo,
   IconoBuscar,
@@ -114,7 +114,9 @@ function ListaCarteras() {
 
       try {
         const datos = await filtrarCarteras(filtros)
-        if (vigente) setCarteras(datos)
+        if (!vigente) return
+        setCarteras(datos.carteras)
+        setTotales(datos.totales ?? null)
       } catch (err) {
         if (vigente) setError(err.message)
       } finally {
@@ -128,35 +130,6 @@ function ListaCarteras() {
       vigente = false
     }
   }, [filtros, recarga])
-
-  // Contadores de las pestañas: se piden aparte porque el listado principal va
-  // filtrado por tipo y búsqueda. Por eso un useEffect similar
-  useEffect(() => {
-    let vigente = true
-
-    const cargarTotales = async () => {
-      try {
-        const datos = await filtrarCarteras({ estado: filtros.estado })
-        if (!vigente) return
-
-        setTotales({
-          propias: datos.filter((cartera) => cartera.rol === 'Propietario')
-            .length,
-          compartidas: datos.filter((cartera) => cartera.rol === 'Colaborador')
-            .length,
-        })
-      } catch {
-        // Si falla el conteo, las pestañas se quedan sin número.
-        if (vigente) setTotales(null)
-      }
-    }
-
-    cargarTotales()
-
-    return () => {
-      vigente = false
-    }
-  }, [filtros.estado, recarga])
 
   // Se compara contra el estado inicial: "Mis carteras" ya es un filtro por defecto.
   const hayFiltros =
@@ -320,7 +293,12 @@ function ListaCarteras() {
           }}
         >
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {FILTROS_TIPO.map((filtro) => {
+            {FILTROS_TIPO.filter(
+              (filtro) =>
+                filtro.tipo === '' ||
+                !totales?.tipos ||
+                totales.tipos.includes(filtro.tipo),
+            ).map((filtro) => {
               const Icono = filtro.Icono
               const activo = filtros.tipo === filtro.tipo
 
@@ -414,9 +392,7 @@ function ListaCarteras() {
         </Box>
 
         {cargando ? (
-          <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress size={32} />
-          </Box>
+          <Cargando variante="tarjetas" tarjetas={6} />
         ) : error ? (
           <Alert
             severity="error"
@@ -478,7 +454,7 @@ function ListaCarteras() {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
               gap: 2.5,
             }}
           >

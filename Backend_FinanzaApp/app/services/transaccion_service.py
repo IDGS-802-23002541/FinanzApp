@@ -88,6 +88,7 @@ def listar(
     periodo_id=None,
     desde=None,
     hasta=None,
+    sin_periodo=False,
 ):
     pagina, error = entero_parametro("pagina", pagina, 1)
     if error:
@@ -114,6 +115,26 @@ def listar(
         Transaccion.carteraId == id_cartera,
         Transaccion.estado == "ACTIVO",
     ]
+
+    if sin_periodo:
+        # Movimientos que no caen en ningún periodo definido de la cartera.
+        periodos = db.session.execute(
+            db.select(Periodo).where(Periodo.carteraId == id_cartera)
+        ).scalars().all()
+        if periodos:
+            dentro_de_periodo = [
+                and_(
+                    Transaccion.fechaTransaccion
+                    >= datetime.combine(periodo.fechaInicio, time.min),
+                    Transaccion.fechaTransaccion
+                    < datetime.combine(
+                        periodo.fechaFin + timedelta(days=1),
+                        time.min,
+                    ),
+                )
+                for periodo in periodos
+            ]
+            filtros.append(~or_(*dentro_de_periodo))
 
     if periodo_id not in (None, ""):
         periodo_id, error = entero_parametro("periodoId", periodo_id, 1)
@@ -532,11 +553,14 @@ def _recalcular_saldo(cartera):
     por_tipo = {tipo: Decimal(total) for tipo, total in totales}
     ingresos = por_tipo.get("INGRESO", Decimal("0"))
     gastos = por_tipo.get("GASTO", Decimal("0"))
-    saldo = Decimal(cartera.presupuestoInicial or 0) + ingresos - gastos
+    presupuesto = Decimal(cartera.presupuestoInicial or 0)
     return {
         "totalIngresos": float(ingresos),
         "totalGastos": float(gastos),
-        "saldo": float(saldo),
+        # Caja real: lo que entró menos lo que salió.
+        "saldo": float(ingresos - gastos),
+        # Lo que queda del techo de gasto (guía), sin sumar aportaciones.
+        "disponiblePresupuesto": float(presupuesto - gastos),
     }
 
 

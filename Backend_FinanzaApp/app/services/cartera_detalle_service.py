@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from sqlalchemy import Date, and_, func
+from sqlalchemy import and_, func
 
 from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
@@ -28,26 +28,24 @@ def colaboradores(id_cartera, filas_miembros=None):
     return [
         {
             "idUsuario": usuario.idUsuario,
-            "nombre": (
-                f"{usuario.nombreUsuario} {usuario.apaterno or ''}".strip()
-            ),
+            "nombre": (f"{usuario.nombreUsuario} {usuario.apaterno or ''}".strip()),
             "iniciales": _iniciales(usuario),
-            "rol": (
-                "PROPIETARIO"
-                if membresia.rol == "ADMIN"
-                else "COLABORADOR"
-            ),
+            "rol": ("PROPIETARIO" if membresia.rol == "ADMIN" else "COLABORADOR"),
         }
         for membresia, usuario in filas
     ]
 
 
 def listar_periodos(id_cartera):
-    periodos = db.session.execute(
-        db.select(Periodo)
-        .where(Periodo.carteraId == id_cartera)
-        .order_by(Periodo.fechaInicio, Periodo.idPeriodo)
-    ).scalars().all()
+    periodos = (
+        db.session.execute(
+            db.select(Periodo)
+            .where(Periodo.carteraId == id_cartera)
+            .order_by(Periodo.fechaInicio, Periodo.idPeriodo)
+        )
+        .scalars()
+        .all()
+    )
 
     return [
         {
@@ -133,13 +131,15 @@ def resumen_y_series(cartera, periodo_id=None, desde=None, hasta=None):
         filtros = filtros + _filtros_rango(rango)
 
     ingresos, gastos = _sumas(filtros)
+    presupuesto = Decimal(cartera.presupuestoInicial or 0)
+    # `saldo` es la caja real (aportaciones − gastos); el presupuesto es un
+    # techo de gasto y se expone aparte como `disponiblePresupuesto`.
     resumen = {
-        "presupuestoInicial": float(cartera.presupuestoInicial or 0),
+        "presupuestoInicial": float(presupuesto),
         "totalIngresos": float(ingresos),
         "totalGastos": float(gastos),
-        "saldo": float(
-            Decimal(cartera.presupuestoInicial or 0) + ingresos - gastos
-        ),
+        "saldo": float(ingresos - gastos),
+        "disponiblePresupuesto": float(presupuesto - gastos),
     }
 
     filtros_categoria = filtros
@@ -201,9 +201,7 @@ def _validar_rango(desde, hasta):
     inicio = _fecha(desde) if desde not in (None, "") else None
     fin = _fecha(hasta) if hasta not in (None, "") else None
     if inicio and fin and fin < inicio:
-        raise ValueError(
-            "La fecha desde no puede ser posterior a la fecha hasta."
-        )
+        raise ValueError("La fecha desde no puede ser posterior a la fecha hasta.")
     if inicio is None and fin is None:
         return None
     return (inicio, fin)
@@ -236,8 +234,7 @@ def _sumas(filtros):
 
 def _filtros_fechas(periodo):
     return [
-        Transaccion.fechaTransaccion
-        >= datetime.combine(periodo.fechaInicio, time.min),
+        Transaccion.fechaTransaccion >= datetime.combine(periodo.fechaInicio, time.min),
         Transaccion.fechaTransaccion
         < datetime.combine(periodo.fechaFin + timedelta(days=1), time.min),
     ]
@@ -248,8 +245,7 @@ def _filtros_rango(rango):
     filtros = []
     if inicio:
         filtros.append(
-            Transaccion.fechaTransaccion
-            >= datetime.combine(inicio, time.min)
+            Transaccion.fechaTransaccion >= datetime.combine(inicio, time.min)
         )
     if fin:
         filtros.append(
@@ -281,79 +277,63 @@ def _serie_ingresos_egresos(cartera, periodo=None, rango=None, periodos=None):
 
 
 def _periodos(cartera):
-    return db.session.execute(
-        db.select(Periodo)
-        .where(Periodo.carteraId == cartera.idCartera)
-        .order_by(Periodo.fechaInicio)
-    ).scalars().all()
+    return (
+        db.session.execute(
+            db.select(Periodo)
+            .where(Periodo.carteraId == cartera.idCartera)
+            .order_by(Periodo.fechaInicio)
+        )
+        .scalars()
+        .all()
+    )
 
 
 def _serie_por_periodos(cartera, periodos=None):
     if periodos is None:
         periodos = _periodos(cartera)
-    if not periodos:
-        return []
 
-    # Una sola consulta: se agrupa cada movimiento en su periodo por fecha.
-    fecha = func.cast(Transaccion.fechaTransaccion, Date)
+    # Un solo agregado para todos los periodos: antes se hacían 2N consultas.
+    # El rango usa las columnas tal cual para que el índice (carteraId, fecha)
+    # siga sirviendo. DATEADD es necesario: T-SQL no suma enteros a un date.
     filas = db.session.execute(
         db.select(
             Periodo.idPeriodo,
-            Periodo.nombre,
-            Periodo.fechaInicio,
-            Periodo.fechaFin,
             Transaccion.tipo,
             func.coalesce(func.sum(Transaccion.monto), 0),
         )
-        .outerjoin(
+        .select_from(Periodo)
+        .join(
             Transaccion,
             and_(
-                Transaccion.carteraId == cartera.idCartera,
+                Transaccion.carteraId == Periodo.carteraId,
                 Transaccion.estado == "ACTIVO",
-                fecha >= Periodo.fechaInicio,
-                fecha <= Periodo.fechaFin,
+                Transaccion.fechaTransaccion >= Periodo.fechaInicio,
+                Transaccion.fechaTransaccion
+                < func.dateadd(db.literal_column("day"), 1, Periodo.fechaFin),
             ),
         )
         .where(Periodo.carteraId == cartera.idCartera)
-        .group_by(
-            Periodo.idPeriodo,
-            Periodo.nombre,
-            Periodo.fechaInicio,
-            Periodo.fechaFin,
-            Transaccion.tipo,
-        )
-        .order_by(Periodo.fechaInicio, Periodo.idPeriodo)
+        .group_by(Periodo.idPeriodo, Transaccion.tipo)
     ).all()
 
-    acumulado = {}
-    for id_periodo, nombre, inicio, fin, tipo, total in filas:
-        datos = acumulado.setdefault(
-            id_periodo,
-            {
-                "periodoId": id_periodo,
-                "nombre": nombre,
-                "fechaInicio": inicio.isoformat(),
-                "fechaFin": fin.isoformat(),
-                "ingresos": Decimal("0"),
-                "gastos": Decimal("0"),
-            },
-        )
-        if tipo == "INGRESO":
-            datos["ingresos"] = Decimal(total)
-        elif tipo == "GASTO":
-            datos["gastos"] = Decimal(total)
+    por_periodo = {}
+    for periodo_id, tipo, total in filas:
+        por_periodo.setdefault(periodo_id, {})[tipo] = float(total)
 
-    return [
-        {
-            **datos,
-            "ingresos": float(datos["ingresos"]),
-            "gastos": float(datos["gastos"]),
-        }
-        for datos in sorted(
-            acumulado.values(),
-            key=lambda item: (item["fechaInicio"], item["periodoId"]),
+    serie = []
+    for periodo in periodos:
+        valores = por_periodo.get(periodo.idPeriodo, {})
+        serie.append(
+            {
+                "periodoId": periodo.idPeriodo,
+                "nombre": periodo.nombre,
+                "fechaInicio": periodo.fechaInicio.isoformat(),
+                "fechaFin": periodo.fechaFin.isoformat(),
+                "ingresos": valores.get("INGRESO", 0.0),
+                "gastos": valores.get("GASTO", 0.0),
+            }
         )
-    ]
+    return serie
 
 
 def _serie_mensual(filtros):
@@ -379,9 +359,7 @@ def _serie_mensual(filtros):
     agrupado = {}
     for anio, mes, tipo, total in filas:
         clave = (anio, mes)
-        agrupado.setdefault(
-            clave, {"INGRESO": Decimal("0"), "GASTO": Decimal("0")}
-        )
+        agrupado.setdefault(clave, {"INGRESO": Decimal("0"), "GASTO": Decimal("0")})
         agrupado[clave][tipo] = Decimal(total)
 
     return [
@@ -425,6 +403,5 @@ def _gastos_por_categoria(filtros):
 
 def _iniciales(usuario):
     return (
-        f"{(usuario.nombreUsuario or ' ')[0]}"
-        f"{(usuario.apaterno or ' ')[0]}"
+        f"{(usuario.nombreUsuario or ' ')[0]}{(usuario.apaterno or ' ')[0]}"
     ).upper()

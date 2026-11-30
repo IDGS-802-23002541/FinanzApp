@@ -7,6 +7,23 @@ export async function obtenerMetricas() {
   return data
 }
 
+// Registros reales de acceso (logs de usuarios) para el monitoreo del SLA.
+export async function obtenerRegistros(limite = 200) {
+  const { data } = await api.get(`/monitoreo/registros?limite=${limite}`)
+  return data
+}
+
+// Descarga el mismo listado como CSV legible en Excel.
+export async function descargarRegistrosCsv() {
+  const blob = await api.blob('/monitoreo/registros.csv')
+  const url = URL.createObjectURL(blob)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = 'registros-monitoreo.csv'
+  enlace.click()
+  URL.revokeObjectURL(url)
+}
+
 // Comentarios enviados desde la landing, del más reciente al más antiguo.
 export async function listarComentarios({ pagina = 1, porPagina = 10 } = {}) {
   const params = new URLSearchParams({

@@ -24,7 +24,7 @@ function filtrarCategorias(opciones, { inputValue }) {
 }
 
 // Selector de categorias de una cartera (HU-05.4): busca y crea al vuelo.
-function SelectorCategorias({ idCartera, tipo, value, onChange }) {
+function SelectorCategorias({ idCartera, tipo, value, onChange, required = false }) {
     const [opciones, setOpciones] = useState([])
     const [cargando, setCargando] = useState(false)
     const [creando, setCreando] = useState(false)
@@ -59,9 +59,16 @@ const crearAlVuelo = async (nombre) => {
     setError('')
     try{
     const nueva = await crearCategoria(idCartera,{nombre, tipo})
+    // Se agrega a la lista antes de refrescar para que la selección no se
+    // pierda mientras vuelve la petición.
+    setOpciones((actuales) =>
+      actuales.some((opcion) => opcion.idCategoria === nueva.idCategoria)
+        ? actuales
+        : [...actuales, nueva],
+    )
+    onChange(nueva.idCategoria)
     const categorias = await listarCategorias(idCartera, tipo)
     setOpciones(categorias)
-    onChange(nueva.idCategoria)
     }catch(err){
         setError(err.message)
     }finally{
@@ -108,8 +115,9 @@ return (
         renderInput={(params) => (
             <TextField
             {...params}
-            label="Categoria"
-            placeholder='Buscar o escribir una nueva'
+            required={required}
+            label="Categoría"
+            placeholder="Buscar o escribir una nueva"
             />
         )}
         />

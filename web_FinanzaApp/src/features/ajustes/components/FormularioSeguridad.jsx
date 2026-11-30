@@ -85,6 +85,7 @@ function FormularioSeguridad({ alCambiar }) {
       <Box component="form" noValidate onSubmit={cambiar}>
         <CampoContrasena
           size="small"
+          required
           label="Contraseña actual"
           autoComplete="current-password"
           value={formulario.actual}
@@ -96,13 +97,17 @@ function FormularioSeguridad({ alCambiar }) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+            },
             gap: 2,
             mt: 2,
           }}
         >
           <CampoContrasena
             size="small"
+            required
             label="Nueva contraseña"
             autoComplete="new-password"
             value={formulario.nueva}
@@ -112,6 +117,7 @@ function FormularioSeguridad({ alCambiar }) {
           />
           <CampoContrasena
             size="small"
+            required
             label="Confirmar contraseña"
             autoComplete="new-password"
             value={formulario.confirmar}

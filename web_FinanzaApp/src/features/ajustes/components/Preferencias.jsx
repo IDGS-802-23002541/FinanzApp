@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import {
   Alert,
   Box,
-  CircularProgress,
   Divider,
   FormControlLabel,
   Switch,
   Typography,
 } from '@mui/material'
 import Tarjeta from './Tarjeta.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import { useTema } from '../../../hooks/useTema.js'
 import { guardarPreferencias, obtenerPreferencias } from '../api.js'
 
@@ -110,9 +110,7 @@ function Preferencias() {
       <Typography sx={estiloSeccion}>Avisos</Typography>
 
       {cargando ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-          <CircularProgress size={22} />
-        </Box>
+        <Cargando variante="formulario" filas={3} />
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           {AVISOS.map((aviso) => (

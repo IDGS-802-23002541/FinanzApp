@@ -71,6 +71,8 @@ Dos ideas clave:
 3. **Monitor** (`scripts/monitoreo_sla.py`) — el *robot enfermero*.
    Cada minuto pregunta “¿está prendido el portal?” y apunta la respuesta. El archivo se llama **JSONL**: una lista donde cada línea es un latido.
 
+   > Definición usada en el panel: **disponibilidad** = peticiones sin error de servidor (todo lo que no sea 5xx). Las respuestas 4xx (401, 404) son errores del cliente, no una caída, y se muestran aparte para que no queden escondidas. La ventana del panel y del CSV son los últimos 1000 registros.
+
 4. **Calculadora** (`scripts/calcular_sli.py`) — el que *saca cuentas*.
    Lee los latidos y el log de accesos, y los convierte en porcentajes (“disponibilidad 99.4%”, “95% de consultas bajo 2 s”). Lo exporta a **CSV** (tabla que abre Excel).
 

@@ -165,6 +165,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /monitoreo/registros:
+    get:
+      tags:
+        - Admin
+      summary: Listar registros reales de acceso
+      description: >-
+        Devuelve los últimos registros de acceso (logs de usuarios): fecha y
+        hora, estatus, método, ruta, usuario y duración. Solo ADMIN.
+      operationId: listarRegistrosMonitoreo
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limite
+          required: false
+          description: Cantidad máxima de registros (1 a 1000).
+          schema:
+            type: integer
+            default: 200
+      responses:
+        '200':
+          description: Registros obtenidos
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Token no proporcionado o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /monitoreo/registros.csv:
+    get:
+      tags:
+        - Admin
+      summary: Exportar los registros de acceso a CSV
+      description: >-
+        Descarga los registros de acceso como CSV legible en Excel.
+        Columnas: Fecha y hora, Estatus, Método, Ruta, Usuario, Duración (ms).
+        Solo ADMIN.
+      operationId: exportarRegistrosMonitoreo
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Archivo CSV
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          description: Token no proporcionado o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: El usuario no es ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /auth/registro:
     post:
       tags:
@@ -1078,7 +1147,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CarteraEditarRequest'
             example:
-              nombre: Casa Borja 2026
+              nombre: Casa Borja
               descripcion: Gastos del hogar
               presupuestoInicial: 6000
               fechaFin: '2026-12-31'
@@ -3041,6 +3110,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /soporte/tickets/{idTicket}/catalogar:
+    post:
+      tags:
+        - Soporte
+      summary: Catalogar un reporte de ayuda
+      description: >-
+        Asigna categoría y/o prioridad al ticket. Solo el personal con rol
+        ADMIN o TRABAJADOR. Un ticket cerrado ya no se puede catalogar.
+      operationId: catalogarTicket
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: idTicket
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoria:
+                  type: string
+                  enum:
+                    - GENERAL
+                    - CUENTA
+                    - CARTERA
+                    - PAGOS
+                    - ERROR
+                    - OTRO
+                  example: PAGOS
+                prioridad:
+                  type: string
+                  enum:
+                    - BAJA
+                    - MEDIA
+                    - ALTA
+                    - URGENTE
+                  example: ALTA
+      responses:
+        '200':
+          description: Ticket catalogado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketRespuesta'
+        '400':
+          description: Categoría o prioridad inválida, o sin campos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Token no proporcionado o inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Solo el personal con rol ADMIN o TRABAJADOR puede catalogar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: El ticket no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: El ticket está cerrado o eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: No se pudo catalogar el ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /soporte/tickets/{idTicket}/cerrar:
     post:
       tags:
@@ -3381,6 +3535,8 @@ components:
         nombre:
           type: string
           maxLength: 100
+          pattern: ^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$
+          description: Solo letras y espacios, sin números ni símbolos.
           example: Casa Borja
         tipo:
           type: string
@@ -3513,7 +3669,9 @@ components:
         nombre:
           type: string
           maxLength: 100
-          example: Casa Borja 2026
+          pattern: ^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$
+          description: Solo letras y espacios, sin números ni símbolos.
+          example: Casa Borja
         tipo:
           type: string
           enum:

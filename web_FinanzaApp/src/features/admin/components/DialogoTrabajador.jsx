@@ -26,7 +26,7 @@ function validar({ nombreUsuario, apaterno, correo }) {
   const errores = {}
 
   if (!nombreUsuario.trim()) errores.nombreUsuario = 'Escribe el nombre.'
-  if (!apaterno.trim()) errores.apaterno = 'Escribe el apellido paterno.'
+  if (!apaterno.trim()) errores.apaterno = 'Escribe el primer apellido.'
 
   if (!correo.trim()) {
     errores.correo = 'Escribe el correo.'
@@ -120,6 +120,7 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
             <Stack spacing={2} sx={{ pt: 1 }}>
               <TextField
                 size="small"
+                required
                 label="Nombre"
                 value={formulario.nombreUsuario}
                 onChange={actualizar('nombreUsuario')}
@@ -129,7 +130,8 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               />
               <TextField
                 size="small"
-                label="Apellido paterno"
+                required
+                label="Primer apellido"
                 value={formulario.apaterno}
                 onChange={actualizar('apaterno')}
                 error={Boolean(errores.apaterno)}
@@ -137,12 +139,15 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               />
               <TextField
                 size="small"
-                label="Apellido materno (opcional)"
+                label="Segundo apellido (opcional)"
                 value={formulario.amaterno}
                 onChange={actualizar('amaterno')}
+                error={Boolean(errores.amaterno)}
+                helperText={errores.amaterno}
               />
               <TextField
                 size="small"
+                required
                 label="Correo"
                 type="email"
                 value={formulario.correo}

@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Pagination,
   Paper,
   Stack,
@@ -14,6 +13,7 @@ import { listarTrabajadores } from '../api.js'
 import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
 import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
@@ -115,9 +115,7 @@ function Trabajadores() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={28} />
-        </Box>
+        <Cargando variante="lista" filas={4} />
       ) : trabajadores.length === 0 ? (
         <EstadoVacio
           Icono={IconoPersonas}
@@ -161,7 +159,7 @@ function Trabajadores() {
                   <Stack
                     direction="row"
                     spacing={1}
-                    sx={{ alignItems: 'center', flexShrink: 0 }}
+                    sx={{ alignItems: 'center', flexShrink: 0, flexWrap: 'wrap' }}
                   >
                     <Chip
                       label={
