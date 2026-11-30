@@ -83,7 +83,10 @@ function Reportes() {
         if (!vigente) return
         // Los reportes incluyen activas y finalizadas, solo del propietario.
         const unicas = new Map()
-        for (const cartera of [...activas, ...finalizadas]) {
+        for (const cartera of [
+          ...activas.carteras,
+          ...finalizadas.carteras,
+        ]) {
           if (cartera.rol === 'Propietario') unicas.set(cartera.id, cartera)
         }
         setCarteras([...unicas.values()])
