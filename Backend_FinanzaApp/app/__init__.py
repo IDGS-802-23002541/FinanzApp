@@ -32,6 +32,7 @@ def create_app():
     from app.routes.categorias import categorias_bp
     from app.routes.invitaciones import invitaciones_bp
     from app.routes.miembros import miembros_bp
+    from app.routes.notificaciones import notificaciones_bp
     from app.routes.reportes import reportes_bp
     from app.routes.pagos import pagos_bp
     from app.routes.soporte import soporte_bp
@@ -45,6 +46,7 @@ def create_app():
     app.register_blueprint(categorias_bp)
     app.register_blueprint(invitaciones_bp)
     app.register_blueprint(miembros_bp)
+    app.register_blueprint(notificaciones_bp)
     app.register_blueprint(reportes_bp)
     app.register_blueprint(pagos_bp)
     app.register_blueprint(soporte_bp)
