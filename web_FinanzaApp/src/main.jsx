@@ -12,3 +12,18 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 )
+
+// PWA en producción; en desarrollo se quita cualquier registro previo para no
+// servir una versión cacheada mientras se trabaja.
+if ('serviceWorker' in navigator) {
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {})
+    })
+  } else {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registros) => registros.forEach((registro) => registro.unregister()))
+      .catch(() => {})
+  }
+}

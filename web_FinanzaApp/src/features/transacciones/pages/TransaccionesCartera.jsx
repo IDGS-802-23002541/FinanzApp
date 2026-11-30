@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -29,6 +28,7 @@ import { eliminarTransaccion, listarTransacciones } from '../api.js'
 import { listarPeriodos } from '../../carteras/api.js'
 import DialogoNuevaTransaccion from '../../carteras/components/DialogoNuevaTransaccion.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 
 function TransaccionesCartera() {
   const { cartera, id, recarga, recargar } = useOutletContext()
@@ -208,8 +208,8 @@ function TransaccionesCartera() {
       )}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={28} />
+        <Box sx={{ mt: 2 }}>
+          <Cargando variante="tabla" columnas={6} filas={4} />
         </Box>
       ) : esMovil ? (
         /* En móvil la tabla no cabe: cada movimiento se lee como tarjeta. */
@@ -295,7 +295,7 @@ function TransaccionesCartera() {
       ) : (
         <>
           <TableContainer sx={{ mt: 2 }}>
-            <Table size="small">
+            <Table size="small" sx={{ minWidth: 640 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>Fecha</TableCell>

@@ -5,7 +5,6 @@ import {
   Button,
   ButtonBase,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -23,6 +22,7 @@ import DetalleTicket from '../components/DetalleTicket.jsx'
 import DialogoEditarTicket from '../components/DialogoEditarTicket.jsx'
 import EstadoTicket from '../components/EstadoTicket.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 import {
   IconoBuscar,
@@ -250,7 +250,11 @@ function MisTickets() {
           </Stack>
 
           {!cargando && !error && (
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={1.5}
+              sx={{ alignItems: { xs: 'stretch', sm: 'center' }, width: { xs: '100%', sm: 'auto' } }}
+            >
               <TextField
                 size="small"
                 placeholder="Buscar reporte…"
@@ -284,9 +288,7 @@ function MisTickets() {
 
       <Paper elevation={0} sx={estiloPapel}>
         {cargando && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-            <CircularProgress size={28} />
-          </Box>
+          <Cargando variante="lista" filas={4} />
         )}
 
         {!cargando && error && (

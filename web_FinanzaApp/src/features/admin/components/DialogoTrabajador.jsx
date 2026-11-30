@@ -22,11 +22,12 @@ const sxBoton = {
 }
 
 // CA1 de HU-11.1 y HU-11.3: mismas validaciones al crear y al editar.
-function validar({ nombreUsuario, apaterno, correo }) {
+function validar({ nombreUsuario, apaterno, amaterno, correo }) {
   const errores = {}
 
   if (!nombreUsuario.trim()) errores.nombreUsuario = 'Escribe el nombre.'
   if (!apaterno.trim()) errores.apaterno = 'Escribe el apellido paterno.'
+  if (!amaterno.trim()) errores.amaterno = 'Escribe el apellido materno.'
 
   if (!correo.trim()) {
     errores.correo = 'Escribe el correo.'
@@ -121,6 +122,7 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               <TextField
                 size="small"
                 label="Nombre"
+                required
                 value={formulario.nombreUsuario}
                 onChange={actualizar('nombreUsuario')}
                 error={Boolean(errores.nombreUsuario)}
@@ -130,6 +132,7 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               <TextField
                 size="small"
                 label="Apellido paterno"
+                required
                 value={formulario.apaterno}
                 onChange={actualizar('apaterno')}
                 error={Boolean(errores.apaterno)}
@@ -137,14 +140,18 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               />
               <TextField
                 size="small"
-                label="Apellido materno (opcional)"
+                label="Apellido materno"
+                required
                 value={formulario.amaterno}
                 onChange={actualizar('amaterno')}
+                error={Boolean(errores.amaterno)}
+                helperText={errores.amaterno}
               />
               <TextField
                 size="small"
                 label="Correo"
                 type="email"
+                required
                 value={formulario.correo}
                 onChange={actualizar('correo')}
                 error={Boolean(errores.correo)}

@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Stack,
   Tab,
   Tabs,
@@ -13,6 +12,7 @@ import {
 } from '@mui/material'
 import { obtenerCartera } from '../api.js'
 import { IconoFlechaIzquierda } from '../../../components/ui/Iconos.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import { fechasDePreset } from '../../../utils/formato.js'
 import { aparienciaCategoria } from '../aparienciaCategoria.js'
 import DialogoNuevaTransaccion from '../components/DialogoNuevaTransaccion.jsx'
@@ -66,11 +66,7 @@ function DetalleCartera() {
   }, [id, recarga, rango])
 
   if (cargando) {
-    return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress size={32} />
-      </Box>
-    )
+    return <Cargando variante="detalle" tarjetas={3} />
   }
 
   if (error) {
@@ -165,7 +161,10 @@ function DetalleCartera() {
           variant="contained"
           onClick={() => setModalAbierto(true)}
           disabled={cartera.estatus !== 'Activa'}
-          sx={{ ml: 'auto' }}
+          sx={{
+            ml: { xs: 0, sm: 'auto' },
+            width: { xs: '100%', sm: 'auto' },
+          }}
         >
           Registrar transacción
         </Button>

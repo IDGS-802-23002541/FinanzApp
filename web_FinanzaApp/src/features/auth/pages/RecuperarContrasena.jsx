@@ -169,6 +169,7 @@ function RecuperarContrasena() {
               label="Correo electrónico"
               type="email"
               autoComplete="email"
+              required
               value={correo}
               onChange={(evento) => setCorreo(evento.target.value)}
               error={Boolean(errores.correo)}
@@ -180,6 +181,7 @@ function RecuperarContrasena() {
             <TextField
               label="Código de validación"
               autoComplete="one-time-code"
+              required
               value={codigo}
               onChange={(evento) => setCodigo(evento.target.value)}
               error={Boolean(errores.codigo)}
@@ -192,6 +194,7 @@ function RecuperarContrasena() {
               <CampoContrasena
                 label="Nueva contraseña"
                 autoComplete="new-password"
+                required
                 value={contrasena}
                 onChange={(evento) => setContrasena(evento.target.value)}
                 error={Boolean(errores.contrasena)}
@@ -200,6 +203,7 @@ function RecuperarContrasena() {
               <CampoContrasena
                 label="Confirmar contraseña"
                 autoComplete="new-password"
+                required
                 value={confirmarContrasena}
                 onChange={(evento) =>
                   setConfirmarContrasena(evento.target.value)

@@ -132,6 +132,7 @@ function FormularioPerfil() {
             size="small"
             label="Nombre"
             autoComplete="given-name"
+            required
             value={formulario.nombreUsuario}
             onChange={actualizar('nombreUsuario')}
             error={Boolean(errores.nombreUsuario)}
@@ -162,6 +163,7 @@ function FormularioPerfil() {
             label="Correo electrónico"
             type="email"
             autoComplete="email"
+            required
             value={formulario.correo}
             onChange={actualizar('correo')}
             error={Boolean(errores.correo)}

@@ -102,6 +102,7 @@ function Login() {
             label="Correo electrónico"
             type="email"
             autoComplete="email"
+            required
             value={correo}
             onChange={(evento) => setCorreo(evento.target.value)}
             error={Boolean(errores.correo)}
@@ -111,6 +112,7 @@ function Login() {
           <CampoContrasena
             label="Contraseña"
             autoComplete="current-password"
+            required
             value={contrasena}
             onChange={(evento) => setContrasena(evento.target.value)}
             error={Boolean(errores.contrasena)}

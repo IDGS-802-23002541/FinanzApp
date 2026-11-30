@@ -18,6 +18,7 @@ function CampoContrasena({
   helperText,
   autoComplete,
   size,
+  required,
 }) {
   const [visible, setVisible] = useState(false)
 
@@ -27,6 +28,7 @@ function CampoContrasena({
       type={visible ? 'text' : 'password'}
       autoComplete={autoComplete}
       size={size}
+      required={required}
       value={value}
       onChange={onChange}
       error={error}

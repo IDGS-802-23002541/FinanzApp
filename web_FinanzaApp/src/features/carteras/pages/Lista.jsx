@@ -4,7 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -17,6 +16,7 @@ import TarjetaCartera from '../components/TarjetaCartera.jsx'
 import DialogoNuevaCartera from '../components/DialogoNuevaCartera.jsx'
 import { filtrarCarteras, inactivarCartera } from '../api.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import {
   IconoArchivo,
   IconoBuscar,
@@ -144,6 +144,7 @@ function ListaCarteras() {
             .length,
           compartidas: datos.filter((cartera) => cartera.rol === 'Colaborador')
             .length,
+          tipos: [...new Set(datos.map((cartera) => cartera.tipo))],
         })
       } catch {
         // Si falla el conteo, las pestañas se quedan sin número.
@@ -320,7 +321,12 @@ function ListaCarteras() {
           }}
         >
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {FILTROS_TIPO.map((filtro) => {
+            {FILTROS_TIPO.filter(
+              (filtro) =>
+                filtro.tipo === '' ||
+                !totales?.tipos ||
+                totales.tipos.includes(filtro.tipo),
+            ).map((filtro) => {
               const Icono = filtro.Icono
               const activo = filtros.tipo === filtro.tipo
 
@@ -414,9 +420,7 @@ function ListaCarteras() {
         </Box>
 
         {cargando ? (
-          <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress size={32} />
-          </Box>
+          <Cargando variante="tarjetas" tarjetas={6} />
         ) : error ? (
           <Alert
             severity="error"
@@ -478,7 +482,7 @@ function ListaCarteras() {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
               gap: 2.5,
             }}
           >

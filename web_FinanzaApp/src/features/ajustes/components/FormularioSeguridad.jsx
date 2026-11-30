@@ -87,6 +87,7 @@ function FormularioSeguridad({ alCambiar }) {
           size="small"
           label="Contraseña actual"
           autoComplete="current-password"
+          required
           value={formulario.actual}
           onChange={actualizar('actual')}
           error={Boolean(errores.actual)}
@@ -96,7 +97,10 @@ function FormularioSeguridad({ alCambiar }) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+            },
             gap: 2,
             mt: 2,
           }}
@@ -105,6 +109,7 @@ function FormularioSeguridad({ alCambiar }) {
             size="small"
             label="Nueva contraseña"
             autoComplete="new-password"
+            required
             value={formulario.nueva}
             onChange={actualizar('nueva')}
             error={Boolean(errores.nueva)}
@@ -114,6 +119,7 @@ function FormularioSeguridad({ alCambiar }) {
             size="small"
             label="Confirmar contraseña"
             autoComplete="new-password"
+            required
             value={formulario.confirmar}
             onChange={actualizar('confirmar')}
             error={Boolean(errores.confirmar)}

@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   ListSubheader,
   MenuItem,
   Paper,
@@ -15,6 +14,7 @@ import { filtrarCarteras, listarPeriodos } from '../../carteras/api.js'
 import GraficaBarras from '../../carteras/components/GraficaBarras.jsx'
 import GraficaDona from '../../carteras/components/GraficaDona.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import {
   fechasDePreset,
   formatearFecha,
@@ -22,13 +22,15 @@ import {
 } from '../../../utils/formato.js'
 import { descargarReporte, obtenerVistaPreviaReporte } from '../api.js'
 
-const TIPOS = [
-  { valor: '', etiqueta: 'Todos los tipos' },
-  { valor: 'HOGAR', etiqueta: 'Hogar' },
-  { valor: 'VIAJE', etiqueta: 'Viaje' },
-  { valor: 'EVENTO', etiqueta: 'Evento' },
-  { valor: 'OTRO', etiqueta: 'Otro' },
-]
+const ETIQUETAS_TIPO = {
+  HOGAR: 'Hogar',
+  VIAJE: 'Viaje',
+  EVENTO: 'Evento',
+  OTRO: 'Otro',
+}
+
+// Orden fijo del enum del backend; solo se muestran los que tiene el usuario.
+const ORDEN_TIPOS = ['HOGAR', 'VIAJE', 'EVENTO', 'OTRO']
 
 const PRESETS = [
   { valor: 'mes', etiqueta: 'Último mes' },
@@ -123,6 +125,18 @@ function Reportes() {
   const carterasFiltradas = filtros.tipo
     ? carteras.filter((cartera) => cartera.tipo === filtros.tipo)
     : carteras
+
+  // El selector se llena con los tipos que existen entre las carteras cargadas.
+  const tiposDisponibles = ORDEN_TIPOS.filter((tipo) =>
+    carteras.some((cartera) => cartera.tipo === tipo),
+  )
+  const opcionesTipo = [
+    { valor: '', etiqueta: 'Todos los tipos' },
+    ...tiposDisponibles.map((tipo) => ({
+      valor: tipo,
+      etiqueta: ETIQUETAS_TIPO[tipo],
+    })),
+  ]
 
   // Al elegir cartera se cargan sus periodos reales para no adivinar el rango.
   useEffect(() => {
@@ -262,7 +276,11 @@ function Reportes() {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, minmax(0, 1fr))',
+                md: 'repeat(3, minmax(0, 1fr))',
+              },
               gap: 2,
             }}
           >
@@ -273,7 +291,7 @@ function Reportes() {
               onChange={cambiarFiltro('tipo')}
               size="small"
             >
-              {TIPOS.map((tipo) => (
+              {opcionesTipo.map((tipo) => (
                 <MenuItem key={tipo.valor || 'todos'} value={tipo.valor}>
                   {tipo.etiqueta}
                 </MenuItem>
@@ -389,9 +407,7 @@ function Reportes() {
       )}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={32} />
-        </Box>
+        <Cargando variante="detalle" tarjetas={4} />
       ) : reporte && !reporte.hayDatos ? (
         <Alert severity="info">No hay datos para los filtros seleccionados.</Alert>
       ) : reporte ? (

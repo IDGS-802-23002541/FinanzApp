@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Alert,
-  Box,
   Button,
-  CircularProgress,
   Paper,
   Stack,
   Table,
@@ -15,6 +13,7 @@ import {
 } from '@mui/material'
 import { descargarRegistrosCsv, obtenerRegistros } from '../api.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 
 function formatearFecha(iso) {
   if (!iso) return '—'
@@ -87,7 +86,7 @@ function Monitoreo() {
         titulo="Monitoreo"
         descripcion="Registros reales de acceso: quién entró, a qué ruta, con qué estatus y a qué hora. Forma parte de los SLI del SLA."
       >
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
           <Button variant="outlined" onClick={cargar} disabled={cargando}>
             Actualizar
           </Button>
@@ -100,9 +99,7 @@ function Monitoreo() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={28} />
-        </Box>
+        <Cargando variante="tabla" columnas={6} filas={4} />
       ) : registros.length === 0 ? (
         <Alert severity="info">
           Todavía no hay registros de acceso. Se guardan con cada petición al
@@ -113,7 +110,7 @@ function Monitoreo() {
           elevation={0}
           sx={{ border: '1px solid var(--color-borde)', overflow: 'auto' }}
         >
-          <Table size="small">
+          <Table size="small" sx={{ minWidth: 720 }}>
             <TableHead>
               <TableRow>
                 <TableCell>Fecha y hora</TableCell>

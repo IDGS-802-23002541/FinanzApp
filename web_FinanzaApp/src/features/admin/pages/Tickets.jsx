@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -37,6 +36,7 @@ import { useAuth } from '../../../hooks/useAuth.js'
 import { ROLES } from '../../../utils/constantes.js'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import { FilasTablaCargando } from '../../../components/ui/Cargando.jsx'
 import { AvatarUsuario } from '../../../components/ui/Iconos.jsx'
 
 const ESTADOS = {
@@ -526,13 +526,7 @@ function TicketsAdmin() {
             </TableHead>
             <TableBody>
               {cargando ? (
-                <TableRow>
-                  <TableCell colSpan={7} sx={{ py: 6, border: 0 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                      <CircularProgress size={32} />
-                    </Box>
-                  </TableCell>
-                </TableRow>
+                <FilasTablaCargando filas={6} columnas={7} />
               ) : tickets.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} sx={{ py: 5, border: 0 }}>
@@ -891,7 +885,7 @@ function TicketsAdmin() {
                     setTrabajadorSeleccionado(evento.target.value)
                   }
                   disabled={asignando || cerrado || cargandoTrabajadores}
-                  sx={{ minWidth: 260, flex: 1 }}
+                  sx={{ minWidth: { xs: 0, sm: 260 }, flex: 1 }}
                   helperText={
                     cargandoTrabajadores
                       ? 'Cargando trabajadores…'

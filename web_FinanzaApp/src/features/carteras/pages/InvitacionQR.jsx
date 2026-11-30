@@ -4,7 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Paper,
   Stack,
   Typography,
@@ -13,6 +12,7 @@ import QRCode from 'react-qr-code'
 import { generarInvitacion, obtenerInvitacion } from '../api.js'
 import { formatearFecha } from '../../../utils/formato.js'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import { IconoCandado, IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
 function InvitacionQR() {
@@ -72,11 +72,7 @@ function InvitacionQR() {
   }
 
   if (cargando) {
-    return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    )
+    return <Cargando variante="detalle" tarjetas={2} />
   }
 
   if (error) {
