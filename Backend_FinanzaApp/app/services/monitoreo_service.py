@@ -4,7 +4,9 @@ import csv
 import io
 import json
 
+from flask import current_app, has_app_context
 from flask_jwt_extended import current_user
+from werkzeug.exceptions import HTTPException
 
 from app.observabilidad import RUTA_LOG_ACCESO
 
@@ -47,7 +49,9 @@ def leer_registros(limite=LIMITE_MAXIMO):
             evento = json.loads(linea)
         except ValueError:
             continue
-        registros.append(_legible(evento))
+        registro = _legible(evento)
+        if _es_endpoint(registro):
+            registros.append(registro)
     # El archivo crece hacia abajo: los últimos son los más recientes.
     return registros[-limite:][::-1]
 
@@ -82,6 +86,20 @@ def _final_del_archivo():
     # La primera línea puede venir cortada por el corte de bytes.
     _, _, resto = texto.partition("\n")
     return resto
+
+
+def _es_endpoint(registro):
+    # Fuera archivos estáticos y rutas de la SPA: solo interesan las llamadas
+    # a la API, que es lo que consume la base de datos.
+    if not has_app_context():
+        return True
+    try:
+        endpoint, _ = current_app.url_map.bind("localhost").match(
+            registro["ruta"], method=registro["metodo"] or "GET"
+        )
+    except HTTPException:
+        return False
+    return endpoint not in {"interfaz_web", "static"}
 
 
 def _legible(evento):

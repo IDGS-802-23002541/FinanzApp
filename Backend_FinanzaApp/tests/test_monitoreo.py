@@ -21,12 +21,12 @@ def _como(monkeypatch, rol_global):
     monkeypatch.setattr(monitoreo_service, "current_user", UsuarioFalso(rol_global))
 
 
-def _evento(estatus=200, usuario=None):
+def _evento(estatus=200, usuario=None, ruta="/carteras"):
     return {
         "ts": "2026-11-30T18:00:00+00:00",
         "request_id": "abc123",
         "metodo": "GET",
-        "ruta": "/carteras",
+        "ruta": ruta,
         "status": estatus,
         "duracion_ms": 12.5,
         "es_5xx": estatus >= 500,
@@ -72,13 +72,17 @@ def test_leer_registros_mas_recientes_primero(monkeypatch, tmp_path):
             _evento(usuario="7"),
             _evento(estatus=404, usuario=None),
             _evento(estatus=500, usuario="7"),
+            _evento(ruta="/assets/index-BQ6ckyNk.css"),
+            _evento(ruta="/robots933456.txt"),
         ],
     )
     archivo.write_text(archivo.read_text() + "{linea rota\n", encoding="utf-8")
     monkeypatch.setattr(monitoreo_service, "RUTA_LOG_ACCESO", archivo)
 
-    registros = monitoreo_service.leer_registros()
+    with _app().app_context():
+        registros = monitoreo_service.leer_registros()
 
+    # Solo endpoints de la API: fuera los .css y las rutas de la SPA.
     assert [r["estatus"] for r in registros] == [500, 404, 200]
     assert registros[0]["usuario"] == "7"
     assert registros[1]["usuario"] == "Anónimo"
