@@ -21,12 +21,12 @@ def _como(monkeypatch, rol_global):
     monkeypatch.setattr(monitoreo_service, "current_user", UsuarioFalso(rol_global))
 
 
-def _evento(estatus=200, usuario=None):
+def _evento(estatus=200, usuario=None, ruta="/carteras"):
     return {
         "ts": "2026-11-30T18:00:00+00:00",
         "request_id": "abc123",
         "metodo": "GET",
-        "ruta": "/carteras",
+        "ruta": ruta,
         "status": estatus,
         "duracion_ms": 12.5,
         "es_5xx": estatus >= 500,
@@ -72,13 +72,18 @@ def test_leer_registros_mas_recientes_primero(monkeypatch, tmp_path):
             _evento(usuario="7"),
             _evento(estatus=404, usuario=None),
             _evento(estatus=500, usuario="7"),
+            _evento(ruta="/assets/index-BQ6ckyNk.css"),
+            _evento(ruta="/robots933456.txt"),
+            _evento(ruta="/monitoreo/registros"),
         ],
     )
     archivo.write_text(archivo.read_text() + "{linea rota\n", encoding="utf-8")
     monkeypatch.setattr(monitoreo_service, "RUTA_LOG_ACCESO", archivo)
 
-    registros = monitoreo_service.leer_registros()
+    with _app().app_context():
+        registros = monitoreo_service.leer_registros()
 
+    # Solo endpoints de la API: fuera los .css y las rutas de la SPA.
     assert [r["estatus"] for r in registros] == [500, 404, 200]
     assert registros[0]["usuario"] == "7"
     assert registros[1]["usuario"] == "Anónimo"
@@ -148,3 +153,38 @@ def test_metricas_cache_evita_segundo_golpe(monkeypatch):
     admin_service.metricas(forzar=True)
     assert conteos["n"] == primero + 3
     admin_service.limpiar_cache_metricas()
+
+
+def _registro(estatus=200, duracion=10.0, usuario="7"):
+    return {
+        "fechaHora": "2026-11-30T18:00:00+00:00",
+        "estatus": estatus,
+        "metodo": "GET",
+        "ruta": "/carteras",
+        "usuario": usuario,
+        "duracionMs": duracion,
+    }
+
+
+def test_resumen_sin_registros():
+    kpis = monitoreo_service.resumen([])
+    assert kpis["total"] == 0
+    assert kpis["disponibilidad"] is None
+    assert kpis["latenciaP95Ms"] is None
+
+
+def test_resumen_calcula_salud():
+    kpis = monitoreo_service.resumen(
+        [
+            _registro(duracion=10.0, usuario="7"),
+            _registro(duracion=20.0, usuario="8"),
+            _registro(duracion=30.0, usuario="7"),
+            _registro(estatus=500, duracion=40.0, usuario="Anónimo"),
+        ]
+    )
+    assert kpis["total"] == 4
+    assert kpis["disponibilidad"] == 75.0
+    assert kpis["errores5xx"] == 1
+    assert kpis["latenciaPromedioMs"] == 25.0
+    assert kpis["latenciaP95Ms"] == 40.0
+    assert kpis["usuariosUnicos"] == 2

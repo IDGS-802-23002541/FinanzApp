@@ -3,8 +3,11 @@
 import csv
 import io
 import json
+import math
 
+from flask import current_app, has_app_context
 from flask_jwt_extended import current_user
+from werkzeug.exceptions import HTTPException
 
 from app.observabilidad import RUTA_LOG_ACCESO
 
@@ -30,9 +33,47 @@ def obtener_registros(limite=LIMITE_MAXIMO):
     registros = leer_registros(limite)
     return {
         "ok": True,
-        "data": {"registros": registros, "total": len(registros)},
+        "data": {
+            "kpis": resumen(registros),
+            "registros": registros,
+            "total": len(registros),
+        },
         "mensaje": "Registros obtenidos correctamente.",
     }, 200
+
+
+def resumen(registros):
+    """KPIs de salud del servicio calculados sobre los registros dados."""
+    total = len(registros)
+    if total == 0:
+        return {
+            "total": 0,
+            "disponibilidad": None,
+            "latenciaPromedioMs": None,
+            "latenciaP95Ms": None,
+            "errores5xx": 0,
+            "usuariosUnicos": 0,
+        }
+
+    con_error = sum(1 for r in registros if (r["estatus"] or 0) >= 500)
+    latencias = sorted(
+        r["duracionMs"] for r in registros if r["duracionMs"] is not None
+    )
+    usuarios = {r["usuario"] for r in registros if r["usuario"] != "Anónimo"}
+    return {
+        "total": total,
+        "disponibilidad": round((total - con_error) / total * 100, 2),
+        "latenciaPromedioMs": round(sum(latencias) / len(latencias), 1)
+        if latencias
+        else None,
+        "latenciaP95Ms": latencias[
+            min(len(latencias) - 1, math.ceil(len(latencias) * 0.95) - 1)
+        ]
+        if latencias
+        else None,
+        "errores5xx": con_error,
+        "usuariosUnicos": len(usuarios),
+    }
 
 
 def leer_registros(limite=LIMITE_MAXIMO):
@@ -47,7 +88,9 @@ def leer_registros(limite=LIMITE_MAXIMO):
             evento = json.loads(linea)
         except ValueError:
             continue
-        registros.append(_legible(evento))
+        registro = _legible(evento)
+        if _es_endpoint(registro):
+            registros.append(registro)
     # El archivo crece hacia abajo: los últimos son los más recientes.
     return registros[-limite:][::-1]
 
@@ -82,6 +125,22 @@ def _final_del_archivo():
     # La primera línea puede venir cortada por el corte de bytes.
     _, _, resto = texto.partition("\n")
     return resto
+
+
+def _es_endpoint(registro):
+    # Fuera archivos estáticos, rutas de la SPA y el propio monitoreo: solo
+    # interesan las llamadas a la API, que es lo que consume la base de datos.
+    if registro["ruta"].startswith("/monitoreo"):
+        return False
+    if not has_app_context():
+        return True
+    try:
+        endpoint, _ = current_app.url_map.bind("localhost").match(
+            registro["ruta"], method=registro["metodo"] or "GET"
+        )
+    except HTTPException:
+        return False
+    return endpoint not in {"interfaz_web", "static"}
 
 
 def _legible(evento):
