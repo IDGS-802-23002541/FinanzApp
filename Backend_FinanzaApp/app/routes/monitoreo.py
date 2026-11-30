@@ -11,7 +11,9 @@ LIMITE_POR_DEFECTO = 200
 @monitoreo_bp.get("/registros")
 @jwt_required()
 def listar_registros():
-    limite = request.args.get("limite", type=int) or LIMITE_POR_DEFECTO
+    limite = request.args.get("limite", type=int)
+    if limite is None:
+        limite = LIMITE_POR_DEFECTO
     limite = max(1, min(limite, monitoreo_service.LIMITE_MAXIMO))
     payload, status = monitoreo_service.obtener_registros(limite)
     return jsonify(payload), status

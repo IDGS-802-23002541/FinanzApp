@@ -96,6 +96,23 @@ def test_leer_registros_sin_archivo(monkeypatch, tmp_path):
     assert monitoreo_service.leer_registros() == []
 
 
+def test_leer_registros_descarta_linea_cortada_por_el_tamano(monkeypatch, tmp_path):
+    archivo = tmp_path / "acceso.log"
+    eventos = [_evento(estatus=200 + i) for i in range(20)]
+    _log(archivo, eventos)
+    # La cola se limita a 600 bytes: el corte debe caer a media línea.
+    monkeypatch.setattr(monitoreo_service, "_LECTURA_MAXIMA_BYTES", 600)
+    monkeypatch.setattr(monitoreo_service, "RUTA_LOG_ACCESO", archivo)
+
+    with _app().app_context():
+        registros = monitoreo_service.leer_registros(limite=5)
+
+    assert 0 < len(registros) < 20
+    assert registros[0]["estatus"] == 219
+    for registro in registros:
+        assert registro["ruta"] == "/carteras"
+
+
 def test_generar_csv_legible():
     registros = [
         {
@@ -188,3 +205,17 @@ def test_resumen_calcula_salud():
     assert kpis["latenciaPromedioMs"] == 25.0
     assert kpis["latenciaP95Ms"] == 40.0
     assert kpis["usuariosUnicos"] == 2
+
+
+def test_resumen_reporta_errores_4xx_aparte():
+    kpis = monitoreo_service.resumen(
+        [
+            _registro(estatus=200),
+            _registro(estatus=401),
+            _registro(estatus=404),
+        ]
+    )
+    # Los 4xx no son una caída del servicio, pero deben verse en el panel.
+    assert kpis["disponibilidad"] == 100.0
+    assert kpis["errores4xx"] == 2
+    assert kpis["errores5xx"] == 0

@@ -12,7 +12,8 @@ from werkzeug.exceptions import HTTPException
 from app.observabilidad import RUTA_LOG_ACCESO
 
 LIMITE_MAXIMO = 1000
-_LECTURA_MAXIMA_BYTES = 256 * 1024
+# 2 MB cubren de sobra el límite de 1000 registros aunque las rutas crezcan.
+_LECTURA_MAXIMA_BYTES = 2 * 1024 * 1024
 COLUMNAS_CSV = [
     "Fecha y hora",
     "Estatus",
@@ -52,16 +53,21 @@ def resumen(registros):
             "latenciaPromedioMs": None,
             "latenciaP95Ms": None,
             "errores5xx": 0,
+            "errores4xx": 0,
             "usuariosUnicos": 0,
+            "ultimoRegistroEn": None,
         }
 
     con_error = sum(1 for r in registros if (r["estatus"] or 0) >= 500)
+    con_error_cliente = sum(1 for r in registros if 400 <= (r["estatus"] or 0) < 500)
     latencias = sorted(
         r["duracionMs"] for r in registros if r["duracionMs"] is not None
     )
     usuarios = {r["usuario"] for r in registros if r["usuario"] != "Anónimo"}
     return {
         "total": total,
+        # Disponibilidad = fallas del servidor. Los 4xx se informan aparte
+        # porque son errores del cliente y no una caída del servicio.
         "disponibilidad": round((total - con_error) / total * 100, 2),
         "latenciaPromedioMs": round(sum(latencias) / len(latencias), 1)
         if latencias
@@ -72,7 +78,9 @@ def resumen(registros):
         if latencias
         else None,
         "errores5xx": con_error,
+        "errores4xx": con_error_cliente,
         "usuariosUnicos": len(usuarios),
+        "ultimoRegistroEn": registros[0]["fechaHora"],
     }
 
 
@@ -133,7 +141,8 @@ def _es_endpoint(registro):
     if registro["ruta"].startswith("/monitoreo"):
         return False
     if not has_app_context():
-        return True
+        # Sin rutas registradas no se puede distinguir la API del resto.
+        return False
     try:
         endpoint, _ = current_app.url_map.bind("localhost").match(
             registro["ruta"], method=registro["metodo"] or "GET"

@@ -38,7 +38,8 @@ def create_app():
     from app.routes.soporte import soporte_bp
     from app.routes.transacciones import transacciones_bp
     from app.routes.comentarios import comentarios_bp
-    # Monitoreo de la materia: se conserva el código pero no se registra.
+
+    # Monitoreo del SLA: lo consume la pantalla /admin/monitoreo.
     from app.routes.monitoreo import monitoreo_bp
 
     app.register_blueprint(admin_bp)
@@ -53,7 +54,6 @@ def create_app():
     app.register_blueprint(soporte_bp)
     app.register_blueprint(transacciones_bp)
     app.register_blueprint(comentarios_bp)
-    # Monitoreo de la materia: se comenta el registro y el hilo de muestreo.
     app.register_blueprint(monitoreo_bp)
 
     @jwt.user_lookup_loader
@@ -170,7 +170,6 @@ def create_app():
                 "mensaje": "Conexión a SQL Server correcta.",
             }
         )
-
 
     wwwroot = Path(app.root_path).parent / "wwwroot"
 

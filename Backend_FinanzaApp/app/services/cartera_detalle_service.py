@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from sqlalchemy import func
+from sqlalchemy import and_, func
 
 from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
@@ -235,12 +235,13 @@ def _filtros_rango(rango):
 
 def _serie_ingresos_egresos(cartera, periodo=None, rango=None):
     # Con periodoId se conserva el agrupado por los periodos de la cartera.
+    periodos = _periodos(cartera)
     if periodo is not None:
-        return _serie_por_periodos(cartera)
+        return _serie_por_periodos(cartera, periodos)
 
     # Sin rango se mantiene el comportamiento histórico: periodos si existen.
-    if rango is None and _periodos(cartera):
-        return _serie_por_periodos(cartera)
+    if rango is None and periodos:
+        return _serie_por_periodos(cartera, periodos)
 
     filtros = [
         Transaccion.carteraId == cartera.idCartera,
@@ -263,23 +264,49 @@ def _periodos(cartera):
     )
 
 
-def _serie_por_periodos(cartera):
+def _serie_por_periodos(cartera, periodos=None):
+    if periodos is None:
+        periodos = _periodos(cartera)
+
+    # Un solo agregado para todos los periodos: antes se hacían 2N consultas.
+    # El rango usa las columnas tal cual para que el índice (carteraId, fecha)
+    # siga sirviendo. DATEADD es necesario: T-SQL no suma enteros a un date.
+    filas = db.session.execute(
+        db.select(
+            Periodo.idPeriodo,
+            Transaccion.tipo,
+            func.coalesce(func.sum(Transaccion.monto), 0),
+        )
+        .select_from(Periodo)
+        .join(
+            Transaccion,
+            and_(
+                Transaccion.carteraId == Periodo.carteraId,
+                Transaccion.estado == "ACTIVO",
+                Transaccion.fechaTransaccion >= Periodo.fechaInicio,
+                Transaccion.fechaTransaccion
+                < func.dateadd(db.literal_column("day"), 1, Periodo.fechaFin),
+            ),
+        )
+        .where(Periodo.carteraId == cartera.idCartera)
+        .group_by(Periodo.idPeriodo, Transaccion.tipo)
+    ).all()
+
+    por_periodo = {}
+    for periodo_id, tipo, total in filas:
+        por_periodo.setdefault(periodo_id, {})[tipo] = float(total)
+
     serie = []
-    for periodo in _periodos(cartera):
-        filtros = [
-            Transaccion.carteraId == cartera.idCartera,
-            Transaccion.estado == "ACTIVO",
-            *_filtros_fechas(periodo),
-        ]
-        ingresos, gastos = _sumas(filtros)
+    for periodo in periodos:
+        valores = por_periodo.get(periodo.idPeriodo, {})
         serie.append(
             {
                 "periodoId": periodo.idPeriodo,
                 "nombre": periodo.nombre,
                 "fechaInicio": periodo.fechaInicio.isoformat(),
                 "fechaFin": periodo.fechaFin.isoformat(),
-                "ingresos": float(ingresos),
-                "gastos": float(gastos),
+                "ingresos": valores.get("INGRESO", 0.0),
+                "gastos": valores.get("GASTO", 0.0),
             }
         )
     return serie
