@@ -28,6 +28,38 @@ function formatearFecha(iso) {
   })
 }
 
+const SLO_DISPONIBILIDAD = 99
+
+function TarjetaKpi({ etiqueta, valor, detalle, alerta }) {
+  return (
+    <Paper
+      elevation={0}
+      sx={{ p: 2, border: '1px solid var(--color-borde)', borderRadius: 2 }}
+    >
+      <Typography
+        sx={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em' }}
+      >
+        {etiqueta}
+      </Typography>
+      <Typography
+        sx={{
+          fontSize: '1.8rem',
+          fontWeight: 800,
+          lineHeight: 1.1,
+          color: alerta ? 'var(--color-error, #b3261e)' : 'inherit',
+        }}
+      >
+        {valor}
+      </Typography>
+      {detalle && (
+        <Typography variant="body2" sx={{ color: 'var(--color-texto-terciario)' }}>
+          {detalle}
+        </Typography>
+      )}
+    </Paper>
+  )
+}
+
 function colorEstatus(estatus) {
   if (estatus >= 500) return 'var(--color-error, #b3261e)'
   if (estatus >= 400) return 'var(--color-advertencia, #b26a00)'
@@ -36,6 +68,7 @@ function colorEstatus(estatus) {
 
 function Monitoreo() {
   const [registros, setRegistros] = useState([])
+  const [kpis, setKpis] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [exportando, setExportando] = useState(false)
   const [error, setError] = useState('')
@@ -45,6 +78,7 @@ function Monitoreo() {
     try {
       const datos = await obtenerRegistros()
       setRegistros(datos.registros)
+      setKpis(datos.kpis)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -56,7 +90,10 @@ function Monitoreo() {
     let vigente = true
     obtenerRegistros()
       .then((datos) => {
-        if (vigente) setRegistros(datos.registros)
+        if (vigente) {
+          setRegistros(datos.registros)
+          setKpis(datos.kpis)
+        }
       })
       .catch((err) => {
         if (vigente) setError(err.message)
@@ -98,6 +135,45 @@ function Monitoreo() {
       </EncabezadoPagina>
 
       {error && <Alert severity="error">{error}</Alert>}
+
+      {kpis && kpis.total > 0 && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' },
+            gap: 2,
+          }}
+        >
+          <TarjetaKpi
+            etiqueta="DISPONIBILIDAD"
+            valor={`${kpis.disponibilidad}%`}
+            detalle={`Meta SLO ${SLO_DISPONIBILIDAD}%`}
+            alerta={kpis.disponibilidad < SLO_DISPONIBILIDAD}
+          />
+          <TarjetaKpi
+            etiqueta="LATENCIA P95"
+            valor={`${kpis.latenciaP95Ms} ms`}
+            detalle={`Promedio ${kpis.latenciaPromedioMs} ms`}
+            alerta={kpis.latenciaP95Ms > 2000}
+          />
+          <TarjetaKpi
+            etiqueta="PETICIONES"
+            valor={kpis.total}
+            detalle="En la ventana mostrada"
+          />
+          <TarjetaKpi
+            etiqueta="ERRORES 5XX"
+            valor={kpis.errores5xx}
+            detalle={kpis.errores5xx === 0 ? 'Sin fallas del servidor' : 'Revisar registro'}
+            alerta={kpis.errores5xx > 0}
+          />
+          <TarjetaKpi
+            etiqueta="USUARIOS"
+            valor={kpis.usuariosUnicos}
+            detalle="Distintos en la ventana"
+          />
+        </Box>
+      )}
 
       {cargando ? (
         <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>

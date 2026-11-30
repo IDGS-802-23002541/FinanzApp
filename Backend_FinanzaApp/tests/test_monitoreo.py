@@ -152,3 +152,38 @@ def test_metricas_cache_evita_segundo_golpe(monkeypatch):
     admin_service.metricas(forzar=True)
     assert conteos["n"] == primero + 3
     admin_service.limpiar_cache_metricas()
+
+
+def _registro(estatus=200, duracion=10.0, usuario="7"):
+    return {
+        "fechaHora": "2026-11-30T18:00:00+00:00",
+        "estatus": estatus,
+        "metodo": "GET",
+        "ruta": "/carteras",
+        "usuario": usuario,
+        "duracionMs": duracion,
+    }
+
+
+def test_resumen_sin_registros():
+    kpis = monitoreo_service.resumen([])
+    assert kpis["total"] == 0
+    assert kpis["disponibilidad"] is None
+    assert kpis["latenciaP95Ms"] is None
+
+
+def test_resumen_calcula_salud():
+    kpis = monitoreo_service.resumen(
+        [
+            _registro(duracion=10.0, usuario="7"),
+            _registro(duracion=20.0, usuario="8"),
+            _registro(duracion=30.0, usuario="7"),
+            _registro(estatus=500, duracion=40.0, usuario="Anónimo"),
+        ]
+    )
+    assert kpis["total"] == 4
+    assert kpis["disponibilidad"] == 75.0
+    assert kpis["errores5xx"] == 1
+    assert kpis["latenciaPromedioMs"] == 25.0
+    assert kpis["latenciaP95Ms"] == 40.0
+    assert kpis["usuariosUnicos"] == 2
