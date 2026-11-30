@@ -74,6 +74,7 @@ def test_leer_registros_mas_recientes_primero(monkeypatch, tmp_path):
             _evento(estatus=500, usuario="7"),
             _evento(ruta="/assets/index-BQ6ckyNk.css"),
             _evento(ruta="/robots933456.txt"),
+            _evento(ruta="/monitoreo/registros"),
         ],
     )
     archivo.write_text(archivo.read_text() + "{linea rota\n", encoding="utf-8")

@@ -128,8 +128,10 @@ def _final_del_archivo():
 
 
 def _es_endpoint(registro):
-    # Fuera archivos estáticos y rutas de la SPA: solo interesan las llamadas
-    # a la API, que es lo que consume la base de datos.
+    # Fuera archivos estáticos, rutas de la SPA y el propio monitoreo: solo
+    # interesan las llamadas a la API, que es lo que consume la base de datos.
+    if registro["ruta"].startswith("/monitoreo"):
+        return False
     if not has_app_context():
         return True
     try:
