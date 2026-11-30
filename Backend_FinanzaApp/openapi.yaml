@@ -165,31 +165,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-  /monitoreo/sli:
+  /monitoreo/registros:
     get:
       tags:
         - Admin
-      summary: Consultar indicadores de monitoreo en caché
+      summary: Listar registros reales de acceso
       description: >-
-        Devuelve la sonda de la base de datos y las métricas de administración
-        con caché de 60 segundos. Solo ADMIN. Usa ?forzar=1 para refrescar.
-      operationId: consultarSli
+        Devuelve los últimos registros de acceso (logs de usuarios): fecha y
+        hora, estatus, método, ruta, usuario y duración. Solo ADMIN.
+      operationId: listarRegistrosMonitoreo
       security:
         - bearerAuth: []
       parameters:
         - in: query
-          name: forzar
+          name: limite
           required: false
-          description: Con valor 1 ignora la caché y pega a la BD.
+          description: Cantidad máxima de registros (1 a 1000).
           schema:
-            type: string
-            enum:
-              - '0'
-              - '1'
-            default: '0'
+            type: integer
+            default: 200
       responses:
         '200':
-          description: Indicadores obtenidos
+          description: Registros obtenidos
           content:
             application/json:
               schema:
@@ -206,30 +203,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-        '503':
-          description: La base de datos no responde
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /monitoreo/sli/actualizar:
-    post:
+  /monitoreo/registros.csv:
+    get:
       tags:
         - Admin
-      summary: Actualizar indicadores de monitoreo
+      summary: Exportar los registros de acceso a CSV
       description: >-
-        Fuerza una medición nueva (sonda + métricas) y refresca la caché.
-        Equivale al botón "actualizar indicadores". Solo ADMIN.
-      operationId: actualizarSli
+        Descarga los registros de acceso como CSV legible en Excel.
+        Columnas: Fecha y hora, Estatus, Método, Ruta, Usuario, Duración (ms).
+        Solo ADMIN.
+      operationId: exportarRegistrosMonitoreo
       security:
         - bearerAuth: []
       responses:
         '200':
-          description: Indicadores actualizados
+          description: Archivo CSV
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           description: Token no proporcionado o inválido
           content:
@@ -238,12 +230,6 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403':
           description: El usuario no es ADMIN
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '503':
-          description: La base de datos no responde
           content:
             application/json:
               schema:

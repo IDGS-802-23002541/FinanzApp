@@ -7,6 +7,8 @@ import sys
 import time
 import uuid
 from datetime import datetime, timezone
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from flask import g, request
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
@@ -14,6 +16,12 @@ from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 log = logging.getLogger("finanzapp.acceso")
 log.setLevel(logging.INFO)
 log.propagate = False
+
+# El archivo permite mostrar y exportar los registros desde el panel.
+RUTA_LOG_ACCESO = Path(
+    os.getenv("LOG_ACCESO_ARCHIVO")
+    or Path(__file__).resolve().parent.parent / "logs" / "acceso.log"
+)
 
 
 def _configurar_handlers():
@@ -26,12 +34,17 @@ def _configurar_handlers():
     manejador.setFormatter(logging.Formatter("%(message)s"))
     log.addHandler(manejador)
 
-    # Opcional para pruebas locales; en contenedor no se usa.
-    archivo = os.getenv("LOG_ARCHIVO")
-    if archivo:
-        manejador_archivo = logging.FileHandler(archivo, encoding="utf-8")
-        manejador_archivo.setFormatter(logging.Formatter("%(message)s"))
-        log.addHandler(manejador_archivo)
+    # Archivo rotado y pequeño: los registros se leen y exportan desde /monitoreo.
+    try:
+        RUTA_LOG_ACCESO.parent.mkdir(parents=True, exist_ok=True)
+        archivo = RotatingFileHandler(
+            RUTA_LOG_ACCESO, maxBytes=512_000, backupCount=2, encoding="utf-8"
+        )
+        archivo.setFormatter(logging.Formatter("%(message)s"))
+        log.addHandler(archivo)
+    except OSError:
+        # Sin permiso de escritura se conserva solo stdout.
+        pass
 
 
 def configurar_logs(app):
