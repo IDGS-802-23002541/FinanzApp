@@ -65,8 +65,9 @@ def create_app():
     from app.routes.soporte import soporte_bp
     from app.routes.transacciones import transacciones_bp
     from app.routes.comentarios import comentarios_bp
-    # Monitoreo de la materia: se conserva el código pero no se registra.
-    # from app.routes.monitoreo import monitoreo_bp
+
+    # Monitoreo del SLA: lo consume la pantalla /admin/monitoreo.
+    from app.routes.monitoreo import monitoreo_bp
 
     app.register_blueprint(admin_bp)
     app.register_blueprint(auth_bp)
@@ -80,18 +81,7 @@ def create_app():
     app.register_blueprint(soporte_bp)
     app.register_blueprint(transacciones_bp)
     app.register_blueprint(comentarios_bp)
-    # Monitoreo de la materia: se comenta el registro y el hilo de muestreo.
-    # app.register_blueprint(monitoreo_bp)
-
-    # @app.before_request
-    # def _arrancar_muestreo():
-    #     # El thread se crea aquí y no en run.py: gunicorn hace fork
-    #     # y los threads no sobreviven al fork, cada worker inicia el suyo.
-    #     if not getattr(app, "_muestreo_iniciado", False):
-    #         app._muestreo_iniciado = True
-    #         from app.services.monitoreo_service import iniciar_muestreo
-
-    #         iniciar_muestreo(app)
+    app.register_blueprint(monitoreo_bp)
 
     @jwt.user_lookup_loader
     def cargar_usuario(_jwt_header, jwt_data):
@@ -178,35 +168,35 @@ def create_app():
             }
         )
 
-    # Ruta de prueba de la conexión a BD (materia): se conserva comentada.
-    # @app.get("/prueba")
-    # def prueba():
-    #     try:
-    #         base = db.session.execute(text("SELECT DB_NAME()")).scalar_one()
-    #         tablas = db.session.execute(
-    #             text(
-    #                 "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES "
-    #                 "WHERE TABLE_TYPE = 'BASE TABLE'"
-    #             )
-    #         ).scalar_one()
-    #     except SQLAlchemyError:
-    #         return (
-    #             jsonify(
-    #                 {
-    #                     "ok": False,
-    #                     "mensaje": "No se pudo conectar a SQL Server.",
-    #                 }
-    #             ),
-    #             503,
-    #         )
-    #
-    #     return jsonify(
-    #         {
-    #             "ok": True,
-    #             "data": {"base": base, "tablas": tablas},
-    #             "mensaje": "Conexión a SQL Server correcta.",
-    #         }
-    #     )
+    # Ruta de prueba de la conexión a BD: health check del CI y del despliegue.
+    @app.get("/prueba")
+    def prueba():
+        try:
+            base = db.session.execute(text("SELECT DB_NAME()")).scalar_one()
+            tablas = db.session.execute(
+                text(
+                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES "
+                    "WHERE TABLE_TYPE = 'BASE TABLE'"
+                )
+            ).scalar_one()
+        except SQLAlchemyError:
+            return (
+                jsonify(
+                    {
+                        "ok": False,
+                        "mensaje": "No se pudo conectar a SQL Server.",
+                    }
+                ),
+                503,
+            )
+
+        return jsonify(
+            {
+                "ok": True,
+                "data": {"base": base, "tablas": tablas},
+                "mensaje": "Conexión a SQL Server correcta.",
+            }
+        )
 
     wwwroot = Path(app.root_path).parent / "wwwroot"
 

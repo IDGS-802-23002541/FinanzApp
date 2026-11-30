@@ -74,10 +74,10 @@ def generar_periodos(cartera):
 
     existentes = set(
         db.session.execute(
-            db.select(Periodo.nombre).where(
-                Periodo.carteraId == cartera.idCartera
-            )
-        ).scalars().all()
+            db.select(Periodo.nombre).where(Periodo.carteraId == cartera.idCartera)
+        )
+        .scalars()
+        .all()
     )
 
     creados = 0
@@ -389,9 +389,19 @@ def _notificar_cierre(cartera):
         .all()
     )
 
+    preferencias = {}
+    if miembros:
+        preferencias = dict(
+            db.session.execute(
+                db.select(
+                    PreferenciaUsuario.usuarioId,
+                    PreferenciaUsuario.notificacionesApp,
+                ).where(PreferenciaUsuario.usuarioId.in_(miembros))
+            ).all()
+        )
+
     for usuario_id in miembros:
-        preferencia = db.session.get(PreferenciaUsuario, usuario_id)
-        if preferencia is not None and not preferencia.notificacionesApp:
+        if preferencias.get(usuario_id) is False:
             continue
         db.session.add(
             Notificacion(
@@ -611,9 +621,7 @@ def obtener(id_cartera):
 
         detalle = cartera_detalle_service.resumen_y_series(cartera, None)
         filas_miembros = cartera_detalle_service.miembros(id_cartera)
-        data = serializar_cartera(
-            cartera, membresia.rol, _admin_en(filas_miembros)
-        )
+        data = serializar_cartera(cartera, membresia.rol, _admin_en(filas_miembros))
         data["colaboradores"] = cartera_detalle_service.colaboradores(
             id_cartera, filas_miembros
         )
@@ -644,9 +652,7 @@ def detalle(id_cartera, periodo_id=None, desde=None, hasta=None):
         except ValueError as exc:
             return {"ok": False, "mensaje": str(exc)}, 400
         filas_miembros = cartera_detalle_service.miembros(id_cartera)
-        data = serializar_cartera(
-            cartera, membresia.rol, _admin_en(filas_miembros)
-        )
+        data = serializar_cartera(cartera, membresia.rol, _admin_en(filas_miembros))
         data["colaboradores"] = cartera_detalle_service.colaboradores(
             id_cartera, filas_miembros
         )

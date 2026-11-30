@@ -44,6 +44,9 @@ function Registro() {
     if (!formulario.apaterno.trim()) {
       nuevos.apaterno = 'Ingresa tu primer apellido.'
     }
+    if (!formulario.amaterno.trim()) {
+      nuevos.amaterno = 'Ingresa tu apellido materno.'
+    }
     if (!formulario.correo.trim()) {
       nuevos.correo = 'Ingresa tu correo electrónico.'
     } else if (!CORREO_VALIDO.test(formulario.correo.trim())) {
@@ -134,6 +137,8 @@ function Registro() {
             label="Segundo apellido (opcional)"
             value={formulario.amaterno}
             onChange={actualizarCampo('amaterno')}
+            error={Boolean(errores.amaterno)}
+            helperText={errores.amaterno}
           />
 
           <TextField

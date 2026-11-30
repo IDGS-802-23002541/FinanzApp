@@ -97,7 +97,10 @@ function FormularioSeguridad({ alCambiar }) {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+            },
             gap: 2,
             mt: 2,
           }}

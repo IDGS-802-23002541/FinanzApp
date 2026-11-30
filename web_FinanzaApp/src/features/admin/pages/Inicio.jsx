@@ -4,13 +4,13 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
   Paper,
   Stack,
   Typography,
 } from '@mui/material'
 import { obtenerMetricas } from '../api.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 
 const sxTarjeta = {
   p: 2.5,
@@ -108,11 +108,7 @@ function InicioAdmin() {
   }, [])
 
   if (cargando) {
-    return (
-      <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress size={28} />
-      </Box>
-    )
+    return <Cargando variante="tarjetas" tarjetas={5} />
   }
 
   if (error) {

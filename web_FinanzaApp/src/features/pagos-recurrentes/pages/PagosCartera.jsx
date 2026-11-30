@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -27,6 +26,7 @@ import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
 import DialogoNuevoPago from '../components/DialogoNuevoPago.jsx'
 import { IconoCheck, IconoMas } from '../../../components/ui/Iconos.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 
 const COLUMNAS = [
   'Concepto',
@@ -85,6 +85,9 @@ function PagosCartera() {
   const [eliminando, setEliminando] = useState(false)
   const [marcandoId, setMarcandoId] = useState(null)
   const [aviso, setAviso] = useState('')
+  // Guarda la recarga en la que se cerró: al recargar la lista reaparece.
+  const [recargaRecordatorioCerrado, setRecargaRecordatorioCerrado] =
+    useState(null)
   const [errorAccion, setErrorAccion] = useState('')
   const [recarga, setRecarga] = useState(0)
 
@@ -124,6 +127,15 @@ function PagosCartera() {
     'Sin categoría'
 
   const hoy = hoyISO()
+
+  // El recordatorio se recalcula con los pagos: al recargar la lista vuelve a
+  // mostrarse si sigue habiendo vencimientos.
+  const pagosPorVencer = pagos.filter(
+    (pago) =>
+      pago.estado === 'Pendiente' && venceHoyOAntes(pago.proximaEjecucion, hoy),
+  )
+  const recordatorioVisible =
+    pagosPorVencer.length > 0 && recargaRecordatorioCerrado !== recarga
 
   const manejarGuardado = () => {
     setDialogoAbierto(false)
@@ -206,6 +218,20 @@ function PagosCartera() {
         )}
       </Box>
 
+      {recordatorioVisible && (
+        <Alert
+          severity="warning"
+          onClose={() => setRecargaRecordatorioCerrado(recarga)}
+        >
+          {pagosPorVencer.length === 1
+            ? `Tienes un pago por vencer: ${pagosPorVencer[0].nombre}.`
+            : `Tienes ${pagosPorVencer.length} pagos por vencer: ${pagosPorVencer
+                .map((pago) => pago.nombre)
+                .join(', ')}.`}{' '}
+          Márcalos como hechos cuando los pagues.
+        </Alert>
+      )}
+
       {aviso && (
         <Alert severity="success" onClose={() => setAviso('')}>
           {aviso}
@@ -219,9 +245,7 @@ function PagosCartera() {
       )}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={32} />
-        </Box>
+        <Cargando variante="tabla" columnas={6} filas={4} />
       ) : error ? (
         <Alert
           severity="error"

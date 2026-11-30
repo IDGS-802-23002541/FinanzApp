@@ -73,3 +73,10 @@ Backend_FinanzaApp/reportes/
 *.tmp
 *.temp
 *.swp
+# Logs de acceso del backend (se leen y exportan desde /monitoreo)
+Backend_FinanzaApp/logs/
+
+# Firma del APK: nunca subir el keystore ni sus contraseñas
+*.jks
+*.keystore
+movil_FinanzaApp/keystore.properties

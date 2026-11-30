@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -21,6 +20,7 @@ import { formatearFecha } from '../../../utils/formato.js'
 import { IconoPapelera } from '../../../components/ui/Iconos.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
@@ -100,9 +100,7 @@ function BuzonComentarios() {
       {error && <Alert severity="error">{error}</Alert>}
 
       {cargando ? (
-        <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress size={28} />
-        </Box>
+        <Cargando variante="lista" filas={4} />
       ) : comentarios.length === 0 ? (
         <EstadoVacio
           Icono={IconoPersonas}
@@ -141,7 +139,11 @@ function BuzonComentarios() {
                     {comentario.correo}
                   </Typography>
                 </Box>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                >
                   <Chip
                     label={ESTADOS[comentario.estado] ?? comentario.estado}
                     size="small"

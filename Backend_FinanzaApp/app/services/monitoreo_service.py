@@ -1,163 +1,163 @@
-"""Indicadores de monitoreo: sonda de BD, historial y muestreo periódico."""
+"""Registros de acceso de los usuarios para el monitoreo del SLA."""
 
-import logging
-import threading
-import time
-from datetime import datetime, timedelta, timezone
+import csv
+import io
+import json
+import math
 
+from flask import current_app, has_app_context
 from flask_jwt_extended import current_user
-from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.exceptions import HTTPException
 
-from app.extensions import db
-from app.models import MonitoreoSonda
-from app.services import admin_service
+from app.observabilidad import RUTA_LOG_ACCESO
 
-TTL_SLI = 60
-DIAS_RETENCION = 7
-_CACHE_SLI = {"monotonico": 0.0, "respuesta": None}
-log = logging.getLogger("finanzapp.monitoreo")
+LIMITE_MAXIMO = 1000
+# 2 MB cubren de sobra el límite de 1000 registros aunque las rutas crezcan.
+_LECTURA_MAXIMA_BYTES = 2 * 1024 * 1024
+COLUMNAS_CSV = [
+    "Fecha y hora",
+    "Estatus",
+    "Método",
+    "Ruta",
+    "Usuario",
+    "Duración (ms)",
+]
 
 
-def limpiar_cache_monitoreo():
-    _CACHE_SLI["monotonico"] = 0.0
-    _CACHE_SLI["respuesta"] = None
-
-
-def obtener_sli(forzar=False):
+def obtener_registros(limite=LIMITE_MAXIMO):
     if current_user.rolGlobal != "ADMIN":
         return {
             "ok": False,
             "mensaje": "Solo un administrador puede consultar el monitoreo.",
         }, 403
 
-    if not forzar and _CACHE_SLI["respuesta"] is not None:
-        if time.monotonic() - _CACHE_SLI["monotonico"] < TTL_SLI:
-            payload, status = _CACHE_SLI["respuesta"]
-            copia = {
-                "ok": payload["ok"],
-                "data": {**payload["data"], "cacheado": True},
-                "mensaje": payload["mensaje"],
-            }
-            return copia, status
-
-    sonda, base = _sondear_bd()
-    if not sonda["ok"]:
-        return {
-            "ok": False,
-            "data": {"sonda": sonda, "base": base, "historial": historial()},
-            "mensaje": "La base de datos no responde.",
-        }, 503
-
-    payload_metricas, status = admin_service.metricas()
-    if status != 200:
-        return payload_metricas, status
-
-    registrar_sonda(sonda, base)
-
-    respuesta = (
-        {
-            "ok": True,
-            "data": {
-                "sonda": sonda,
-                "base": base,
-                "metricas": payload_metricas["data"],
-                "historial": historial(),
-                "cacheado": False,
-                "actualizado_en": datetime.now(timezone.utc).isoformat(),
-            },
-            "mensaje": "Indicadores obtenidos correctamente.",
-        },
-        200,
-    )
-    _CACHE_SLI["monotonico"] = time.monotonic()
-    _CACHE_SLI["respuesta"] = respuesta
-    return respuesta
-
-
-def historial(minutos=60):
-    desde = _ahora() - timedelta(minutes=minutos)
-    try:
-        filas = (
-            db.session.execute(
-                db.select(MonitoreoSonda)
-                .where(MonitoreoSonda.minuto >= desde)
-                .order_by(MonitoreoSonda.minuto)
-            )
-            .scalars()
-            .all()
-        )
-    except SQLAlchemyError:
-        # La tabla aún no existe (migración pendiente): sin historial.
-        db.session.rollback()
-        return []
-    return [_serializar(fila) for fila in filas]
-
-
-def registrar_sonda(sonda, base):
-    minuto = _ahora().replace(second=0, microsecond=0)
-    db.session.add(
-        MonitoreoSonda(
-            minuto=minuto,
-            fechaHora=_ahora(),
-            ok=sonda["ok"],
-            duracionMs=sonda["duracion_ms"],
-            base=base,
-        )
-    )
-    try:
-        db.session.commit()
-    except IntegrityError:
-        # Otro worker ya guardó la muestra de este minuto.
-        db.session.rollback()
-    except SQLAlchemyError:
-        db.session.rollback()
-        log.warning("No se pudo guardar la muestra de monitoreo")
-
-
-def iniciar_muestreo(app, intervalo=60):
-    def bucle():
-        # Un thread por worker; el índice único por minuto evita duplicados.
-        while True:
-            with app.app_context():
-                try:
-                    sonda, base = _sondear_bd()
-                    registrar_sonda(sonda, base)
-                    _purgar_antiguos()
-                except SQLAlchemyError:
-                    log.warning("Muestreo de monitoreo falló")
-            time.sleep(intervalo)
-
-    threading.Thread(target=bucle, name="monitoreo-sonda", daemon=True).start()
-
-
-def _purgar_antiguos():
-    limite = _ahora() - timedelta(days=DIAS_RETENCION)
-    db.session.execute(db.delete(MonitoreoSonda).where(MonitoreoSonda.minuto < limite))
-    db.session.commit()
-
-
-def _sondear_bd():
-    inicio = time.perf_counter()
-    try:
-        base = db.session.execute(text("SELECT DB_NAME()")).scalar_one()
-        db.session.execute(text("SELECT 1"))
-    except SQLAlchemyError:
-        db.session.rollback()
-        duracion = round((time.perf_counter() - inicio) * 1000, 2)
-        return {"ok": False, "duracion_ms": duracion}, None
-    duracion = round((time.perf_counter() - inicio) * 1000, 2)
-    return {"ok": True, "duracion_ms": duracion}, base
-
-
-def _serializar(fila):
+    registros = leer_registros(limite)
     return {
-        "minuto": fila.minuto.isoformat(),
-        "ok": bool(fila.ok),
-        "duracion_ms": fila.duracionMs,
-        "base": fila.base,
+        "ok": True,
+        "data": {
+            "kpis": resumen(registros),
+            "registros": registros,
+            "total": len(registros),
+        },
+        "mensaje": "Registros obtenidos correctamente.",
+    }, 200
+
+
+def resumen(registros):
+    """KPIs de salud del servicio calculados sobre los registros dados."""
+    total = len(registros)
+    if total == 0:
+        return {
+            "total": 0,
+            "disponibilidad": None,
+            "latenciaPromedioMs": None,
+            "latenciaP95Ms": None,
+            "errores5xx": 0,
+            "errores4xx": 0,
+            "usuariosUnicos": 0,
+            "ultimoRegistroEn": None,
+        }
+
+    con_error = sum(1 for r in registros if (r["estatus"] or 0) >= 500)
+    con_error_cliente = sum(1 for r in registros if 400 <= (r["estatus"] or 0) < 500)
+    latencias = sorted(
+        r["duracionMs"] for r in registros if r["duracionMs"] is not None
+    )
+    usuarios = {r["usuario"] for r in registros if r["usuario"] != "Anónimo"}
+    return {
+        "total": total,
+        # Disponibilidad = fallas del servidor. Los 4xx se informan aparte
+        # porque son errores del cliente y no una caída del servicio.
+        "disponibilidad": round((total - con_error) / total * 100, 2),
+        "latenciaPromedioMs": round(sum(latencias) / len(latencias), 1)
+        if latencias
+        else None,
+        "latenciaP95Ms": latencias[
+            min(len(latencias) - 1, math.ceil(len(latencias) * 0.95) - 1)
+        ]
+        if latencias
+        else None,
+        "errores5xx": con_error,
+        "errores4xx": con_error_cliente,
+        "usuariosUnicos": len(usuarios),
+        "ultimoRegistroEn": registros[0]["fechaHora"],
     }
 
 
-def _ahora():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+def leer_registros(limite=LIMITE_MAXIMO):
+    try:
+        texto = _final_del_archivo()
+    except OSError:
+        return []
+
+    registros = []
+    for linea in texto.splitlines():
+        try:
+            evento = json.loads(linea)
+        except ValueError:
+            continue
+        registro = _legible(evento)
+        if _es_endpoint(registro):
+            registros.append(registro)
+    # El archivo crece hacia abajo: los últimos son los más recientes.
+    return registros[-limite:][::-1]
+
+
+def generar_csv(registros):
+    salida = io.StringIO()
+    escritor = csv.writer(salida)
+    escritor.writerow(COLUMNAS_CSV)
+    for registro in registros:
+        escritor.writerow(
+            [
+                registro["fechaHora"],
+                registro["estatus"],
+                registro["metodo"],
+                registro["ruta"],
+                registro["usuario"],
+                registro["duracionMs"],
+            ]
+        )
+    return salida.getvalue()
+
+
+def _final_del_archivo():
+    # Lee solo la cola del archivo para no cargar todo el log en memoria.
+    with RUTA_LOG_ACCESO.open("rb") as archivo:
+        archivo.seek(0, 2)
+        desde = max(0, archivo.tell() - _LECTURA_MAXIMA_BYTES)
+        archivo.seek(desde)
+        texto = archivo.read().decode("utf-8", errors="ignore")
+    if desde == 0:
+        return texto
+    # La primera línea puede venir cortada por el corte de bytes.
+    _, _, resto = texto.partition("\n")
+    return resto
+
+
+def _es_endpoint(registro):
+    # Fuera archivos estáticos, rutas de la SPA y el propio monitoreo: solo
+    # interesan las llamadas a la API, que es lo que consume la base de datos.
+    if registro["ruta"].startswith("/monitoreo"):
+        return False
+    if not has_app_context():
+        # Sin rutas registradas no se puede distinguir la API del resto.
+        return False
+    try:
+        endpoint, _ = current_app.url_map.bind("localhost").match(
+            registro["ruta"], method=registro["metodo"] or "GET"
+        )
+    except HTTPException:
+        return False
+    return endpoint not in {"interfaz_web", "static"}
+
+
+def _legible(evento):
+    return {
+        "fechaHora": evento.get("ts"),
+        "estatus": evento.get("status"),
+        "metodo": evento.get("metodo"),
+        "ruta": evento.get("ruta"),
+        "usuario": evento.get("usuario_id") or "Anónimo",
+        "duracionMs": evento.get("duracion_ms"),
+    }

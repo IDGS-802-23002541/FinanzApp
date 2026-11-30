@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from sqlalchemy import Date, and_, func
+from sqlalchemy import and_, func
 
 from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
@@ -294,66 +294,48 @@ def _serie_por_periodos(cartera, periodos=None):
     if not periodos:
         return []
 
-    # Una sola consulta: se agrupa cada movimiento en su periodo por fecha.
-    fecha = func.cast(Transaccion.fechaTransaccion, Date)
+    # Un solo agregado para todos los periodos: antes se hacían 2N consultas.
+    # El rango usa las columnas tal cual para que el índice (carteraId, fecha)
+    # siga sirviendo. DATEADD es necesario: T-SQL no suma enteros a un date.
     filas = db.session.execute(
         db.select(
             Periodo.idPeriodo,
-            Periodo.nombre,
-            Periodo.fechaInicio,
-            Periodo.fechaFin,
             Transaccion.tipo,
             func.coalesce(func.sum(Transaccion.monto), 0),
         )
-        .outerjoin(
+        .select_from(Periodo)
+        .join(
             Transaccion,
             and_(
-                Transaccion.carteraId == cartera.idCartera,
+                Transaccion.carteraId == Periodo.carteraId,
                 Transaccion.estado == "ACTIVO",
-                fecha >= Periodo.fechaInicio,
-                fecha <= Periodo.fechaFin,
+                Transaccion.fechaTransaccion >= Periodo.fechaInicio,
+                Transaccion.fechaTransaccion
+                < func.dateadd(db.literal_column("day"), 1, Periodo.fechaFin),
             ),
         )
         .where(Periodo.carteraId == cartera.idCartera)
-        .group_by(
-            Periodo.idPeriodo,
-            Periodo.nombre,
-            Periodo.fechaInicio,
-            Periodo.fechaFin,
-            Transaccion.tipo,
-        )
-        .order_by(Periodo.fechaInicio, Periodo.idPeriodo)
+        .group_by(Periodo.idPeriodo, Transaccion.tipo)
     ).all()
 
-    acumulado = {}
-    for id_periodo, nombre, inicio, fin, tipo, total in filas:
-        datos = acumulado.setdefault(
-            id_periodo,
-            {
-                "periodoId": id_periodo,
-                "nombre": nombre,
-                "fechaInicio": inicio.isoformat(),
-                "fechaFin": fin.isoformat(),
-                "ingresos": Decimal("0"),
-                "gastos": Decimal("0"),
-            },
-        )
-        if tipo == "INGRESO":
-            datos["ingresos"] = Decimal(total)
-        elif tipo == "GASTO":
-            datos["gastos"] = Decimal(total)
+    por_periodo = {}
+    for periodo_id, tipo, total in filas:
+        por_periodo.setdefault(periodo_id, {})[tipo] = float(total)
 
-    return [
-        {
-            **datos,
-            "ingresos": float(datos["ingresos"]),
-            "gastos": float(datos["gastos"]),
-        }
-        for datos in sorted(
-            acumulado.values(),
-            key=lambda item: (item["fechaInicio"], item["periodoId"]),
+    serie = []
+    for periodo in periodos:
+        valores = por_periodo.get(periodo.idPeriodo, {})
+        serie.append(
+            {
+                "periodoId": periodo.idPeriodo,
+                "nombre": periodo.nombre,
+                "fechaInicio": periodo.fechaInicio.isoformat(),
+                "fechaFin": periodo.fechaFin.isoformat(),
+                "ingresos": valores.get("INGRESO", 0.0),
+                "gastos": valores.get("GASTO", 0.0),
+            }
         )
-    ]
+    return serie
 
 
 def _serie_mensual(filtros):

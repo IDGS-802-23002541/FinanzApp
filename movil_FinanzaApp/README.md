@@ -86,6 +86,19 @@ Todas las pantallas siguen la misma forma, para que una feature nueva se lea igu
 2. Sincronizar Gradle y ejecutar en un emulador o dispositivo.
 3. La app apunta por defecto a `https://finanzapp.vellumdigitall.online/`. Para usar el backend local, cambia `API_BASE_URL` en `app/build.gradle.kts` a `http://10.0.2.2:5000/`.
 
+## Compilar el APK firmado
+
+El APK que se publica en la landing se genera con `./gradlew assembleRelease`. La firma no está en el repo: Gradle lee `movil_FinanzaApp/keystore.properties`, que está en `.gitignore` y apunta al keystore del equipo.
+
+```
+storeFile=/ruta/al/finanzapp-release.jks
+storePassword=...
+keyAlias=finanzapp
+keyPassword=...
+```
+
+Sin ese archivo el build sale sin firmar y no se puede instalar. Si se pierde el keystore, las actualizaciones no se instalan encima de la app existente: hay que desinstalar y volver a instalar.
+
 ## Reglas
 
 Ver el `AGENTS.md` raíz (ramas, commits y reglas generales).

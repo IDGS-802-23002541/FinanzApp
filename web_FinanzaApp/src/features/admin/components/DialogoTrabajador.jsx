@@ -142,6 +142,8 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
                 label="Segundo apellido (opcional)"
                 value={formulario.amaterno}
                 onChange={actualizar('amaterno')}
+                error={Boolean(errores.amaterno)}
+                helperText={errores.amaterno}
               />
               <TextField
                 size="small"
