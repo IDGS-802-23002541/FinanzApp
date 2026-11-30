@@ -112,4 +112,13 @@ export const api = {
       method: 'DELETE',
       ...(cuerpo ? { body: JSON.stringify(cuerpo) } : {}),
     }),
+  // Descargas (CSV, PDF): devuelve el archivo en vez de JSON.
+  blob: async (ruta) => {
+    const token = localStorage.getItem('token')
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!respuesta.ok) throw crearError(respuesta, ruta)
+    return respuesta.blob()
+  },
 }

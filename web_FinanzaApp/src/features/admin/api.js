@@ -7,16 +7,21 @@ export async function obtenerMetricas() {
   return data
 }
 
-// Indicadores de monitoreo (sonda de BD + métricas) con caché del backend.
-export async function obtenerMonitoreo() {
-  const { data } = await api.get('/monitoreo/sli')
+// Registros reales de acceso (logs de usuarios) para el monitoreo del SLA.
+export async function obtenerRegistros(limite = 200) {
+  const { data } = await api.get(`/monitoreo/registros?limite=${limite}`)
   return data
 }
 
-// Botón actualizar: fuerza una medición nueva y refresca la caché.
-export async function actualizarMonitoreo() {
-  const { data } = await api.post('/monitoreo/sli/actualizar', {})
-  return data
+// Descarga el mismo listado como CSV legible en Excel.
+export async function descargarRegistrosCsv() {
+  const blob = await api.blob('/monitoreo/registros.csv')
+  const url = URL.createObjectURL(blob)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = 'registros-monitoreo.csv'
+  enlace.click()
+  URL.revokeObjectURL(url)
 }
 
 // Comentarios enviados desde la landing, del más reciente al más antiguo.

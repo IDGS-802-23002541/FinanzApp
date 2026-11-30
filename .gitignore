@@ -73,3 +73,5 @@ Backend_FinanzaApp/reportes/
 *.tmp
 *.temp
 *.swp
+# Logs de acceso del backend (se leen y exportan desde /monitoreo)
+Backend_FinanzaApp/logs/

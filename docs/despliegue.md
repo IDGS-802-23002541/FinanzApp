@@ -10,7 +10,7 @@ Este documento describe cómo está desplegado FinanzApp, cómo se armó y cómo
 |---|---|
 | Aplicación (producción) | https://finanzapp.vellumdigitall.online |
 | Health check | https://finanzapp.vellumdigitall.online/prueba |
-| Azure por defecto | https://finanzapp-efaydwe0heemd0ad.mexicocentral-01.azurewebsites.net |
+| Azure por defecto | https://finanzapp-dk.azurewebsites.net |
 | Sitio anterior (GitHub Pages) | https://www.vellumdigitall.online |
 
 El frontend y la API viven en el **mismo contenedor**: Flask sirve el build de React desde `wwwroot` y las rutas de la API en la raíz (`/auth`, `/carteras`, etc.).
@@ -126,7 +126,7 @@ Registros relevantes:
 
 | Tipo | Nombre | Valor | Proxy |
 |---|---|---|---|
-| CNAME | `finanzapp` | `finanzapp-efaydwe0heemd0ad.mexicocentral-01.azurewebsites.net` | Proxied |
+| CNAME | `finanzapp` | `finanzapp-dk.azurewebsites.net` | Proxied |
 | A / CNAME | `@` y `www` | GitHub Pages (sitio anterior) | DNS only |
 | MX / TXT | `@` | Correo de Namecheap | DNS only |
 
@@ -138,7 +138,7 @@ El sitio anterior se dejó intacto en la raíz y `www`.
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    url.hostname = "finanzapp-efaydwe0heemd0ad.mexicocentral-01.azurewebsites.net";
+    url.hostname = "finanzapp-dk.azurewebsites.net";
     return fetch(new Request(url, request));
   },
 };
