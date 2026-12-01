@@ -108,7 +108,7 @@ def enviar_codigo_recuperacion(destinatario, codigo, minutos):
     texto = (
         "Hola,\n\n"
         "Recibimos una solicitud para restablecer tu contraseña de FinanzApp.\n\n"
-        f"Tu código es: {codigo}\n"
+        f"Tu código de recuperación es: {codigo}\n"
         f"Vence en {minutos} minutos.\n\n"
         "Si no fuiste tú, ignora este correo: tu contraseña seguirá igual.\n\n"
         "— El equipo de FinanzApp"
