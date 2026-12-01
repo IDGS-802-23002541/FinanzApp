@@ -12,10 +12,12 @@ from flask import current_app
 
 log = logging.getLogger(__name__)
 
-COLOR_MARCA = "#0F766E"
-COLOR_FONDO = "#F3F4F6"
-COLOR_TEXTO = "#1F2937"
-COLOR_SUAVE = "#6B7280"
+COLOR_MARCA = "#173b45"  # petróleo: encabezado y textos principales
+COLOR_ACENTO = "#c65d45"  # terracota: botón y código
+COLOR_CORAL = "#e7a28e"  # coral: bordes y detalles
+COLOR_FONDO = "#f8f3ef"
+COLOR_TEXTO = "#173b45"
+COLOR_SUAVE = "#5f7279"  # petróleo atenuado para textos secundarios
 
 
 def enviar(destinatario, asunto, texto, html=None):
@@ -58,11 +60,12 @@ def _plantilla(titulo, parrafos, codigo=None, boton=None, aviso=None):
     if codigo:
         partes.append(
             f'<div style="margin:24px 0;padding:18px;text-align:center;'
-            f'background:{COLOR_FONDO};border-radius:12px;">'
+            f'background:{COLOR_FONDO};border:2px dashed {COLOR_CORAL};'
+            f'border-radius:12px;">'
             f'<div style="font-size:12px;letter-spacing:1px;color:{COLOR_SUAVE};'
             f'text-transform:uppercase;margin-bottom:6px;">Tu código</div>'
             f'<div style="font-family:Consolas,Menlo,monospace;font-size:32px;'
-            f'font-weight:700;letter-spacing:6px;color:{COLOR_MARCA};">'
+            f'font-weight:700;letter-spacing:6px;color:{COLOR_ACENTO};">'
             f"{escape(str(codigo))}</div></div>"
         )
 
@@ -70,7 +73,7 @@ def _plantilla(titulo, parrafos, codigo=None, boton=None, aviso=None):
         etiqueta, url = boton
         partes.append(
             f'<p style="text-align:center;margin:24px 0;">'
-            f'<a href="{escape(url, quote=True)}" style="background:{COLOR_MARCA};'
+            f'<a href="{escape(url, quote=True)}" style="background:{COLOR_ACENTO};'
             f"color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;"
             f'padding:12px 28px;border-radius:8px;display:inline-block;">'
             f"{escape(etiqueta)}</a></p>"
