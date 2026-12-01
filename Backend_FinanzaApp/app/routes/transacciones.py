@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
+from app.utils.seguridad import rate_limit
 
 from app.services import transaccion_service
 
@@ -8,6 +9,7 @@ transacciones_bp = Blueprint("transacciones", __name__)
 
 @transacciones_bp.get("/carteras/<int:idCartera>/transacciones")
 @jwt_required()
+@rate_limit()
 def listar(idCartera):
     payload, status = transaccion_service.listar(
         idCartera,
@@ -23,6 +25,7 @@ def listar(idCartera):
 
 @transacciones_bp.post("/carteras/<int:idCartera>/transacciones")
 @jwt_required()
+@rate_limit()
 def crear(idCartera):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -36,6 +39,7 @@ def crear(idCartera):
 
 @transacciones_bp.put("/transacciones/<int:idTransaccion>")
 @jwt_required()
+@rate_limit()
 def actualizar(idTransaccion):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -49,6 +53,7 @@ def actualizar(idTransaccion):
 
 @transacciones_bp.delete("/transacciones/<int:idTransaccion>")
 @jwt_required()
+@rate_limit()
 def eliminar(idTransaccion):
     payload, status = transaccion_service.eliminar(idTransaccion)
     return jsonify(payload), status

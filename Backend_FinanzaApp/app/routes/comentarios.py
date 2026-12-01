@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
-
+from app.utils.seguridad import rate_limit
 from app.services import comentario_service
 from app.utils.respuestas import error
 
@@ -9,6 +9,7 @@ comentarios_bp = Blueprint("comentarios", __name__, url_prefix="/comentarios")
 
 @comentarios_bp.get("")
 @jwt_required()
+@rate_limit()
 def listar():
     payload, status = comentario_service.listar_comentarios(
         pagina=request.args.get("pagina", "1"),
@@ -19,12 +20,14 @@ def listar():
 
 @comentarios_bp.post("/<int:idComentario>/archivar")
 @jwt_required()
+@rate_limit()
 def archivar(idComentario):
     payload, status = comentario_service.archivar_comentario(idComentario)
     return jsonify(payload), status
 
 
 @comentarios_bp.post("")
+@rate_limit()
 def crear():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):

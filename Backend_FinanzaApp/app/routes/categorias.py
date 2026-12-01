@@ -1,12 +1,13 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
-
+from app.utils.seguridad import rate_limit
 from app.services import categoria_service
 
 categorias_bp = Blueprint("categorias", __name__)
 
 
 @categorias_bp.get("/carteras/<int:idCartera>/categorias")
+@rate_limit()
 @jwt_required()
 def listar(idCartera):
     payload, status = categoria_service.listar(
@@ -17,6 +18,7 @@ def listar(idCartera):
 
 
 @categorias_bp.post("/carteras/<int:idCartera>/categorias")
+@rate_limit()
 @jwt_required()
 def crear(idCartera):
     datos = request.get_json(silent=True)

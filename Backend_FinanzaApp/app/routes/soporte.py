@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
+from app.utils.seguridad import rate_limit
 
 from app.services import soporte_service
 from app.utils.respuestas import error
@@ -9,6 +10,7 @@ soporte_bp = Blueprint("soporte", __name__, url_prefix="/soporte")
 
 @soporte_bp.post("/tickets")
 @jwt_required()
+@rate_limit()
 def crear_ticket():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -19,6 +21,7 @@ def crear_ticket():
 
 @soporte_bp.get("/tickets")
 @jwt_required()
+@rate_limit()
 def listar_tickets():
     payload, status = soporte_service.listar_tickets(
         estado=request.args.get("estado"),
@@ -36,6 +39,7 @@ def listar_tickets():
 
 @soporte_bp.put("/tickets/<int:idTicket>")
 @jwt_required()
+@rate_limit()
 def editar_ticket(idTicket):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -46,6 +50,7 @@ def editar_ticket(idTicket):
 
 @soporte_bp.delete("/tickets/<int:idTicket>")
 @jwt_required()
+@rate_limit()
 def eliminar_ticket(idTicket):
     payload, status = soporte_service.eliminar_ticket(idTicket)
     return jsonify(payload), status
@@ -53,6 +58,7 @@ def eliminar_ticket(idTicket):
 
 @soporte_bp.post("/tickets/<int:idTicket>/catalogar")
 @jwt_required()
+@rate_limit()
 def catalogar_ticket(idTicket):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -63,6 +69,7 @@ def catalogar_ticket(idTicket):
 
 @soporte_bp.post("/tickets/<int:idTicket>/respuestas")
 @jwt_required()
+@rate_limit()
 def crear_respuesta(idTicket):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -73,6 +80,7 @@ def crear_respuesta(idTicket):
 
 @soporte_bp.post("/tickets/<int:idTicket>/asignar")
 @jwt_required()
+@rate_limit()
 def asignar_ticket(idTicket):
     datos = request.get_json(silent=True) or {}
     if not isinstance(datos, dict):
@@ -83,6 +91,7 @@ def asignar_ticket(idTicket):
 
 @soporte_bp.post("/tickets/<int:idTicket>/cerrar")
 @jwt_required()
+@rate_limit()
 def cerrar_ticket(idTicket):
     datos = request.get_json(silent=True) or {}
     if not isinstance(datos, dict):
