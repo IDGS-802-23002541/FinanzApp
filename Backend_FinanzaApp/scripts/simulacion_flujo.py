@@ -413,9 +413,12 @@ def main():
     args = parser.parse_args()
 
     api = Api()
-    sembrar(api)
-    if not args.sembrar:
-        bucle(api)
+    if args.sembrar:
+        sembrar(api)
+        return
+    for usuario in TODOS:
+        api.login(usuario["correo"], usuario["contrasenia"])
+    bucle(api)
 
 
 if __name__ == "__main__":
