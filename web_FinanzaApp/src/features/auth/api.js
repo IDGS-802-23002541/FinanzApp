@@ -37,6 +37,11 @@ export async function registrar({
   return data
 }
 
+// Cambia la contraseña en sesión. El backend revoca las demás sesiones.
+export async function cambiarContrasenia({ actual, nueva }) {
+  await api.post('/auth/cambiar', { actual, nueva })
+}
+
 // El backend revoca la sesión asociada al access token.
 export async function cerrarSesion() {
   await api.post('/auth/logout')

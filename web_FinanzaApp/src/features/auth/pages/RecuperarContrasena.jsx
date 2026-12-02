@@ -1,19 +1,18 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Link,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
+import BotonEnviar from '../components/BotonEnviar.jsx'
 import CampoContrasena from '../components/CampoContrasena.jsx'
+import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
+import PieAuth from '../components/PieAuth.jsx'
 import { restablecerContrasenia, solicitarCodigo } from '../api.js'
-import { CONTRASENIA_VALIDA, CORREO_VALIDO} from '../../../utils/constantes.js'
-import { IconoFlechaDerecha } from '../../../components/ui/Iconos.jsx'
+import {
+  validarCodigo,
+  validarConfirmacion,
+  validarContraseniaNueva,
+  validarCorreo,
+} from '../validacion.js'
 
 const TEXTOS_PASO = {
   1: {
@@ -46,27 +45,24 @@ function RecuperarContrasena() {
     const nuevos = {}
 
     if (paso === 1) {
-      if (!correo.trim()) {
-        nuevos.correo = 'Ingresa tu correo electrónico.'
-      } else if (!CORREO_VALIDO.test(correo.trim())) {
-        nuevos.correo = 'Ingresa un correo válido.'
-      }
+      const errorCorreo = validarCorreo(correo)
+      if (errorCorreo) nuevos.correo = errorCorreo
     }
 
-    if (paso === 2 && !codigo.trim()) {
-      nuevos.codigo = 'Ingresa el código que recibiste.'
+    if (paso === 2) {
+      const errorCodigo = validarCodigo(codigo)
+      if (errorCodigo) nuevos.codigo = errorCodigo
     }
 
     if (paso === 3) {
-      if (!contrasena) {
-        nuevos.contrasena = 'Ingresa una contraseña.'
-      } else if (!CONTRASENIA_VALIDA.test(contrasena)) {
-        nuevos.contrasena =
-          'Usa al menos 8 caracteres, una mayúscula y un número.'
-      }
-      if (confirmarContrasena !== contrasena) {
-        nuevos.confirmarContrasena = 'Las contraseñas no coinciden.'
-      }
+      const errorContrasenia = validarContraseniaNueva(contrasena)
+      if (errorContrasenia) nuevos.contrasena = errorContrasenia
+
+      const errorConfirmacion = validarConfirmacion(
+        confirmarContrasena,
+        contrasena,
+      )
+      if (errorConfirmacion) nuevos.confirmarContrasena = errorConfirmacion
     }
 
     setErrores(nuevos)
@@ -129,26 +125,18 @@ function RecuperarContrasena() {
     setError('')
   }
 
+  const textoBoton =
+    paso === 1 ? 'Enviar código' : paso === 2 ? 'Continuar' : 'Cambiar contraseña'
+  const textoEnviando = paso === 1 ? 'Enviando…' : 'Guardando…'
+
   return (
     <AuthLayout volverA="/login" textoVolver="Volver a iniciar sesión">
-      <Typography
-        sx={{
-          fontSize: '0.75rem',
-          fontWeight: 600,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: 'var(--color-texto-terciario)',
-        }}
-      >
-        Paso {paso} de 3
-      </Typography>
-
-      <Typography variant="h1" sx={{ color: 'var(--color-texto)' }}>
-        {TEXTOS_PASO[paso].titulo}
-      </Typography>
-      <Typography sx={{ mt: 1, color: 'var(--color-texto-terciario)' }}>
-        {TEXTOS_PASO[paso].descripcion}
-      </Typography>
+      <EncabezadoAuth
+        paso={paso}
+        totalPasos={3}
+        titulo={TEXTOS_PASO[paso].titulo}
+        descripcion={TEXTOS_PASO[paso].descripcion}
+      />
 
       {paso > 1 && (
         <Typography sx={{ mt: 2, color: 'var(--color-texto-secundario)' }}>
@@ -215,18 +203,11 @@ function RecuperarContrasena() {
           )}
         </Stack>
 
-        <Button
-          type="submit"
-          variant="contained"
-          fullWidth
-          disabled={enviando}
-          endIcon={<IconoFlechaDerecha />}
-          sx={{ mt: 3 }}
-        >
-          {paso === 1 && (enviando ? 'Enviando…' : 'Enviar código')}
-          {paso === 2 && 'Continuar'}
-          {paso === 3 && (enviando ? 'Guardando…' : 'Cambiar contraseña')}
-        </Button>
+        <BotonEnviar
+          enviando={enviando}
+          texto={textoBoton}
+          textoEnviando={textoEnviando}
+        />
 
         {paso > 1 && (
           <Button
@@ -241,14 +222,11 @@ function RecuperarContrasena() {
         )}
       </Box>
 
-      <Typography
-        sx={{ mt: 4, textAlign: 'center', color: 'var(--color-texto-secundario)' }}
-      >
-        ¿Ya la recordaste?{' '}
-        <Link component={RouterLink} to="/login">
-          Inicia sesión
-        </Link>
-      </Typography>
+      <PieAuth
+        texto="¿Ya la recordaste?"
+        enlace="/login"
+        etiqueta="Inicia sesión"
+      />
     </AuthLayout>
   )
 }

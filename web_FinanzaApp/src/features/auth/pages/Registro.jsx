@@ -1,20 +1,17 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Link,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Alert, Box, Stack, TextField } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
+import BotonEnviar from '../components/BotonEnviar.jsx'
 import CampoContrasena from '../components/CampoContrasena.jsx'
+import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
+import PieAuth from '../components/PieAuth.jsx'
 import { registrar } from '../api.js'
-import { CONTRASENIA_VALIDA, CORREO_VALIDO } from '../../../utils/constantes.js'
-import { IconoFlechaDerecha } from '../../../components/ui/Iconos.jsx'
-
+import {
+  validarConfirmacion,
+  validarContraseniaNueva,
+  validarCorreo,
+} from '../validacion.js'
 
 function Registro() {
   const navegar = useNavigate()
@@ -44,23 +41,18 @@ function Registro() {
     if (!formulario.apaterno.trim()) {
       nuevos.apaterno = 'Ingresa tu primer apellido.'
     }
-    if (!formulario.amaterno.trim()) {
-      nuevos.amaterno = 'Ingresa tu apellido materno.'
-    }
-    if (!formulario.correo.trim()) {
-      nuevos.correo = 'Ingresa tu correo electrónico.'
-    } else if (!CORREO_VALIDO.test(formulario.correo.trim())) {
-      nuevos.correo = 'Ingresa un correo válido.'
-    }
-    if (!formulario.contrasenia) {
-      nuevos.contrasenia = 'Ingresa una contraseña.'
-    } else if (!CONTRASENIA_VALIDA.test(formulario.contrasenia)) {
-      nuevos.contrasenia =
-        'Usa al menos 8 caracteres, una mayúscula y un número.'
-    }
-    if (formulario.confirmarContrasenia !== formulario.contrasenia) {
-      nuevos.confirmarContrasenia = 'Las contraseñas no coinciden.'
-    }
+
+    const errorCorreo = validarCorreo(formulario.correo)
+    if (errorCorreo) nuevos.correo = errorCorreo
+
+    const errorContrasenia = validarContraseniaNueva(formulario.contrasenia)
+    if (errorContrasenia) nuevos.contrasenia = errorContrasenia
+
+    const errorConfirmacion = validarConfirmacion(
+      formulario.confirmarContrasenia,
+      formulario.contrasenia,
+    )
+    if (errorConfirmacion) nuevos.confirmarContrasenia = errorConfirmacion
 
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
@@ -98,12 +90,10 @@ function Registro() {
 
   return (
     <AuthLayout>
-      <Typography variant="h1" sx={{ color: 'var(--color-texto)' }}>
-        Crea tu cuenta
-      </Typography>
-      <Typography sx={{ mt: 1, color: 'var(--color-texto-terciario)' }}>
-        Registra tus datos para empezar a organizar tus carteras.
-      </Typography>
+      <EncabezadoAuth
+        titulo="Crea tu cuenta"
+        descripcion="Registra tus datos para empezar a organizar tus carteras."
+      />
 
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
@@ -137,8 +127,6 @@ function Registro() {
             label="Segundo apellido (opcional)"
             value={formulario.amaterno}
             onChange={actualizarCampo('amaterno')}
-            error={Boolean(errores.amaterno)}
-            helperText={errores.amaterno}
           />
 
           <TextField
@@ -173,26 +161,18 @@ function Registro() {
           />
         </Stack>
 
-        <Button
-          type="submit"
-          variant="contained"
-          fullWidth
-          disabled={enviando}
-          endIcon={<IconoFlechaDerecha />}
-          sx={{ mt: 3 }}
-        >
-          {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
-        </Button>
+        <BotonEnviar
+          enviando={enviando}
+          texto="Crear cuenta"
+          textoEnviando="Creando cuenta…"
+        />
       </Box>
 
-      <Typography
-        sx={{ mt: 4, textAlign: 'center', color: 'var(--color-texto-secundario)' }}
-      >
-        ¿Ya tienes cuenta?{' '}
-        <Link component={RouterLink} to="/login">
-          Inicia sesión
-        </Link>
-      </Typography>
+      <PieAuth
+        texto="¿Ya tienes cuenta?"
+        enlace="/login"
+        etiqueta="Inicia sesión"
+      />
     </AuthLayout>
   )
 }

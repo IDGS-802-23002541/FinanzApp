@@ -1,22 +1,15 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Link,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Alert, Box, Link, Stack, TextField } from '@mui/material'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
+import BotonEnviar from '../components/BotonEnviar.jsx'
 import CampoContrasena from '../components/CampoContrasena.jsx'
+import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
+import PieAuth from '../components/PieAuth.jsx'
 import { iniciarSesion as iniciarSesionApi } from '../api.js'
+import { validarCorreo } from '../validacion.js'
 import { useAuth } from '../../../hooks/useAuth.js'
-import { IconoFlechaDerecha } from '../../../components/ui/Iconos.jsx'
 import { PANEL_POR_ROL } from '../../../utils/constantes.js'
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function Login() {
   const navegar = useNavigate()
@@ -31,16 +24,9 @@ function Login() {
 
   const validar = () => {
     const nuevos = {}
-
-    if (!correo.trim()) {
-      nuevos.correo = 'Ingresa tu correo electrónico.'
-    } else if (!CORREO_VALIDO.test(correo.trim())) {
-      nuevos.correo = 'Ingresa un correo válido.'
-    }
-
-    if (!contrasena) {
-      nuevos.contrasena = 'Ingresa tu contraseña.'
-    }
+    const errorCorreo = validarCorreo(correo)
+    if (errorCorreo) nuevos.correo = errorCorreo
+    if (!contrasena) nuevos.contrasena = 'Ingresa tu contraseña.'
 
     setErrores(nuevos)
     return Object.keys(nuevos).length === 0
@@ -74,15 +60,10 @@ function Login() {
 
   return (
     <AuthLayout>
-      <Typography variant="h1" sx={{ color: 'var(--color-texto)' }}>
-        Inicia sesión
-      </Typography>
-      <Typography
-        sx={{ mt: 1, color: 'var(--color-texto-terciario)' }}
-      >
-        Accede al panel web para consultar tus carteras, estadísticas y
-        balances.
-      </Typography>
+      <EncabezadoAuth
+        titulo="Inicia sesión"
+        descripcion="Accede al panel web para consultar tus carteras, estadísticas y balances."
+      />
 
       {ubicacion.state?.mensaje && (
         <Alert severity="success" sx={{ mt: 3 }}>
@@ -127,8 +108,6 @@ function Login() {
             flexWrap: 'wrap',
             gap: 1,
             mt: 1,
-            // En pantallas angostas los dos enlaces se centran en vez de quedar
-            // uno pegado a cada borde.
             '@media (max-width: 460px)': { justifyContent: 'center' },
           }}
         >
@@ -140,26 +119,18 @@ function Login() {
           </Link>
         </Box>
 
-        <Button
-          type="submit"
-          variant="contained"
-          fullWidth
-          disabled={enviando}
-          endIcon={<IconoFlechaDerecha />}
-          sx={{ mt: 3 }}
-        >
-          {enviando ? 'Iniciando sesión…' : 'Iniciar sesión'}
-        </Button>
+        <BotonEnviar
+          enviando={enviando}
+          texto="Iniciar sesión"
+          textoEnviando="Iniciando sesión…"
+        />
       </Box>
 
-      <Typography
-        sx={{ mt: 4, textAlign: 'center', color: 'var(--color-texto-secundario)' }}
-      >
-        ¿Aún no tienes cuenta?{' '}
-        <Link component={RouterLink} to="/registro">
-          Regístrate gratis
-        </Link>
-      </Typography>
+      <PieAuth
+        texto="¿Aún no tienes cuenta?"
+        enlace="/registro"
+        etiqueta="Regístrate gratis"
+      />
     </AuthLayout>
   )
 }

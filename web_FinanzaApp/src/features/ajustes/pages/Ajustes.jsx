@@ -1,7 +1,8 @@
 import { Box, Stack } from '@mui/material'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import FormularioPerfil from '../components/FormularioPerfil.jsx'
-import FormularioSeguridad from '../components/FormularioSeguridad.jsx'
+import FormularioSeguridad from '../../auth/components/FormularioSeguridad.jsx'
+import Tarjeta from '../components/Tarjeta.jsx'
 import Preferencias from '../components/Preferencias.jsx'
 import ZonaRiesgo from '../components/ZonaRiesgo.jsx'
 
@@ -34,7 +35,12 @@ function Ajustes() {
       >
         <Box sx={sxColumna}>
           <FormularioPerfil />
-          <FormularioSeguridad />
+          <Tarjeta
+            titulo="Seguridad"
+            subtitulo="La contraseña se pide para confirmar que eres tú."
+          >
+            <FormularioSeguridad />
+          </Tarjeta>
         </Box>
 
         <Box sx={sxColumna}>
