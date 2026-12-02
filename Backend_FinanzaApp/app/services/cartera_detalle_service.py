@@ -7,8 +7,8 @@ from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
 
 
-def colaboradores(id_cartera):
-    filas = db.session.execute(
+def miembros(id_cartera):
+    return db.session.execute(
         db.select(MiembroCartera, Usuario)
         .join(Usuario, Usuario.idUsuario == MiembroCartera.usuarioId)
         .where(
@@ -17,6 +17,11 @@ def colaboradores(id_cartera):
         )
         .order_by(MiembroCartera.fechaUnion, MiembroCartera.usuarioId)
     ).all()
+
+
+def colaboradores(id_cartera, filas=None):
+    if filas is None:
+        filas = miembros(id_cartera)
 
     return [
         {
