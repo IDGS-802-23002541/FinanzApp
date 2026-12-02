@@ -3,8 +3,6 @@ import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/materi
 const ESTADOS = {
   ABIERTO: 'Abierto',
   EN_PROCESO: 'En proceso',
-  ESPERA: 'En espera',
-  RESUELTO: 'Resuelto',
   CERRADO: 'Cerrado',
 }
 

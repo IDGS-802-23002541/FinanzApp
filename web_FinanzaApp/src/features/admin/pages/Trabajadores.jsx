@@ -25,14 +25,6 @@ const ESTADOS_TRABAJADOR = {
   INACTIVO: 'Inactivo',
 }
 
-const ESTADOS_TICKET = {
-  ABIERTO: 'Abierto',
-  EN_PROCESO: 'En proceso',
-  ESPERA: 'En espera',
-  RESUELTO: 'Resuelto',
-  CERRADO: 'Cerrado',
-}
-
 function Trabajadores() {
   const {
     trabajadores,
@@ -152,51 +144,19 @@ function Trabajadores() {
                 </Stack>
 
                 <Box sx={{ mt: 1.5 }}>
-                  {tickets.length === 0 ? (
-                    <Typography
-                      variant="body2"
-                      sx={{ color: 'var(--color-texto-terciario)' }}
-                    >
-                      Sin ticket asignado
-                    </Typography>
-                  ) : (
-                    <Stack spacing={1}>
-                      {tickets.map((ticket) => (
-                        <Stack
-                          key={ticket.idTicket}
-                          direction="row"
-                          spacing={1}
-                          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-                        >
-                          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                            #{ticket.idTicket}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            noWrap
-                            sx={{
-                              flex: 1,
-                              minWidth: 0,
-                              color: 'var(--color-texto-secundario)',
-                            }}
-                          >
-                            {ticket.asunto}
-                          </Typography>
-                          <Chip
-                            label={
-                              ESTADOS_TICKET[ticket.estado] ?? ticket.estado
-                            }
-                            size="small"
-                            sx={{
-                              backgroundColor: 'var(--color-superficie-suave)',
-                              color: 'var(--color-texto-secundario)',
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Stack>
-                      ))}
-                    </Stack>
-                  )}
+                  <Chip
+                    label={
+                      tickets.length === 0
+                        ? 'Sin tickets asignados'
+                        : `${tickets.length} ticket${tickets.length === 1 ? '' : 's'} asignado${tickets.length === 1 ? '' : 's'}`
+                    }
+                    size="small"
+                    sx={{
+                      backgroundColor: 'var(--color-superficie-suave)',
+                      color: 'var(--color-texto-secundario)',
+                      fontWeight: 600,
+                    }}
+                  />
                 </Box>
               </Paper>
             )

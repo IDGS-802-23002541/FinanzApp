@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -23,12 +22,6 @@ import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoPersonas } from '../../../components/ui/Iconos.jsx'
-
-const ESTADOS = {
-  PENDIENTE: 'Pendiente',
-  ATENDIDO: 'Atendido',
-  ARCHIVADO: 'Archivado',
-}
 
 function BuzonComentarios() {
   const {
@@ -102,15 +95,6 @@ function BuzonComentarios() {
                   spacing={1}
                   sx={{ alignItems: 'center', flexWrap: 'wrap' }}
                 >
-                  <Chip
-                    label={ESTADOS[comentario.estado] ?? comentario.estado}
-                    size="small"
-                    sx={{
-                      backgroundColor: 'var(--color-superficie-suave)',
-                      color: 'var(--color-texto-secundario)',
-                      fontWeight: 700,
-                    }}
-                  />
                   <Typography
                     variant="body2"
                     sx={{ color: 'var(--color-texto-terciario)' }}

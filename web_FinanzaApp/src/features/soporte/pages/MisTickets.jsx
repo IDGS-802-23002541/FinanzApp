@@ -233,11 +233,13 @@ function MisTickets() {
       </Dialog>
 
       <DetalleTicket
+        key={seleccionado?.idTicket}
         abierto={Boolean(seleccionado)}
         alCerrar={() => setSeleccionado(null)}
         ticket={seleccionado}
         alEditar={abrirEdicion}
         alEliminar={setBorrando}
+        alResponder={recargar}
       />
 
       <DialogoEditarTicket

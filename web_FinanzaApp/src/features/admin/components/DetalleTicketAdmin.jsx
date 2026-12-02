@@ -73,6 +73,7 @@ export default function DetalleTicketAdmin({
   const [errorAsignacion, setErrorAsignacion] = useState('')
   const [avisoAsignacion, setAvisoAsignacion] = useState('')
   const [porCerrar, setPorCerrar] = useState(false)
+  const [solucion, setSolucion] = useState('')
   const [cerrando, setCerrando] = useState(false)
   const [errorCierre, setErrorCierre] = useState('')
   const [catalogo, setCatalogo] = useState(null)
@@ -134,12 +135,18 @@ export default function DetalleTicketAdmin({
   const cerrar = async () => {
     if (cerrando) return
 
+    if (!solucion.trim()) {
+      setErrorCierre('Describe la solución aplicada para cerrar el ticket.')
+      return
+    }
+
     setCerrando(true)
     setErrorCierre('')
 
     try {
-      await cerrarTicket(ticket.idTicket)
+      await cerrarTicket(ticket.idTicket, solucion.trim())
       setPorCerrar(false)
+      setSolucion('')
       onCerrado(ticket.idTicket)
     } catch (err) {
       setErrorCierre(err.message)
@@ -389,6 +396,7 @@ export default function DetalleTicketAdmin({
             variant="outlined"
             onClick={() => {
               setErrorCierre('')
+              setSolucion('')
               setPorCerrar(true)
             }}
             disabled={cerrando}
@@ -498,8 +506,22 @@ export default function DetalleTicketAdmin({
         </DialogoTitulo>
         <DialogContent>
           <DialogContentText>
-            ¿Cerrar el ticket #{ticket.idTicket}? Ya no admitirá más respuestas.
+            ¿Cerrar el ticket #{ticket.idTicket}? La solución quedará visible para el
+            cliente y ya no admitirá más respuestas.
           </DialogContentText>
+          <TextField
+            fullWidth
+            multiline
+            minRows={3}
+            label="Solución aplicada"
+            value={solucion}
+            onChange={(evento) => {
+              setSolucion(evento.target.value)
+              setErrorCierre('')
+            }}
+            disabled={cerrando}
+            sx={{ mt: 2 }}
+          />
           {errorCierre && (
             <Alert severity="error" sx={{ mt: 2 }}>
               {errorCierre}

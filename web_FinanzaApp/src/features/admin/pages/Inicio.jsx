@@ -13,7 +13,7 @@ function InicioAdmin() {
   if (!metricas) return <Alert severity="info">No hay métricas disponibles.</Alert>
 
   const { clientes, trabajadores, tickets } = metricas
-  const pendientes = tickets.abiertos + tickets.enProceso + tickets.enEspera
+  const pendientes = tickets.abiertos + tickets.enProceso
 
   return (
     <Stack spacing={3}>
@@ -56,13 +56,7 @@ function InicioAdmin() {
             to="/admin/trabajadores"
           />
           <TarjetaMetrica etiqueta="Tickets totales" valor={tickets.total} to="/admin/tickets" />
-          <TarjetaMetrica
-            etiqueta="Pendientes"
-            valor={pendientes}
-            detalle="Abiertos, en proceso y en espera"
-            to="/admin/tickets"
-          />
-          <TarjetaMetrica etiqueta="Respondidos" valor={tickets.resueltos} to="/admin/tickets" />
+          <TarjetaMetrica etiqueta="Pendientes" valor={pendientes} to="/admin/tickets" />
           <TarjetaMetrica etiqueta="Cerrados" valor={tickets.cerrados} to="/admin/tickets" />
         </Box>
       </Box>

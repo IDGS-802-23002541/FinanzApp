@@ -11,8 +11,6 @@ const FILTROS = [
   { valor: '', texto: 'Todos' },
   { valor: 'ABIERTO', texto: 'Pendiente' },
   { valor: 'EN_PROCESO', texto: 'En proceso' },
-  { valor: 'ESPERA', texto: 'En espera' },
-  { valor: 'RESUELTO', texto: 'Resuelto' },
   { valor: 'CERRADO', texto: 'Cerrado' },
 ]
 

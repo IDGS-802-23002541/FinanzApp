@@ -2,7 +2,7 @@
 import { clienteHttp } from '../../services/clienteHttp.js'
 
 const CATEGORIAS = ['GENERAL', 'CUENTA', 'CARTERA', 'PAGOS', 'ERROR', 'OTRO']
-const ESTADOS = ['ABIERTO', 'EN_PROCESO', 'ESPERA', 'RESUELTO', 'CERRADO']
+const ESTADOS = ['ABIERTO', 'EN_PROCESO', 'CERRADO']
 
 // clienteHttp.get no acepta opciones: la query se arma aquí.
 function queryTickets({ estado, busqueda, pagina, porPagina }) {
@@ -49,4 +49,13 @@ export async function actualizarTicket(idTicket, { asunto, descripcion, categori
 // La baja es lógica: el backend marca el ticket como ELIMINADO y deja de listarse.
 export async function eliminarTicket(idTicket) {
   await clienteHttp.delete(`/soporte/tickets/${idTicket}`)
+}
+
+// Respuesta del cliente en su propio reporte.
+export async function responderTicket(idTicket, mensaje) {
+  const { data } = await clienteHttp.post(`/soporte/tickets/${idTicket}/respuestas`, {
+    mensaje: mensaje.trim(),
+  })
+
+  return data.respuesta
 }
