@@ -11,7 +11,7 @@ const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/marca/logo-color.svg',
   '/icon-192.png',
   '/icon-512.png',
 ]

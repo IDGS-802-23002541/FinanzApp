@@ -20,7 +20,6 @@ async function renovarSesion() {
     return false
   }
 
-  // Se llama con fetch directo para no volver a entrar en la renovación.
   try {
     const respuesta = await fetch(`${API_URL}/auth/refresh`, {
       method: 'POST',
@@ -34,7 +33,6 @@ async function renovarSesion() {
     }
 
     const { data } = await respuesta.json()
-    // Si el backend no manda token, la sesión ya no sirve.
     if (!data?.access_token) {
       cerrarSesionLocal()
       return false
@@ -43,7 +41,6 @@ async function renovarSesion() {
     localStorage.setItem('token', data.access_token)
     return true
   } catch {
-    // Sin red no se puede renovar: se cierra la sesión local.
     cerrarSesionLocal()
     return false
   }
@@ -55,47 +52,51 @@ function crearError(respuesta, ruta) {
   return error
 }
 
-async function peticion(ruta, opciones = {}, puedeRenovar = true) {
-  const token = localStorage.getItem('token')
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
-    ...opciones,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opciones.headers,
-    },
-  })
+async function agregarMensaje(error, respuesta) {
+  try {
+    const cuerpo = await respuesta.json()
+    if (cuerpo?.mensaje) error.message = cuerpo.mensaje
+  } catch {
+    // La respuesta no trajo JSON: se conserva el mensaje genérico.
+  }
+  return error
+}
 
-  // El access token dura 15 minutos: se renueva una vez y se repite la llamada.
-  // Si no se puede renovar (o el 401 persiste) se cierra la sesión y el
-  // ProtectedRoute manda al login en lugar de pintar el error en la pantalla.
+async function peticion(ruta, opciones = {}, puedeRenovar = true, tipo = 'json') {
+  const token = localStorage.getItem('token')
+  const headers = { ...opciones.headers }
+
+  if (opciones.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json'
+  }
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  const respuesta = await fetch(`${API_URL}${ruta}`, { ...opciones, headers })
+
   if (respuesta.status === 401 && !ruta.startsWith('/auth/login')) {
     if (puedeRenovar && (await renovarSesion())) {
-      return peticion(ruta, opciones, false)
+      return peticion(ruta, opciones, false, tipo)
     }
     cerrarSesionLocal()
   }
 
   if (!respuesta.ok) {
-    const error = crearError(respuesta, ruta)
-
-    // El backend responde { ok: false, mensaje } cuando la petición falla.
-    try {
-      const cuerpo = await respuesta.json()
-      if (cuerpo?.mensaje) error.message = cuerpo.mensaje
-    } catch {
-      // Respuesta sin JSON: se conserva el mensaje genérico.
-    }
-
-    throw error
+    throw await agregarMensaje(crearError(respuesta, ruta), respuesta)
   }
 
   if (respuesta.status === 204) return null
+  if (tipo === 'blob') return respuesta.blob()
+  if (tipo === 'archivo') {
+    const disposicion = respuesta.headers.get('Content-Disposition') ?? ''
+    const coincidencia = disposicion.match(/filename="([^"]+)"/i)
+    return {
+      blob: await respuesta.blob(),
+      nombre: coincidencia?.[1] ?? 'archivo',
+    }
+  }
 
-  // Si el servidor devuelve HTML (p. ej. una ruta que aún no existe en prod),
-  // no se intenta parsear como JSON para no romper la pantalla.
-  const tipo = respuesta.headers.get('content-type') ?? ''
-  if (!tipo.includes('application/json')) {
+  const contentType = respuesta.headers.get('content-type') ?? ''
+  if (!contentType.includes('application/json')) {
     const error = new Error(`Respuesta no válida al llamar ${ruta}`)
     error.status = respuesta.status
     throw error
@@ -117,13 +118,6 @@ export const api = {
       method: 'DELETE',
       ...(cuerpo ? { body: JSON.stringify(cuerpo) } : {}),
     }),
-  // Descargas (CSV, PDF): devuelve el archivo en vez de JSON.
-  blob: async (ruta) => {
-    const token = localStorage.getItem('token')
-    const respuesta = await fetch(`${API_URL}${ruta}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-    if (!respuesta.ok) throw crearError(respuesta, ruta)
-    return respuesta.blob()
-  },
+  blob: (ruta) => peticion(ruta, {}, true, 'blob'),
+  archivo: (ruta) => peticion(ruta, {}, true, 'archivo'),
 }

@@ -1,5 +1,6 @@
 // Llamadas a la API del módulo de administración (usar services/apiClient.js).
 import { api } from '../../services/apiClient.js'
+import { descargarBlob } from '../../utils/descargas.js'
 
 // Métricas agregadas para el inicio del administrador.
 export async function obtenerMetricas() {
@@ -16,12 +17,7 @@ export async function obtenerRegistros(limite = 200) {
 // Descarga el mismo listado como CSV legible en Excel.
 export async function descargarRegistrosCsv() {
   const blob = await api.blob('/monitoreo/registros.csv')
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = 'registros-monitoreo.csv'
-  enlace.click()
-  URL.revokeObjectURL(url)
+  descargarBlob(blob, 'registros-monitoreo.csv')
 }
 
 // Comentarios enviados desde la landing, del más reciente al más antiguo.

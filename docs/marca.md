@@ -8,14 +8,13 @@ nombres y medidas.
 | --- | --- | --- | --- |
 | `logo-color.svg` | Sidebar del panel, barra superior en móvil | claro | 26–30 px |
 | `logo-blanco.svg` | Header y footer de la landing, panel de Login/Registro | petróleo | 26–32 px |
-| `logo-color-completo.svg` | Uso externo (correo, documentación, PDF) | claro | libre |
 | `logo-negro.svg` *(pendiente)* | PDF e impresión en blanco y negro | blanco | — |
 
 ## Estado
 
-`logo-color.svg`, `logo-blanco.svg` y `logo-color-completo.svg` ya están
-integrados. Solo falta la versión negra para impresión; mientras no exista, la
-aplicación muestra la marca de respaldo y nada se rompe.
+`logo-color.svg` y `logo-blanco.svg` están integrados. Solo falta la versión
+negra para impresión; mientras no exista, la aplicación muestra la marca de
+respaldo y nada se rompe.
 
 ## Composición
 
@@ -30,8 +29,8 @@ en `SideBar`, `PanelLayout`, `Landing` y `AuthLayout`.
 
 ## Favicon
 
-`index.html` apunta a `/favicon.svg`. Para no dejar un 404, el símbolo se sube
-**sobrescribiendo** `public/favicon.svg`; no hace falta cambiar el HTML.
+`index.html` y el service worker apuntan a `/marca/logo-color.svg`. No hay una
+copia separada de favicon.
 
 ## Color
 

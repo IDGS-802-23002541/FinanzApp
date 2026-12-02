@@ -14,10 +14,8 @@ import DetalleResumen from '../features/carteras/pages/DetalleResumen.jsx'
 import InvitacionQR from '../features/carteras/pages/InvitacionQR.jsx'
 import CierreBalance from '../features/carteras/pages/CierreBalance.jsx'
 import Contribuyentes from '../features/carteras/pages/Contribuyentes.jsx'
-import Transacciones from '../features/transacciones/pages/Transacciones.jsx'
 import TransaccionesCartera from '../features/transacciones/pages/TransaccionesCartera.jsx'
 import Reportes from '../features/reportes/pages/Reportes.jsx'
-import PagosRecurrentes from '../features/pagos-recurrentes/pages/Lista.jsx'
 import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import Soporte from '../features/soporte/pages/MisTickets.jsx'
@@ -61,9 +59,7 @@ export const router = createBrowserRouter([
               { path: 'cierre', element: <CierreBalance /> },
             ],
           },
-          {path: '/transacciones', element: <Transacciones />},
           {path: '/reportes', element: <Reportes />},
-          {path: '/pagos-recurrentes', element: <PagosRecurrentes />},
           {path: '/soporte', element: <Soporte />},
         ]},
         {element: <RoleRoute roles={[ROLES.ADMIN, ROLES.TRABAJADOR]}/>, children: [
