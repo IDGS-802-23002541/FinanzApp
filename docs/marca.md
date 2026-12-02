@@ -8,13 +8,12 @@ nombres y medidas.
 | --- | --- | --- | --- |
 | `logo-color.svg` | Sidebar del panel, barra superior en móvil | claro | 26–30 px |
 | `logo-blanco.svg` | Header y footer de la landing, panel de Login/Registro | petróleo | 26–32 px |
-| `logo-negro.svg` *(pendiente)* | PDF e impresión en blanco y negro | blanco | — |
 
 ## Estado
 
-`logo-color.svg` y `logo-blanco.svg` están integrados. Solo falta la versión
-negra para impresión; mientras no exista, la aplicación muestra la marca de
-respaldo y nada se rompe.
+`logo-color.svg` y `logo-blanco.svg` son los archivos integrados. Si falta
+cualquiera de los dos, la aplicación muestra la marca de respaldo y nada se
+rompe.
 
 ## Composición
 
