@@ -49,3 +49,10 @@ def test_defaults_activados_sin_preferencias():
     assert datos["notificacionesMovimientos"] is True
     assert datos["notificacionesSistema"] is True
     assert datos["notificacionesPagos"] is True
+
+
+def test_modelo_notificacion_conserva_columnas_del_servicio():
+    from app.models import Notificacion
+
+    for columna in ("fechaCreacion", "fechaLectura"):
+        assert hasattr(Notificacion, columna), columna

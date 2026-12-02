@@ -32,7 +32,7 @@ def colaboradores(id_cartera, filas_miembros=None):
             "iniciales": iniciales(usuario),
             "rol": ("PROPIETARIO" if membresia.rol == "ADMIN" else "COLABORADOR"),
         }
-        for membresia, usuario in filas
+        for membresia, usuario in filas_miembros
     ]
 
 
