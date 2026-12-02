@@ -1,4 +1,4 @@
-import { api } from '../../services/apiClient.js'
+import { clienteHttp } from '../../services/clienteHttp.js'
 import { descargarBlob } from '../../utils/descargas.js'
 
 function queryReporte(filtros = {}) {
@@ -16,14 +16,14 @@ function queryReporte(filtros = {}) {
 
 export async function obtenerVistaPreviaReporte(filtros = {}) {
   const query = queryReporte(filtros)
-  const { data } = await api.get(`/reportes${query ? `?${query}` : ''}`)
+  const { data } = await clienteHttp.get(`/reportes${query ? `?${query}` : ''}`)
   return data
 }
 
 export async function descargarReporte(filtros = {}, formato = 'CSV') {
   const query = queryReporte(filtros)
   const parametros = `${query ? `${query}&` : ''}formato=${encodeURIComponent(formato)}`
-  const { blob, nombre } = await api.archivo(`/reportes/exportar?${parametros}`)
+  const { blob, nombre } = await clienteHttp.archivo(`/reportes/exportar?${parametros}`)
 
   descargarBlob(blob, nombre || `reporte.${formato.toLowerCase()}`)
 }

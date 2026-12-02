@@ -1,5 +1,5 @@
-// Llamadas a la API del módulo de transacciones (usar services/apiClient.js).
-import { api } from '../../services/apiClient.js'
+// Llamadas a la API del módulo de transacciones (usar services/clienteHttp.js).
+import { clienteHttp } from '../../services/clienteHttp.js'
 
 export async function listarTransacciones(
   idCartera,
@@ -10,7 +10,7 @@ export async function listarTransacciones(
     porPagina: String(porPagina),
   })
   if (periodoId) query.append('periodoId', String(periodoId))
-  const { data } = await api.get(
+  const { data } = await clienteHttp.get(
     `/carteras/${idCartera}/transacciones?${query}`,
   )
   return data // { items, paginacion, totales }
@@ -22,7 +22,7 @@ export async function actualizarTransaccion(
   idTransaccion,
   { tipo, monto, fecha, categoriaId, metodoPago, descripcion },
 ) {
-  const { data } = await api.put(`/transacciones/${idTransaccion}`, {
+  const { data } = await clienteHttp.put(`/transacciones/${idTransaccion}`, {
     tipo,
     monto: Number(monto),
     fecha,
@@ -34,6 +34,6 @@ export async function actualizarTransaccion(
 }
 
 export async function eliminarTransaccion(idTransaccion) {
-  const { data } = await api.delete(`/transacciones/${idTransaccion}`)
+  const { data } = await clienteHttp.delete(`/transacciones/${idTransaccion}`)
   return data
 }

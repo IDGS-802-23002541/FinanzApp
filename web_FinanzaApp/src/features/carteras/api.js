@@ -1,5 +1,5 @@
-// Llamadas a la API del módulo de carteras (usar services/apiClient.js).
-import { api } from '../../services/apiClient.js'
+// Llamadas a la API del módulo de carteras (usar services/clienteHttp.js).
+import { clienteHttp } from '../../services/clienteHttp.js'
 import { formatearFecha } from '../../utils/formato.js'
 
 // El backend usa enums en mayúsculas y la vista los textos del catálogo;
@@ -100,7 +100,7 @@ export async function obtenerCartera(id, opciones = {}) {
   if (hasta) params.append('hasta', hasta)
   const query = params.toString()
 
-  const { data } = await api.get(`/carteras/${id}${query ? `?${query}` : ''}`)
+  const { data } = await clienteHttp.get(`/carteras/${id}${query ? `?${query}` : ''}`)
   return aVistaDetalle(data)
 }
 
@@ -114,7 +114,7 @@ export async function filtrarCarteras(filtros = {}) {
   if (busqueda) params.append('busqueda', busqueda)
 
   const query = params.toString()
-  const { data, totales } = await api.get(
+  const { data, totales } = await clienteHttp.get(
     `/carteras${query ? `?${query}` : ''}`,
   )
 
@@ -138,7 +138,7 @@ export async function crearCartera({
 }) {
   const conPeriodo = admitePeriodo(categoria)
 
-  const { data } = await api.post('/carteras', {
+  const { data } = await clienteHttp.post('/carteras', {
     nombre: nombre.trim(),
     tipo: TIPO_POR_CATEGORIA[categoria],
     // Los opcionales vacíos se omiten para que el backend use sus defaults.
@@ -155,14 +155,14 @@ export async function crearCartera({
 // trae las categorias activas de la cartera, tipo filtra ingreso o gasto 
 export async function listarCategorias(idCartera, tipo){
   const query = tipo ? `?tipo=${encodeURIComponent(tipo)}` : ''
-  const { data } = await api.get(`/carteras/${idCartera}/categorias${query}`)
+  const { data } = await clienteHttp.get(`/carteras/${idCartera}/categorias${query}`)
   return data
 }
 
 // crea una categoria nueva en la cartera y regresa la que quedo guardada 
 
 export async function crearCategoria(idCartera, {nombre, tipo}){
-  const {data} = await api.post(`/carteras/${idCartera}/categorias`, {
+  const {data} = await clienteHttp.post(`/carteras/${idCartera}/categorias`, {
     nombre: nombre.trim(),
     tipo,
   })
@@ -171,7 +171,7 @@ export async function crearCategoria(idCartera, {nombre, tipo}){
 
 // registra un ingreso o gasto, el gasto exige categoriaId 
 export async function crearTransaccion(idCartera, {tipo, monto, fecha,categoriaId, metodoPago,descripcion}){
-  const {data} = await api.post(`/carteras/${idCartera}/transacciones`, {
+  const {data} = await clienteHttp.post(`/carteras/${idCartera}/transacciones`, {
     tipo,
     monto: Number(monto),
     fecha,
@@ -185,25 +185,25 @@ export async function crearTransaccion(idCartera, {tipo, monto, fecha,categoriaI
 
 // Periodos de ingreso de una cartera Hogar.
 export async function listarPeriodos(idCartera) {
-  const { data } = await api.get(`/carteras/${idCartera}/periodos`)
+  const { data } = await clienteHttp.get(`/carteras/${idCartera}/periodos`)
   return data
 }
 
 // Invitacion activa y bitacora de ingresos de la cartera.
 export async function obtenerInvitacion(idCartera) {
-  const { data } = await api.get(`/carteras/${idCartera}/invitaciones`)
+  const { data } = await clienteHttp.get(`/carteras/${idCartera}/invitaciones`)
   return data
 }
 
 // Genera una invitacion nueva (revoca la anterior).
 export async function generarInvitacion(idCartera) {
-  const { data } = await api.post(`/carteras/${idCartera}/invitaciones`, {})
+  const { data } = await clienteHttp.post(`/carteras/${idCartera}/invitaciones`, {})
   return data
 }
 
 // Cierra una cartera Viaje/Evento y devuelve la cartera con su balance.
 export async function finalizarCartera(idCartera) {
-  const { data } = await api.post(`/carteras/${idCartera}/finalizar`, {})
+  const { data } = await clienteHttp.post(`/carteras/${idCartera}/finalizar`, {})
   return data
 }
 
@@ -215,7 +215,7 @@ export async function editarCartera(
 ) {
   const conPeriodo = admitePeriodo(categoria)
 
-  const { data } = await api.put(`/carteras/${idCartera}`,{
+  const { data } = await clienteHttp.put(`/carteras/${idCartera}`,{
     nombre: nombre.trim(),
     // el tipo es de solo lectura: no se manda para no permitir cambiarlo
     descripcion: descripcion.trim(),
@@ -230,13 +230,13 @@ export async function editarCartera(
 
 // Inactiva la cartera (borrado logico a ARCHIVADA); no elimina datos.
 export async function inactivarCartera(idCartera) {
-  const { data } = await api.post(`/carteras/${idCartera}/inactivar`, {})
+  const { data } = await clienteHttp.post(`/carteras/${idCartera}/inactivar`, {})
   return data
 }
 
 // Da de baja (borrado logico) a un colaborador de la cartera.
 export async function eliminarColaborador(idCartera, idUsuario) {
-  const { data } = await api.delete(
+  const { data } = await clienteHttp.delete(
     `/carteras/${idCartera}/miembros/${idUsuario}`,
   )
   return data
@@ -244,6 +244,6 @@ export async function eliminarColaborador(idCartera, idUsuario) {
 
 // Da de baja al usuario actual como colaborador de la cartera.
 export async function salirCartera(idCartera) {
-  const { data } = await api.post(`/carteras/${idCartera}/salir`, {})
+  const { data } = await clienteHttp.post(`/carteras/${idCartera}/salir`, {})
   return data
 }
