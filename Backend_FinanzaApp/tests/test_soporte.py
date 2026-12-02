@@ -441,8 +441,24 @@ def test_validar_edicion_rechaza_categoria_invalida():
     assert error == "La categoría no es válida."
 
 
-def test_cliente_no_puede_responder(monkeypatch):
+def test_cliente_responde_en_su_ticket(monkeypatch):
     _como(monkeypatch, "CLIENTE")
+    _ticket_para_busqueda(monkeypatch)
+    monkeypatch.setattr(
+        soporte_service.db, "session", SesionAsignacionFalsa(None)
+    )
+
+    payload, status = soporte_service.crear_respuesta(
+        1, {"mensaje": "Sigo con el problema"}
+    )
+
+    assert status == 201
+    assert payload["ok"] is True
+
+
+def test_cliente_no_responde_ticket_ajeno(monkeypatch):
+    _como(monkeypatch, "CLIENTE", id_usuario=8)
+    _ticket_para_busqueda(monkeypatch)
 
     payload, status = soporte_service.crear_respuesta(
         1, {"mensaje": "Sigo con el problema"}
@@ -450,6 +466,83 @@ def test_cliente_no_puede_responder(monkeypatch):
 
     assert status == 403
     assert payload["ok"] is False
+
+
+def test_respuesta_del_cliente_avisa_al_asignado(monkeypatch):
+    _como(monkeypatch, "CLIENTE")
+    _ticket_para_busqueda(monkeypatch)
+    monkeypatch.setattr(
+        soporte_service.db, "session", SesionAsignacionFalsa(9)
+    )
+
+    enviadas = []
+    monkeypatch.setattr(
+        soporte_service.notificacion_service,
+        "notificar",
+        lambda *args: enviadas.append(args) or True,
+    )
+
+    payload, status = soporte_service.crear_respuesta(
+        1, {"mensaje": "Sigo con el problema"}
+    )
+
+    assert status == 201
+    assert enviadas[0][0] == 9
+    assert enviadas[0][1] == "SISTEMA"
+
+
+class SesionCierreFalsa:
+    def __init__(self):
+        self.agregados = []
+
+    def execute(self, _consulta):
+        return self
+
+    def scalar_one_or_none(self):
+        return None
+
+    def add(self, registro):
+        self.agregados.append(registro)
+
+    def commit(self):
+        pass
+
+    def rollback(self):
+        pass
+
+
+def test_cerrar_ticket_exige_solucion(monkeypatch):
+    _como(monkeypatch, "ADMIN")
+    _ticket_para_busqueda(monkeypatch)
+
+    payload, status = soporte_service.cerrar_ticket(1, {})
+
+    assert status == 400
+    assert payload["ok"] is False
+
+
+def test_cerrar_ticket_guarda_solucion_visible(monkeypatch):
+    _como(monkeypatch, "ADMIN")
+    ticket = _ticket_para_busqueda(monkeypatch)
+    sesion = SesionCierreFalsa()
+    monkeypatch.setattr(soporte_service.db, "session", sesion)
+    monkeypatch.setattr(
+        soporte_service, "_relaciones", lambda tickets: ({}, {}, {})
+    )
+
+    payload, status = soporte_service.cerrar_ticket(
+        1, {"observaciones": "Se reinició el servicio"}
+    )
+
+    assert status == 200
+    assert ticket.estado == "CERRADO"
+    soluciones = [
+        r
+        for r in sesion.agregados
+        if isinstance(r, soporte_service.RespuestaTicket)
+    ]
+    assert len(soluciones) == 1
+    assert soluciones[0].mensaje == "Se reinició el servicio"
 
 
 class AutorFalso:

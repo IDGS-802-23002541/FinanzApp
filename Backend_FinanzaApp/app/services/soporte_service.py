@@ -16,7 +16,7 @@ from app.utils.serializers import iniciales
 
 CATEGORIAS = {"GENERAL", "CUENTA", "CARTERA", "PAGOS", "ERROR", "OTRO"}
 PRIORIDADES = {"BAJA", "MEDIA", "ALTA", "URGENTE"}
-ESTADOS = {"ABIERTO", "EN_PROCESO", "ESPERA", "RESUELTO", "CERRADO"}
+ESTADOS = {"ABIERTO", "EN_PROCESO", "CERRADO"}
 
 
 def _normalizar_asunto(texto):
@@ -37,12 +37,16 @@ def crear_ticket(datos):
     # Un usuario no puede repetir el mismo asunto mientras el anterior siga
     # abierto o en proceso (issue #365). Se normaliza el texto para que las
     # tildes, la puntuación y los espacios no dejen pasar duplicados.
-    abiertos = db.session.execute(
-        db.select(Ticket.asunto).where(
-            Ticket.usuarioId == current_user.idUsuario,
-            Ticket.estado.in_(("ABIERTO", "EN_PROCESO")),
+    abiertos = (
+        db.session.execute(
+            db.select(Ticket.asunto).where(
+                Ticket.usuarioId == current_user.idUsuario,
+                Ticket.estado.in_(("ABIERTO", "EN_PROCESO")),
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     objetivo = _normalizar_asunto(campos["asunto"])
     if any(_normalizar_asunto(asunto) == objetivo for asunto in abiertos):
         return {
@@ -326,20 +330,23 @@ def crear_respuesta(id_ticket, datos):
             "mensaje": "El mensaje no puede exceder los 3000 caracteres.",
         }, 400
 
-    # El cliente consulta sus respuestas, pero solo el personal responde.
-    if not _es_staff():
-        return {
-            "ok": False,
-            "mensaje": "Solo el personal de soporte puede responder tickets.",
-        }, 403
-
+    # El cliente responde en sus reportes; el personal, en los que atiende.
     ticket, error = _buscar_ticket(id_ticket)
     if error:
         return error
 
+    if ticket.estado == "ELIMINADO":
+        return {"ok": False, "mensaje": "Ticket no encontrado."}, 404
+
     # CA2: no se responde un ticket cerrado (queda de solo lectura).
     if ticket.estado == "CERRADO":
         return {"ok": False, "mensaje": "El ticket está cerrado."}, 409
+
+    if not _es_staff() and ticket.usuarioId != current_user.idUsuario:
+        return {
+            "ok": False,
+            "mensaje": "No puedes responder este ticket.",
+        }, 403
 
     respuesta = RespuestaTicket(
         ticketId=ticket.idTicket,
@@ -349,14 +356,29 @@ def crear_respuesta(id_ticket, datos):
     )
     try:
         db.session.add(respuesta)
-        # El cliente recibe la notificacion del sistema al responder el staff.
         if ticket.usuarioId != current_user.idUsuario:
+            # El cliente recibe la notificacion cuando el staff responde.
             notificacion_service.notificar(
                 ticket.usuarioId,
                 "SISTEMA",
                 "Respuesta a tu reporte",
                 f'Tu reporte "{ticket.asunto}" recibio una respuesta.',
             )
+        else:
+            # El cliente responde: se avisa al trabajador asignado, si hay.
+            asignado = db.session.execute(
+                db.select(AsignacionTicket.trabajadorId).where(
+                    AsignacionTicket.ticketId == ticket.idTicket,
+                    AsignacionTicket.esActual == db.true(),
+                )
+            ).scalar_one_or_none()
+            if asignado is not None:
+                notificacion_service.notificar(
+                    asignado,
+                    "SISTEMA",
+                    "Nueva respuesta del cliente",
+                    f'El reporte "{ticket.asunto}" tiene una respuesta nueva.',
+                )
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
@@ -491,6 +513,11 @@ def cerrar_ticket(id_ticket, datos):
         }, 403
 
     observaciones = _texto(datos.get("observaciones"))
+    if not observaciones:
+        return {
+            "ok": False,
+            "mensaje": "Describe la solución aplicada para cerrar el ticket.",
+        }, 400
     if len(observaciones) > 500:
         return {
             "ok": False,
@@ -511,9 +538,8 @@ def cerrar_ticket(id_ticket, datos):
         ).scalar_one_or_none()
 
         # CA3: el trabajador solo cierra lo asignado a él; el admin, cualquiera.
-        if (
-            current_user.rolGlobal == "TRABAJADOR"
-            and (actual is None or actual.trabajadorId != current_user.idUsuario)
+        if current_user.rolGlobal == "TRABAJADOR" and (
+            actual is None or actual.trabajadorId != current_user.idUsuario
         ):
             return {
                 "ok": False,
@@ -523,6 +549,15 @@ def cerrar_ticket(id_ticket, datos):
         if actual is not None and observaciones:
             actual.observaciones = observaciones
 
+        # La solución queda en la conversación para que el cliente la vea.
+        db.session.add(
+            RespuestaTicket(
+                ticketId=ticket.idTicket,
+                usuarioId=current_user.idUsuario,
+                mensaje=observaciones,
+                esInterna=False,
+            )
+        )
         _cerrar_ticket(ticket, ahora)
         db.session.commit()
         respuestas, asignaciones, usuarios = _relaciones([ticket])
@@ -770,9 +805,7 @@ def _cerrar_ticket(ticket, momento):
 def _serializar_ticket(ticket, respuestas, asignacion, usuarios=None):
     usuarios = usuarios or {}
     cliente = usuarios.get(ticket.usuarioId)
-    asignado = (
-        usuarios.get(asignacion.trabajadorId) if asignacion is not None else None
-    )
+    asignado = usuarios.get(asignacion.trabajadorId) if asignacion is not None else None
     return {
         "idTicket": ticket.idTicket,
         "asunto": ticket.asunto,

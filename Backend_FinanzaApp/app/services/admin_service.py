@@ -24,8 +24,6 @@ def limpiar_cache_metricas():
 MAPA_ESTADO_TICKETS = {
     "ABIERTO": "abiertos",
     "EN_PROCESO": "enProceso",
-    "ESPERA": "enEspera",
-    "RESUELTO": "resueltos",
     "CERRADO": "cerrados",
 }
 

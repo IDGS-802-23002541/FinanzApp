@@ -13,16 +13,13 @@ class Ticket(db.Model):
             "fechaCreacion",
         ),
         db.Index("IX_TICKET_usuario_fecha", "usuarioId", "fechaCreacion"),
-        db.CheckConstraint(
-            "LEN(LTRIM(RTRIM(asunto))) > 0", name="CK_TICKET_asunto"
-        ),
+        db.CheckConstraint("LEN(LTRIM(RTRIM(asunto))) > 0", name="CK_TICKET_asunto"),
         db.CheckConstraint(
             "LEN(LTRIM(RTRIM(descripcion))) > 0",
             name="CK_TICKET_descripcion",
         ),
         db.CheckConstraint(
-            "categoria IN "
-            "('GENERAL', 'CUENTA', 'CARTERA', 'PAGOS', 'ERROR', 'OTRO')",
+            "categoria IN ('GENERAL', 'CUENTA', 'CARTERA', 'PAGOS', 'ERROR', 'OTRO')",
             name="CK_TICKET_categoria",
         ),
         db.CheckConstraint(
@@ -30,9 +27,7 @@ class Ticket(db.Model):
             name="CK_TICKET_prioridad",
         ),
         db.CheckConstraint(
-            "estado IN "
-            "('ABIERTO', 'EN_PROCESO', 'ESPERA', 'RESUELTO', 'CERRADO', "
-            "'ELIMINADO')",
+            "estado IN ('ABIERTO', 'EN_PROCESO', 'CERRADO', 'ELIMINADO')",
             name="CK_TICKET_estado",
         ),
         db.CheckConstraint(
@@ -62,9 +57,7 @@ class Ticket(db.Model):
 class RespuestaTicket(db.Model):
     __tablename__ = "RESPUESTA_TICKET"
     __table_args__ = (
-        db.Index(
-            "IX_RESPUESTA_TICKET_ticket_fecha", "ticketId", "fechaCreacion"
-        ),
+        db.Index("IX_RESPUESTA_TICKET_ticket_fecha", "ticketId", "fechaCreacion"),
         db.CheckConstraint(
             "LEN(LTRIM(RTRIM(mensaje))) > 0",
             name="CK_RESPUESTA_TICKET_mensaje",
@@ -92,9 +85,7 @@ class RespuestaTicket(db.Model):
 class AsignacionTicket(db.Model):
     __tablename__ = "ASIGNACION_TICKET"
     __table_args__ = (
-        db.Index(
-            "IX_ASIGNACION_TICKET_trabajador", "trabajadorId", "esActual"
-        ),
+        db.Index("IX_ASIGNACION_TICKET_trabajador", "trabajadorId", "esActual"),
         db.Index(
             "UX_ASIGNACION_TICKET_actual",
             "ticketId",
