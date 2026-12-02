@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import SelectorCategorias from '../../carteras/components/SelectorCategorias.jsx'
 import { crearPago, editarPago } from '../api.js'
+import { hoyISO } from '../../../utils/fechas.js'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 
 const FRECUENCIAS = [
@@ -23,13 +24,6 @@ const FRECUENCIAS = [
   { valor: 'MENSUAL', texto: 'Mensual' },
   { valor: 'ANUAL', texto: 'Anual' },
 ]
-
-// Evita que UTC mueva el dia.
-function hoyISO() {
-  const ahora = new Date()
-  const local = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000)
-  return local.toISOString().slice(0, 10)
-}
 
 const sxBoton = {
   px: 2,
