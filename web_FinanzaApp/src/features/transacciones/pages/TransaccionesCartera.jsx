@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
   Alert,
@@ -16,9 +16,14 @@ import { formatearMonto } from '../../../utils/formato.js'
 import useTransaccionesCartera from '../hooks/useTransaccionesCartera.js'
 import TarjetasTransacciones from '../components/TarjetasTransacciones.jsx'
 import TablaTransacciones from '../components/TablaTransacciones.jsx'
-import DialogoEliminarTransaccion from '../components/DialogoEliminarTransaccion.jsx'
-import DialogoNuevaTransaccion from '../../carteras/components/DialogoNuevaTransaccion.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
+
+const DialogoEliminarTransaccion = lazy(
+  () => import('../components/DialogoEliminarTransaccion.jsx'),
+)
+const DialogoNuevaTransaccion = lazy(
+  () => import('../../carteras/components/DialogoNuevaTransaccion.jsx'),
+)
 
 function TransaccionesCartera() {
   const { cartera, id, recarga, recargar } = useOutletContext()
@@ -142,27 +147,31 @@ function TransaccionesCartera() {
       )}
 
       {editando && (
-        <DialogoNuevaTransaccion
-          idCartera={id}
-          categoriaCartera={cartera.categoria}
-          transaccion={editando}
-          onCerrar={() => setEditando(null)}
-          onGuardada={() => {
-            setEditando(null)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevaTransaccion
+            idCartera={id}
+            categoriaCartera={cartera.categoria}
+            transaccion={editando}
+            onCerrar={() => setEditando(null)}
+            onGuardada={() => {
+              setEditando(null)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
 
       {eliminando && (
-        <DialogoEliminarTransaccion
-          transaccion={eliminando}
-          onCerrar={() => setEliminando(null)}
-          onEliminada={() => {
-            setEliminando(null)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoEliminarTransaccion
+            transaccion={eliminando}
+            onCerrar={() => setEliminando(null)}
+            onEliminada={() => {
+              setEliminando(null)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Paper>
   )

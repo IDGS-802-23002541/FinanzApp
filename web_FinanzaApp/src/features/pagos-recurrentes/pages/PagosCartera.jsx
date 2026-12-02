@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
   Alert,
@@ -11,13 +11,16 @@ import {
 } from '@mui/material'
 import { marcarPagoHecho } from '../api.js'
 import usePagosCartera from '../hooks/usePagosCartera.js'
-import DialogoNuevoPago from '../components/DialogoNuevoPago.jsx'
-import DialogoEliminarPago from '../components/DialogoEliminarPago.jsx'
 import TablaPagos from '../components/TablaPagos.jsx'
 import TarjetasPagos from '../components/TarjetasPagos.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import { IconoMas } from '../../../components/ui/Iconos.jsx'
 import { hoyISO, venceHoyOAntes } from '../fechas.js'
+
+const DialogoNuevoPago = lazy(() => import('../components/DialogoNuevoPago.jsx'))
+const DialogoEliminarPago = lazy(
+  () => import('../components/DialogoEliminarPago.jsx'),
+)
 
 const sxBoton = {
   px: 2,
@@ -192,31 +195,37 @@ function PagosCartera() {
       )}
 
       {dialogoAbierto && (
-        <DialogoNuevoPago
-          carteraId={id}
-          onCerrar={() => setDialogoAbierto(false)}
-          onGuardado={manejarGuardado}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevoPago
+            carteraId={id}
+            onCerrar={() => setDialogoAbierto(false)}
+            onGuardado={manejarGuardado}
+          />
+        </Suspense>
       )}
 
       {editando && (
-        <DialogoNuevoPago
-          carteraId={id}
-          pago={editando}
-          onCerrar={() => setEditando(null)}
-          onGuardado={manejarGuardado}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevoPago
+            carteraId={id}
+            pago={editando}
+            onCerrar={() => setEditando(null)}
+            onGuardado={manejarGuardado}
+          />
+        </Suspense>
       )}
 
       {porEliminar && (
-        <DialogoEliminarPago
-          pago={porEliminar}
-          onCerrar={() => setPorEliminar(null)}
-          onEliminado={() => {
-            setPorEliminar(null)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoEliminarPago
+            pago={porEliminar}
+            onCerrar={() => setPorEliminar(null)}
+            onEliminado={() => {
+              setPorEliminar(null)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Stack>
   )

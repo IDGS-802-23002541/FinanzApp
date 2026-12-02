@@ -1,11 +1,13 @@
+import { Suspense, lazy } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material'
-import QRCode from 'react-qr-code'
 import useInvitacionCartera from '../hooks/useInvitacionCartera.js'
 import { formatearFecha } from '../../../utils/formato.js'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import { IconoCandado, IconoPersonas } from '../../../components/ui/Iconos.jsx'
+
+const QRCode = lazy(() => import('react-qr-code'))
 
 function InvitacionQR() {
   const { cartera, id } = useOutletContext()
@@ -90,7 +92,9 @@ function InvitacionQR() {
                 justifySelf: 'center',
               }}
             >
-              <QRCode value={invitacion.qrContenido} size={180} />
+              <Suspense fallback={null}>
+                <QRCode value={invitacion.qrContenido} size={180} />
+              </Suspense>
             </Box>
 
             <Stack spacing={1}>

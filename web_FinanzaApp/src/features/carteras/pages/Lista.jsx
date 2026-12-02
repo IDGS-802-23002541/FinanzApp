@@ -1,15 +1,18 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import TarjetaCartera from '../components/TarjetaCartera.jsx'
-import DialogoNuevaCartera from '../components/DialogoNuevaCartera.jsx'
 import FiltrosCarteras from '../components/FiltrosCarteras.jsx'
-import DialogoInactivarCartera from '../components/DialogoInactivarCartera.jsx'
 import useCarteras from '../hooks/useCarteras.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import { IconoMas } from '../../../components/ui/Iconos.jsx'
 import { sxBotonContorneado, sxBotonPrimario } from '../estilos.js'
+
+const DialogoNuevaCartera = lazy(() => import('../components/DialogoNuevaCartera.jsx'))
+const DialogoInactivarCartera = lazy(
+  () => import('../components/DialogoInactivarCartera.jsx'),
+)
 
 function ListaCarteras() {
   const navegar = useNavigate()
@@ -145,26 +148,32 @@ function ListaCarteras() {
       </Stack>
 
       {dialogoAbierto && (
-        <DialogoNuevaCartera
-          onCerrar={() => setDialogoAbierto(false)}
-          onGuardada={manejarCreada}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevaCartera
+            onCerrar={() => setDialogoAbierto(false)}
+            onGuardada={manejarCreada}
+          />
+        </Suspense>
       )}
 
       {editando && (
-        <DialogoNuevaCartera
-          cartera={editando}
-          onCerrar={() => setEditando(null)}
-          onGuardada={manejarEditada}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevaCartera
+            cartera={editando}
+            onCerrar={() => setEditando(null)}
+            onGuardada={manejarEditada}
+          />
+        </Suspense>
       )}
 
       {porInactivar && (
-        <DialogoInactivarCartera
-          cartera={porInactivar}
-          onCerrar={() => setPorInactivar(null)}
-          onInactivada={manejarInactivada}
-        />
+        <Suspense fallback={null}>
+          <DialogoInactivarCartera
+            cartera={porInactivar}
+            onCerrar={() => setPorInactivar(null)}
+            onInactivada={manejarInactivada}
+          />
+        </Suspense>
       )}
     </Stack>
   )

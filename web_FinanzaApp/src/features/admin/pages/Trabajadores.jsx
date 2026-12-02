@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import {
   Alert,
   Box,
@@ -10,12 +10,15 @@ import {
   Typography,
 } from '@mui/material'
 import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
-import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
-import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
+
+const DialogoTrabajador = lazy(() => import('../components/DialogoTrabajador.jsx'))
+const DialogoEliminarTrabajador = lazy(
+  () => import('../components/DialogoEliminarTrabajador.jsx'),
+)
 
 const ESTADOS_TRABAJADOR = {
   ACTIVO: 'Activo',
@@ -212,25 +215,29 @@ function Trabajadores() {
       )}
 
       {editor && (
-        <DialogoTrabajador
-          trabajador={editor.trabajador}
-          onCerrar={() => setEditor(null)}
-          onGuardado={() => {
-            recargar()
-            if (editor.trabajador) setEditor(null)
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoTrabajador
+            trabajador={editor.trabajador}
+            onCerrar={() => setEditor(null)}
+            onGuardado={() => {
+              recargar()
+              if (editor.trabajador) setEditor(null)
+            }}
+          />
+        </Suspense>
       )}
 
       {porEliminar && (
-        <DialogoEliminarTrabajador
-          trabajador={porEliminar}
-          onCerrar={() => setPorEliminar(null)}
-          onEliminado={() => {
-            setPorEliminar(null)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoEliminarTrabajador
+            trabajador={porEliminar}
+            onCerrar={() => setPorEliminar(null)}
+            onEliminado={() => {
+              setPorEliminar(null)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Stack>
   )

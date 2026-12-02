@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -14,7 +14,10 @@ import useCarteraDetalle from '../hooks/useCarteraDetalle.js'
 import { IconoFlechaIzquierda } from '../../../components/ui/Iconos.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import { aparienciaCategoria } from '../aparienciaCategoria.js'
-import DialogoNuevaTransaccion from '../components/DialogoNuevaTransaccion.jsx'
+
+const DialogoNuevaTransaccion = lazy(
+  () => import('../components/DialogoNuevaTransaccion.jsx'),
+)
 
 const SECCIONES = [
   { valor: 'resumen', etiqueta: 'Resumen' },
@@ -163,14 +166,16 @@ function DetalleCartera() {
       />
 
       {modalAbierto && (
-        <DialogoNuevaTransaccion
-          idCartera={id}
-          onCerrar={() => setModalAbierto(false)}
-          onGuardada={() => {
-            setModalAbierto(false)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevaTransaccion
+            idCartera={id}
+            onCerrar={() => setModalAbierto(false)}
+            onGuardada={() => {
+              setModalAbierto(false)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Stack>
   )
