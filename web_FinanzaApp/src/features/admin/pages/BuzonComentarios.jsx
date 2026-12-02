@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Alert,
   Box,
@@ -15,7 +15,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { archivarComentario, listarComentarios } from '../api.js'
+import useBuzonComentarios from '../hooks/useBuzonComentarios.js'
 import { formatearFecha } from '../../../utils/formato.js'
 import { IconoPapelera } from '../../../components/ui/Iconos.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
@@ -24,8 +24,6 @@ import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
-const POR_PAGINA = 10
-
 const ESTADOS = {
   PENDIENTE: 'Pendiente',
   ATENDIDO: 'Atendido',
@@ -33,61 +31,21 @@ const ESTADOS = {
 }
 
 function BuzonComentarios() {
-  const [comentarios, setComentarios] = useState([])
-  const [paginacion, setPaginacion] = useState(null)
-  const [pagina, setPagina] = useState(1)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
+  const {
+    comentarios,
+    paginacion,
+    pagina,
+    cargando,
+    error,
+    archivando,
+    archivar,
+    setPagina,
+  } = useBuzonComentarios()
   const [seleccionado, setSeleccionado] = useState(null)
   const [porArchivar, setPorArchivar] = useState(null)
-  const [archivando, setArchivando] = useState(false)
-  const [recarga, setRecarga] = useState(0)
 
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      setCargando(true)
-      setError('')
-      try {
-        const datos = await listarComentarios({
-          pagina,
-          porPagina: POR_PAGINA,
-        })
-        if (!vigente) return
-
-        // Al archivar el último de la página, retrocede una para no quedar vacío.
-        if (datos.comentarios.length === 0 && pagina > 1) {
-          setPagina((actual) => actual - 1)
-          return
-        }
-        setComentarios(datos.comentarios)
-        setPaginacion(datos.paginacion)
-      } catch (err) {
-        if (vigente) setError(err.message)
-      } finally {
-        if (vigente) setCargando(false)
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [pagina, recarga])
-
-  const archivar = async () => {
-    setArchivando(true)
-    setError('')
-    try {
-      await archivarComentario(porArchivar.idComentario)
-      setPorArchivar(null)
-      setRecarga((n) => n + 1)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setArchivando(false)
-    }
+  const confirmarArchivar = async () => {
+    if (await archivar(porArchivar.idComentario)) setPorArchivar(null)
   }
 
   return (
@@ -246,7 +204,7 @@ function BuzonComentarios() {
             Cancelar
           </Button>
           <Button
-            onClick={archivar}
+            onClick={confirmarArchivar}
             color="error"
             variant="contained"
             disabled={archivando}

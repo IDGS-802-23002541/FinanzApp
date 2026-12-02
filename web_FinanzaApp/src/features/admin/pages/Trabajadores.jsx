@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Alert,
   Box,
@@ -9,15 +9,13 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { listarTrabajadores } from '../api.js'
+import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
 import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
 import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
-
-const POR_PAGINA = 10
 
 const ESTADOS_TRABAJADOR = {
   ACTIVO: 'Activo',
@@ -33,59 +31,17 @@ const ESTADOS_TICKET = {
 }
 
 function Trabajadores() {
-  const [trabajadores, setTrabajadores] = useState([])
-  const [paginacion, setPaginacion] = useState(null)
-  const [pagina, setPagina] = useState(1)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
-  const [recarga, setRecarga] = useState(0)
+  const {
+    trabajadores,
+    paginacion,
+    pagina,
+    cargando,
+    error,
+    setPagina,
+    recargar,
+  } = useTrabajadoresAdmin()
   const [editor, setEditor] = useState(null)
   const [porEliminar, setPorEliminar] = useState(null)
-
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      setCargando(true)
-      setError('')
-      try {
-        const datos = await listarTrabajadores({
-          pagina,
-          porPagina: POR_PAGINA,
-        })
-        if (!vigente) return
-
-        // Al vaciarse la última página se retrocede para no quedar en blanco.
-        if (datos.trabajadores.length === 0 && pagina > 1) {
-          setPagina((actual) => actual - 1)
-          return
-        }
-        setTrabajadores(datos.trabajadores)
-        setPaginacion(datos.paginacion)
-      } catch (err) {
-        if (vigente) setError(err.message)
-      } finally {
-        if (vigente) setCargando(false)
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [pagina, recarga])
-
-  // Al volver a la pestaña se refrescan los tickets asignados.
-  useEffect(() => {
-    const alVolver = () => {
-      if (document.visibilityState === 'visible') {
-        setRecarga((actual) => actual + 1)
-      }
-    }
-
-    document.addEventListener('visibilitychange', alVolver)
-    return () => document.removeEventListener('visibilitychange', alVolver)
-  }, [])
 
   return (
     <Stack spacing={3}>
@@ -105,7 +61,7 @@ function Trabajadores() {
         <Button
           variant="outlined"
           size="small"
-          onClick={() => setRecarga((actual) => actual + 1)}
+          onClick={() => recargar()}
           disabled={cargando}
         >
           Actualizar
@@ -260,7 +216,7 @@ function Trabajadores() {
           trabajador={editor.trabajador}
           onCerrar={() => setEditor(null)}
           onGuardado={() => {
-            setRecarga((actual) => actual + 1)
+            recargar()
             if (editor.trabajador) setEditor(null)
           }}
         />
@@ -272,7 +228,7 @@ function Trabajadores() {
           onCerrar={() => setPorEliminar(null)}
           onEliminado={() => {
             setPorEliminar(null)
-            setRecarga((actual) => actual + 1)
+            recargar()
           }}
         />
       )}

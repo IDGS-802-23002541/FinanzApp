@@ -1,123 +1,16 @@
-import { useEffect, useState } from 'react'
+import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material'
-import { obtenerMetricas } from '../api.js'
+import useMetricasAdmin from '../hooks/useMetricasAdmin.js'
+import TarjetaMetrica from '../components/TarjetaMetrica.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 
-const sxTarjeta = {
-  p: 2.5,
-  height: '100%',
-  border: '1px solid var(--color-borde)',
-  borderRadius: 'var(--radio-lg)',
-  textAlign: 'left',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 0.5,
-}
-
-function Tarjeta({ etiqueta, valor, detalle, a }) {
-  const contenido = (
-    <>
-      <Typography
-        sx={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.04em' }}
-      >
-        {etiqueta}
-      </Typography>
-      <Typography sx={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.1 }}>
-        {valor}
-      </Typography>
-      {detalle && (
-        <Typography
-          variant="body2"
-          sx={{ color: 'var(--color-texto-terciario)' }}
-        >
-          {detalle}
-        </Typography>
-      )}
-    </>
-  )
-
-  if (!a) {
-    return (
-      <Paper elevation={0} sx={sxTarjeta}>
-        {contenido}
-      </Paper>
-    )
-  }
-
-  return (
-    <Paper
-      elevation={0}
-      component={RouterLink}
-      to={a}
-      sx={{
-        ...sxTarjeta,
-        textDecoration: 'none',
-        color: 'inherit',
-        transition: 'border-color 0.2s ease, transform 0.2s ease',
-        '&:hover': {
-          borderColor: 'var(--color-borde-fuerte)',
-          transform: 'translateY(-2px)',
-        },
-      }}
-    >
-      {contenido}
-      <Typography
-        variant="body2"
-        sx={{ mt: 1, color: 'var(--color-primario)', fontWeight: 700 }}
-      >
-        Ver detalle →
-      </Typography>
-    </Paper>
-  )
-}
-
 function InicioAdmin() {
-  const [metricas, setMetricas] = useState(null)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
+  const { metricas, cargando, error } = useMetricasAdmin()
 
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      setCargando(true)
-      setError('')
-      try {
-        const datos = await obtenerMetricas()
-        if (vigente) setMetricas(datos)
-      } catch (err) {
-        if (vigente) setError(err.message)
-      } finally {
-        if (vigente) setCargando(false)
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [])
-
-  if (cargando) {
-    return <Cargando variante="tarjetas" tarjetas={5} />
-  }
-
-  if (error) {
-    return <Alert severity="error">{error}</Alert>
-  }
-
-  if (!metricas) {
-    return <Alert severity="info">No hay métricas disponibles.</Alert>
-  }
+  if (cargando) return <Cargando variante="tarjetas" tarjetas={5} />
+  if (error) return <Alert severity="error">{error}</Alert>
+  if (!metricas) return <Alert severity="info">No hay métricas disponibles.</Alert>
 
   const { clientes, trabajadores, tickets } = metricas
   const pendientes = tickets.abiertos + tickets.enProceso + tickets.enEspera
@@ -140,9 +33,9 @@ function InicioAdmin() {
             gap: 2,
           }}
         >
-          <Tarjeta etiqueta="Total de clientes" valor={clientes.total} />
-          <Tarjeta etiqueta="Clientes activos" valor={clientes.activos} />
-          <Tarjeta etiqueta="Clientes inactivos" valor={clientes.inactivos} />
+          <TarjetaMetrica etiqueta="Total de clientes" valor={clientes.total} />
+          <TarjetaMetrica etiqueta="Clientes activos" valor={clientes.activos} />
+          <TarjetaMetrica etiqueta="Clientes inactivos" valor={clientes.inactivos} />
         </Box>
       </Box>
 
@@ -157,32 +50,20 @@ function InicioAdmin() {
             gap: 2,
           }}
         >
-          <Tarjeta
+          <TarjetaMetrica
             etiqueta="Trabajadores activos"
             valor={trabajadores.activos}
-            a="/admin/trabajadores"
+            to="/admin/trabajadores"
           />
-          <Tarjeta
-            etiqueta="Tickets totales"
-            valor={tickets.total}
-            a="/admin/tickets"
-          />
-          <Tarjeta
+          <TarjetaMetrica etiqueta="Tickets totales" valor={tickets.total} to="/admin/tickets" />
+          <TarjetaMetrica
             etiqueta="Pendientes"
             valor={pendientes}
             detalle="Abiertos, en proceso y en espera"
-            a="/admin/tickets"
+            to="/admin/tickets"
           />
-          <Tarjeta
-            etiqueta="Respondidos"
-            valor={tickets.resueltos}
-            a="/admin/tickets"
-          />
-          <Tarjeta
-            etiqueta="Cerrados"
-            valor={tickets.cerrados}
-            a="/admin/tickets"
-          />
+          <TarjetaMetrica etiqueta="Respondidos" valor={tickets.resueltos} to="/admin/tickets" />
+          <TarjetaMetrica etiqueta="Cerrados" valor={tickets.cerrados} to="/admin/tickets" />
         </Box>
       </Box>
 
