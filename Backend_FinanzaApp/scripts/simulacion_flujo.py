@@ -109,9 +109,15 @@ class Api:
         encabezados = {}
         if correo and correo in self.tokens:
             encabezados["Authorization"] = f"Bearer {self.tokens[correo]}"
-        respuesta = self.sesion.request(
-            metodo, BASE + ruta, json=cuerpo, headers=encabezados, timeout=60
-        )
+        try:
+            respuesta = self.sesion.request(
+                metodo, BASE + ruta, json=cuerpo, headers=encabezados, timeout=60
+            )
+        except requests.RequestException:
+            if intentos >= 6:
+                raise
+            time.sleep(10)
+            return self.llamar(metodo, ruta, cuerpo, correo, intentos + 1)
         if respuesta.status_code in (429, 500, 503) and intentos < 6:
             time.sleep(10)
             return self.llamar(metodo, ruta, cuerpo, correo, intentos + 1)
