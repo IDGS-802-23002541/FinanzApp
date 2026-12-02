@@ -1,80 +1,24 @@
-import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import {
-  Box,
-  Chip,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { listarTransacciones } from '../../transacciones/api.js'
-import TarjetaResumen from '../components/TarjetaResumen.jsx'
-import BarraPresupuesto from '../components/BarraPresupuesto.jsx'
-import GraficaBarras from '../components/GraficaBarras.jsx'
-import GraficaDona from '../components/GraficaDona.jsx'
+import { Box, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import useResumenCartera from '../hooks/useResumenCartera.js'
+import TarjetasResumenCartera from '../components/TarjetasResumenCartera.jsx'
+import GraficasResumenCartera from '../components/GraficasResumenCartera.jsx'
 import UltimasTransacciones from '../components/UltimasTransacciones.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
-import {
-  AvatarUsuario,
-  IconoArchivo,
-  IconoCartera,
-  IconoEstrella,
-  IconoPersonas,
-} from '../../../components/ui/Iconos.jsx'
-import { listarPeriodos } from '../api.js'
+import { AvatarUsuario, IconoArchivo } from '../../../components/ui/Iconos.jsx'
 
 function DetalleResumen() {
   const { cartera, id, recarga, periodoId, setPeriodoId } = useOutletContext()
-  const [ultimas, setUltimas] = useState([])
-  const [errorUltimas, setErrorUltimas] = useState('')
-  const [periodos, setPeriodos] = useState([])
-
-  useEffect(() => {
-    let vigente = true
-
-    listarPeriodos(id)
-      .then((datos) => {
-        if (vigente) setPeriodos(datos ?? [])
-      })
-      .catch(() => {
-        if (vigente) setPeriodos([])
-      })
-
-    return () => {
-      vigente = false
-    }
-  }, [id, recarga])
-
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      setErrorUltimas('')
-      try {
-        const datos = await listarTransacciones(id, {
-          porPagina: 5,
-          periodoId: periodoId || undefined,
-        })
-        if (vigente) setUltimas(datos?.items ?? [])
-      } catch (err) {
-        if (vigente) setErrorUltimas(err.message)
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [id, recarga, periodoId])
+  const { ultimas, errorUltimas, periodos } = useResumenCartera(id, {
+    recarga,
+    periodoId,
+  })
 
   if (!cartera) return null
 
   const { resumen, series, colaboradores, resumenPeriodo } = cartera
   const esHogar = cartera.categoria === 'Hogar'
   const presupuestoInicial = resumen.presupuestoInicial ?? 0
-
-  // Con un periodo elegido se muestran sus totales; sin él, el histórico.
   const ingresos = resumenPeriodo?.totalIngresos ?? resumen.totalIngresos
   const gastos = resumenPeriodo?.totalGastos ?? resumen.totalGastos
   const disponible = esHogar ? ingresos - gastos : presupuestoInicial - gastos
@@ -82,11 +26,6 @@ function DetalleResumen() {
   const periodoElegido = periodos.find(
     (periodo) => String(periodo.idPeriodo) === String(periodoId),
   )
-
-  const gruposBarras = series.ingresosVsEgresos.slice(-6).map((fila) => ({
-    etiqueta: fila.nombre,
-    valores: { gastos: fila.gastos, ingresos: fila.ingresos },
-  }))
 
   return (
     <Stack spacing={3}>
@@ -99,16 +38,12 @@ function DetalleResumen() {
         }}
       >
         <Box>
-          <Typography
-            sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}
-          >
+          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
             {periodoElegido
               ? `Periodo: ${periodoElegido.nombre}`
               : 'Resumen de la cartera completa'}
           </Typography>
-          <Typography
-            sx={{ fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}
-          >
+          <Typography sx={{ fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}>
             {periodos.length === 0
               ? 'Esta cartera todavía no tiene periodos.'
               : 'Las tarjetas, gráficas y movimientos responden al periodo elegido.'}
@@ -140,9 +75,7 @@ function DetalleResumen() {
           {colaboradores.map((persona) => (
             <Chip
               key={persona.idUsuario}
-              avatar={
-                <AvatarUsuario iniciales={persona.iniciales} tamano={24} />
-              }
+              avatar={<AvatarUsuario iniciales={persona.iniciales} tamano={24} />}
               label={`${persona.nombre} · ${persona.rol}`}
               sx={{
                 backgroundColor: 'var(--color-superficie)',
@@ -154,50 +87,13 @@ function DetalleResumen() {
         </Stack>
       )}
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 2,
-        }}
-      >
-        {esHogar ? (
-          <TarjetaResumen
-            etiqueta="Ingresos"
-            monto={ingresos}
-            Icono={IconoCartera}
-            fondo="var(--color-superficie-suave)"
-          />
-        ) : (
-          <>
-            <TarjetaResumen
-              etiqueta="Presupuesto"
-              monto={presupuestoInicial}
-              Icono={IconoCartera}
-              fondo="var(--color-superficie-suave)"
-            />
-            <TarjetaResumen
-              etiqueta="Aportado"
-              monto={ingresos}
-              Icono={IconoPersonas}
-              fondo="var(--color-seleccion)"
-            />
-          </>
-        )}
-        <TarjetaResumen
-          etiqueta="Gastado"
-          monto={gastos}
-          Icono={IconoArchivo}
-          fondo="var(--color-seleccion)"
-        />
-        <TarjetaResumen
-          etiqueta="Disponible"
-          monto={disponible}
-          Icono={IconoEstrella}
-          fondo="var(--color-acento)"
-          colorIcono="var(--paleta-petroleo)"
-        />
-      </Box>
+      <TarjetasResumenCartera
+        esHogar={esHogar}
+        presupuestoInicial={presupuestoInicial}
+        ingresos={ingresos}
+        gastos={gastos}
+        disponible={disponible}
+      />
 
       {sinMovimientos && (
         <EstadoVacio
@@ -215,42 +111,12 @@ function DetalleResumen() {
         />
       )}
 
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: esHogar ? '1.6fr 1fr' : '1fr 1fr' },
-          gap: 2.5,
-        }}
-      >
-        {/* En Hogar el eje es el flujo por mes; en el resto, el presupuesto. */}
-        {esHogar ? (
-          <GraficaBarras
-            titulo="Últimos 6 meses"
-            grupos={gruposBarras}
-            series={[
-              {
-                clave: 'gastos',
-                nombre: 'Gastos por mes',
-                color: 'var(--color-negativo)',
-              },
-              {
-                clave: 'ingresos',
-                nombre: 'Ingresos',
-                color: 'var(--color-primario)',
-              },
-            ]}
-          />
-        ) : (
-          <BarraPresupuesto
-            presupuesto={presupuestoInicial}
-            gastado={gastos}
-          />
-        )}
-        <GraficaDona
-          titulo="Gasto por categoría"
-          datos={series.gastosPorCategoria}
-        />
-      </Box>
+      <GraficasResumenCartera
+        esHogar={esHogar}
+        series={series}
+        presupuestoInicial={presupuestoInicial}
+        gastos={gastos}
+      />
 
       <UltimasTransacciones items={ultimas} error={errorUltimas} />
     </Stack>
@@ -258,6 +124,3 @@ function DetalleResumen() {
 }
 
 export default DetalleResumen
-
-
-
