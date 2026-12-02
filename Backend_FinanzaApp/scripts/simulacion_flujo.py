@@ -335,6 +335,11 @@ def ciclo_ticket(api):
 
     time.sleep(min(60, TICKET_SEG // 10))
     api.llamar(
+        "POST", f"/soporte/tickets/{id_ticket}/asignar", {}, correo=STAFF["correo"]
+    )
+    log("staff toma el ticket")
+
+    api.llamar(
         "POST",
         f"/soporte/tickets/{id_ticket}/respuestas",
         {"mensaje": RESPUESTA_STAFF},
@@ -389,18 +394,26 @@ def bucle(api):
         ahora = time.time()
         if ahora >= proximo_mov:
             cartera = random.choice(carteras)
-            pendientes.append(
-                registrar_movimiento(
-                    api, cartera, categorias[cartera["id"]], autores[cartera["id"]]
+            try:
+                pendientes.append(
+                    registrar_movimiento(
+                        api, cartera, categorias[cartera["id"]], autores[cartera["id"]]
+                    )
                 )
-            )
+            except requests.HTTPError as error:
+                log(f"movimiento omitido: {error.response.status_code}")
             proximo_mov = ahora + MOV_SEG
         if ahora >= proximo_mail:
             enviar_resumen(pendientes)
             pendientes = []
             proximo_mail = ahora + MAIL_SEG
         if ahora >= proximo_ticket:
-            ciclo_ticket(api)
+            try:
+                ciclo_ticket(api)
+            except requests.HTTPError as error:
+                log(
+                    f"ticket omitido: {error.response.status_code} {error.response.text[:80]}"
+                )
             proximo_ticket = ahora + TICKET_SEG
         time.sleep(10)
 
