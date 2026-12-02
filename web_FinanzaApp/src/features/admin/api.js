@@ -56,7 +56,9 @@ export async function listarTickets({
   if (estado) params.append('estado', estado)
   if (categoria) params.append('categoria', categoria)
   if (prioridad) params.append('prioridad', prioridad)
-  if (responsable) params.append('responsable', responsable)
+  if (responsable !== undefined && responsable !== '') {
+    params.append('responsable', String(responsable))
+  }
   if (desde) params.append('desde', desde)
   if (hasta) params.append('hasta', hasta)
 

@@ -103,6 +103,7 @@ export default function FiltrosTicketsAdmin({
         sx={{ minWidth: 200 }}
       >
         <MenuItem value="">Todos</MenuItem>
+        <MenuItem value="0">Sin asignar</MenuItem>
         {trabajadores.map((trabajador) => (
           <MenuItem key={trabajador.idUsuario} value={String(trabajador.idUsuario)}>
             {trabajador.nombre}
@@ -116,7 +117,7 @@ export default function FiltrosTicketsAdmin({
         label="Desde"
         value={filtros.desde}
         onChange={(evento) => onChange('desde', evento.target.value)}
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
         sx={{ minWidth: 160 }}
       />
 
@@ -126,7 +127,7 @@ export default function FiltrosTicketsAdmin({
         label="Hasta"
         value={filtros.hasta}
         onChange={(evento) => onChange('hasta', evento.target.value)}
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
         sx={{ minWidth: 160 }}
       />
 

@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, Box, Button, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Pagination, Stack, Typography, useMediaQuery, useTheme } from '@mui/material'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import Cargando from '../../../components/ui/Cargando.jsx'
 import FiltrosTicketsAdmin from '../components/FiltrosTicketsAdmin.jsx'
 import TablaTicketsAdmin from '../components/TablaTicketsAdmin.jsx'
+import TarjetasTicketsAdmin from '../components/TarjetasTicketsAdmin.jsx'
 import DetalleTicketAdmin from '../components/DetalleTicketAdmin.jsx'
 import useTicketsAdmin from '../hooks/useTicketsAdmin.js'
 
 function TicketsAdmin() {
   const detalleRef = useRef(null)
   const bajarAlDetalle = useRef(false)
+  const tema = useTheme()
+  const esMovil = useMediaQuery(tema.breakpoints.down('md'))
   const {
     tickets,
     setTickets,
@@ -103,17 +107,52 @@ function TicketsAdmin() {
 
       {avisoCierre && <Alert severity="success">{avisoCierre}</Alert>}
 
-      <TablaTicketsAdmin
-        tickets={tickets}
-        cargando={cargando}
-        seleccionadoId={seleccionadoId}
-        hayFiltros={hayFiltros}
-        pagina={pagina}
-        totalPaginas={totalPaginas}
-        onAbrir={abrirDetalle}
-        onLimpiar={limpiarFiltros}
-        onPagina={setPagina}
-      />
+      {cargando ? (
+        <Cargando variante={esMovil ? 'lista' : 'tabla'} columnas={7} filas={6} />
+      ) : tickets.length === 0 ? (
+        <Box
+          sx={{
+            p: 4,
+            border: '1px dashed var(--color-borde-fuerte)',
+            borderRadius: 'var(--radio-lg)',
+            textAlign: 'center',
+          }}
+        >
+          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
+            {hayFiltros
+              ? 'No hay tickets que coincidan con los filtros.'
+              : 'No hay tickets para mostrar.'}
+          </Typography>
+          {hayFiltros && (
+            <Button size="small" onClick={limpiarFiltros} sx={{ mt: 1.5 }}>
+              Limpiar filtros
+            </Button>
+          )}
+        </Box>
+      ) : esMovil ? (
+        <TarjetasTicketsAdmin
+          tickets={tickets}
+          seleccionadoId={seleccionadoId}
+          onAbrir={abrirDetalle}
+        />
+      ) : (
+        <TablaTicketsAdmin
+          tickets={tickets}
+          seleccionadoId={seleccionadoId}
+          onAbrir={abrirDetalle}
+        />
+      )}
+
+      {totalPaginas > 1 && (
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          <Pagination
+            count={totalPaginas}
+            page={pagina}
+            onChange={(_evento, valor) => setPagina(valor)}
+            size={esMovil ? 'medium' : 'small'}
+          />
+        </Box>
+      )}
 
       {!seleccionado ? (
         <Box

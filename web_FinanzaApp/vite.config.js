@@ -35,6 +35,7 @@ export default defineConfig({
       '/pagos-recurrentes': api(),
       '/soporte': api(),
       '/admin': api(),
+      '/monitoreo': api(),
     },
   },
 })
