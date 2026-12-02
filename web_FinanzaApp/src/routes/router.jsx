@@ -1,79 +1,103 @@
+import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import PublicLayout from '../layouts/PublicLayout.jsx'
 import ProtectedRoute from '../routes/ProtectedRoute.jsx'
 import RoleRoute from '../routes/RoleRoute.jsx'
-import Landing from '../features/landing/pages/Landing.jsx'
-import Login from '../features/auth/pages/Login.jsx'
-import Registro from '../features/auth/pages/Registro.jsx'
-import RecuperarContrasena from '../features/auth/pages/RecuperarContrasena.jsx'
-import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
-import CambioObligatorio from '../features/auth/pages/CambioObligatorio.jsx'
-import ListaCarteras from '../features/carteras/pages/Lista.jsx'
-import DetalleCartera from '../features/carteras/pages/Detalle.jsx'
-import DetalleResumen from '../features/carteras/pages/DetalleResumen.jsx'
-import InvitacionQR from '../features/carteras/pages/InvitacionQR.jsx'
-import CierreBalance from '../features/carteras/pages/CierreBalance.jsx'
-import Contribuyentes from '../features/carteras/pages/Contribuyentes.jsx'
-import TransaccionesCartera from '../features/transacciones/pages/TransaccionesCartera.jsx'
-import Reportes from '../features/reportes/pages/Reportes.jsx'
-import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
-import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
-import Soporte from '../features/soporte/pages/MisTickets.jsx'
-import InicioAdmin from '../features/admin/pages/Inicio.jsx'
-import Trabajadores from '../features/admin/pages/Trabajadores.jsx'
-import TicketsAdmin from '../features/admin/pages/Tickets.jsx'
-import BuzonComentarios from '../features/admin/pages/BuzonComentarios.jsx'
-import Monitoreo from '../features/admin/pages/Monitoreo.jsx'
-import PanelLayout from '../layouts/PanelLayout.jsx'
-import PaginaNoEncontrada from '../pages/PaginaNoEncontrada.jsx'
+import Cargando from '../components/ui/Cargando.jsx'
 import { ROLES } from '../utils/constantes.js'
+import {
+  Ajustes,
+  BuzonComentarios,
+  CambioObligatorio,
+  CierreBalance,
+  Contribuyentes,
+  DetalleCartera,
+  DetalleResumen,
+  InicioAdmin,
+  InvitacionQR,
+  Landing,
+  ListaCarteras,
+  Login,
+  Monitoreo,
+  PaginaNoEncontrada,
+  PagosCartera,
+  PanelLayout,
+  ReactivarCuenta,
+  RecuperarContrasena,
+  Registro,
+  Reportes,
+  Soporte,
+  TicketsAdmin,
+  Trabajadores,
+  TransaccionesCartera,
+} from './paginas.jsx'
 
-// Todas las rutas de la aplicación en un solo lugar.
+function conSuspenso(elemento) {
+  return (
+    <Suspense fallback={<Cargando variante="detalle" tarjetas={3} />}>
+      {elemento}
+    </Suspense>
+  )
+}
+
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { path: '/', element: <Landing /> },
-      { path: '/login', element: <Login /> },
-      { path: '/registro', element: <Registro /> },
-      { path: '/recuperar', element: <RecuperarContrasena /> },
-      { path: '/reactivar', element: <ReactivarCuenta /> },
+      { path: '/', element: conSuspenso(<Landing />) },
+      { path: '/login', element: conSuspenso(<Login />) },
+      { path: '/registro', element: conSuspenso(<Registro />) },
+      { path: '/recuperar', element: conSuspenso(<RecuperarContrasena />) },
+      { path: '/reactivar', element: conSuspenso(<ReactivarCuenta />) },
     ],
   },
   {
-    element: <ProtectedRoute/>, children: [
-      {path: '/cambiar-contrasenia', element: <CambioObligatorio />},
-      {element: <PanelLayout />, children: [
-        {element: <RoleRoute roles={[ROLES.CLIENTE]} />, children: [
-          {path: '/carteras', element: <ListaCarteras />},
+    element: <ProtectedRoute />,
+    children: [
+      { path: '/cambiar-contrasenia', element: conSuspenso(<CambioObligatorio />) },
+      {
+        element: conSuspenso(<PanelLayout />),
+        children: [
           {
-            path: '/carteras/:id',
-            element: <DetalleCartera />,
+            element: <RoleRoute roles={[ROLES.CLIENTE]} />,
             children: [
-              { index: true, element: <Navigate to="resumen" replace /> },
-              { path: 'resumen', element: <DetalleResumen /> },
-              { path: 'transacciones', element: <TransaccionesCartera /> },
-              { path: 'contribuyentes', element: <Contribuyentes /> },
-              { path: 'pagos', element: <PagosCartera /> },
-              { path: 'invitacion', element: <InvitacionQR /> },
-              { path: 'cierre', element: <CierreBalance /> },
+              { path: '/carteras', element: conSuspenso(<ListaCarteras />) },
+              {
+                path: '/carteras/:id',
+                element: conSuspenso(<DetalleCartera />),
+                children: [
+                  { index: true, element: <Navigate to="resumen" replace /> },
+                  { path: 'resumen', element: conSuspenso(<DetalleResumen />) },
+                  { path: 'transacciones', element: conSuspenso(<TransaccionesCartera />) },
+                  { path: 'contribuyentes', element: conSuspenso(<Contribuyentes />) },
+                  { path: 'pagos', element: conSuspenso(<PagosCartera />) },
+                  { path: 'invitacion', element: conSuspenso(<InvitacionQR />) },
+                  { path: 'cierre', element: conSuspenso(<CierreBalance />) },
+                ],
+              },
+              { path: '/reportes', element: conSuspenso(<Reportes />) },
+              { path: '/soporte', element: conSuspenso(<Soporte />) },
             ],
           },
-          {path: '/reportes', element: <Reportes />},
-          {path: '/soporte', element: <Soporte />},
-        ]},
-        {element: <RoleRoute roles={[ROLES.ADMIN, ROLES.TRABAJADOR]}/>, children: [
-          {element: <RoleRoute roles={[ROLES.ADMIN]} />, children: [
-            {path: '/admin', element: <InicioAdmin />},
-            {path: '/admin/trabajadores', element: <Trabajadores />},
-            {path: '/admin/monitoreo', element: <Monitoreo />},
-          ]},
-          {path: '/admin/tickets', element: <TicketsAdmin />},
-          {path: '/admin/comentarios', element: <BuzonComentarios />},
-        ]},
-        {path: '/ajustes', element: <Ajustes />},
-      ]}
-    ]
+          {
+            element: <RoleRoute roles={[ROLES.ADMIN, ROLES.TRABAJADOR]} />,
+            children: [
+              {
+                element: <RoleRoute roles={[ROLES.ADMIN]} />,
+                children: [
+                  { path: '/admin', element: conSuspenso(<InicioAdmin />) },
+                  { path: '/admin/trabajadores', element: conSuspenso(<Trabajadores />) },
+                  { path: '/admin/monitoreo', element: conSuspenso(<Monitoreo />) },
+                ],
+              },
+              { path: '/admin/tickets', element: conSuspenso(<TicketsAdmin />) },
+              { path: '/admin/comentarios', element: conSuspenso(<BuzonComentarios />) },
+            ],
+          },
+          { path: '/ajustes', element: conSuspenso(<Ajustes />) },
+        ],
+      },
+    ],
   },
-  { path: '*', element: <PaginaNoEncontrada /> },
+  { path: '*', element: conSuspenso(<PaginaNoEncontrada />) },
 ])

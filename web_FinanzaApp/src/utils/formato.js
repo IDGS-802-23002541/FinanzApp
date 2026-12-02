@@ -17,11 +17,14 @@ export function formatearMonto(monto) {
 
 // Fecha local; si viene como YYYY-MM-DD evita que UTC mueva el dia.
 export function formatearFecha(fecha) {
+  if (!fecha) return '—'
   if (typeof fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
     const [anio, mes, dia] = fecha.split('-').map(Number)
     return formateadorFecha.format(new Date(anio, mes - 1, dia))
   }
-  return formateadorFecha.format(new Date(fecha))
+  const fechaObjeto = new Date(fecha)
+  if (Number.isNaN(fechaObjeto.getTime())) return '—'
+  return formateadorFecha.format(fechaObjeto)
 }
 
 function fechaISO(fecha) {

@@ -13,6 +13,12 @@ describe('formatearMonto', () => {
 })
 
 describe('formatearFecha', () => {
+  it('no revienta con fecha ausente o inválida', () => {
+    expect(formatearFecha(undefined)).toBe('—')
+    expect(formatearFecha(null)).toBe('—')
+    expect(formatearFecha('no-fecha')).toBe('—')
+  })
+
   it('no mueve el día cuando la fecha viene como YYYY-MM-DD', () => {
     expect(formatearFecha('2026-03-01')).toBe('01/03/2026')
   })
