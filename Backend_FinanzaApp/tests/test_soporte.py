@@ -350,9 +350,7 @@ def _ticket_para_busqueda(monkeypatch, **cambios):
     ticket = TicketFalso()
     for campo, valor in cambios.items():
         setattr(ticket, campo, valor)
-    monkeypatch.setattr(
-        soporte_service, "_buscar_ticket", lambda _id: (ticket, None)
-    )
+    monkeypatch.setattr(soporte_service, "_buscar_ticket", lambda _id: (ticket, None))
     return ticket
 
 
@@ -433,9 +431,7 @@ def test_validar_edicion_rechaza_vacio():
 
 
 def test_validar_edicion_rechaza_categoria_invalida():
-    cambios, error = soporte_service._validar_edicion(
-        {"categoria": "INVENCIBLE"}
-    )
+    cambios, error = soporte_service._validar_edicion({"categoria": "INVENCIBLE"})
 
     assert cambios is None
     assert error == "La categoría no es válida."
@@ -444,9 +440,7 @@ def test_validar_edicion_rechaza_categoria_invalida():
 def test_cliente_responde_en_su_ticket(monkeypatch):
     _como(monkeypatch, "CLIENTE")
     _ticket_para_busqueda(monkeypatch)
-    monkeypatch.setattr(
-        soporte_service.db, "session", SesionAsignacionFalsa(None)
-    )
+    monkeypatch.setattr(soporte_service.db, "session", SesionAsignacionFalsa(None))
 
     payload, status = soporte_service.crear_respuesta(
         1, {"mensaje": "Sigo con el problema"}
@@ -471,9 +465,7 @@ def test_cliente_no_responde_ticket_ajeno(monkeypatch):
 def test_respuesta_del_cliente_avisa_al_asignado(monkeypatch):
     _como(monkeypatch, "CLIENTE")
     _ticket_para_busqueda(monkeypatch)
-    monkeypatch.setattr(
-        soporte_service.db, "session", SesionAsignacionFalsa(9)
-    )
+    monkeypatch.setattr(soporte_service.db, "session", SesionAsignacionFalsa(9))
 
     enviadas = []
     monkeypatch.setattr(
@@ -526,9 +518,7 @@ def test_cerrar_ticket_guarda_solucion_visible(monkeypatch):
     ticket = _ticket_para_busqueda(monkeypatch)
     sesion = SesionCierreFalsa()
     monkeypatch.setattr(soporte_service.db, "session", sesion)
-    monkeypatch.setattr(
-        soporte_service, "_relaciones", lambda tickets: ({}, {}, {})
-    )
+    monkeypatch.setattr(soporte_service, "_relaciones", lambda tickets: ({}, {}, {}))
 
     payload, status = soporte_service.cerrar_ticket(
         1, {"observaciones": "Se reinició el servicio"}
@@ -537,9 +527,7 @@ def test_cerrar_ticket_guarda_solucion_visible(monkeypatch):
     assert status == 200
     assert ticket.estado == "CERRADO"
     soluciones = [
-        r
-        for r in sesion.agregados
-        if isinstance(r, soporte_service.RespuestaTicket)
+        r for r in sesion.agregados if isinstance(r, soporte_service.RespuestaTicket)
     ]
     assert len(soluciones) == 1
     assert soluciones[0].mensaje == "Se reinició el servicio"
@@ -571,9 +559,7 @@ class SesionFalsa:
 
 
 def test_serializar_respuesta_incluye_autor():
-    datos = soporte_service._serializar_respuesta(
-        RespuestaFalsa(), AutorFalso()
-    )
+    datos = soporte_service._serializar_respuesta(RespuestaFalsa(), AutorFalso())
 
     assert datos["usuarioId"] == 9
     assert datos["autor"] == "Diego Borja"
@@ -644,6 +630,12 @@ def test_filtros_tickets_combinan_categoria_prioridad_responsable_y_fecha():
     assert len(filtros) == 5
 
 
+def test_filtros_tickets_sin_asignar():
+    filtros = soporte_service._filtros_tickets(None, None, 0, None, None)
+    assert len(filtros) == 1
+    assert "NOT IN" in str(filtros[0]).upper()
+
+
 def test_filtros_tickets_vacios_sin_parametros():
     assert soporte_service._filtros_tickets(None, None, None, None, None) == []
 
@@ -661,9 +653,7 @@ def test_catalogar_rechaza_categoria_invalida(monkeypatch):
     _como(monkeypatch, "TRABAJADOR", id_usuario=9)
     _ticket_para_busqueda(monkeypatch)
 
-    payload, status = soporte_service.catalogar_ticket(
-        1, {"categoria": "INVENCIBLE"}
-    )
+    payload, status = soporte_service.catalogar_ticket(1, {"categoria": "INVENCIBLE"})
 
     assert status == 400
     assert payload["ok"] is False
@@ -673,9 +663,7 @@ def test_staff_cataloga_categoria_y_prioridad(monkeypatch):
     _como(monkeypatch, "TRABAJADOR", id_usuario=9)
     _ticket_para_busqueda(monkeypatch)
     monkeypatch.setattr(soporte_service.db, "session", SesionFalsa())
-    monkeypatch.setattr(
-        soporte_service, "_relaciones", lambda _tickets: ({}, {}, {})
-    )
+    monkeypatch.setattr(soporte_service, "_relaciones", lambda _tickets: ({}, {}, {}))
 
     payload, status = soporte_service.catalogar_ticket(
         1, {"categoria": "pagos", "prioridad": "alta"}
