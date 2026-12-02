@@ -74,6 +74,7 @@ export default function DetalleTicketAdmin({
   const [avisoAsignacion, setAvisoAsignacion] = useState('')
   const [porCerrar, setPorCerrar] = useState(false)
   const [solucion, setSolucion] = useState('')
+  const [mostrarReasignar, setMostrarReasignar] = useState(false)
   const [cerrando, setCerrando] = useState(false)
   const [errorCierre, setErrorCierre] = useState('')
   const [catalogo, setCatalogo] = useState(null)
@@ -228,170 +229,35 @@ export default function DetalleTicketAdmin({
         {ticket.descripcion}
       </Typography>
 
-      {!cerrado && (
-        <Box sx={{ mt: 2 }}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={1.5}
-            sx={{ alignItems: { xs: 'stretch', sm: 'center' } }}
-          >
-            <TextField
-              select
-              size="small"
-              label="Categoría"
-              value={catalogoActual.categoria}
-              onChange={(evento) =>
-                setCatalogo((actual) => ({ ...actual, categoria: evento.target.value }))
-              }
-              disabled={guardandoCatalogo}
-              sx={{ minWidth: 180 }}
-            >
-              {Object.entries(CATEGORIAS).map(([valor, texto]) => (
-                <MenuItem key={valor} value={valor}>
-                  {texto}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              select
-              size="small"
-              label="Prioridad"
-              value={catalogoActual.prioridad}
-              onChange={(evento) =>
-                setCatalogo((actual) => ({ ...actual, prioridad: evento.target.value }))
-              }
-              disabled={guardandoCatalogo}
-              sx={{ minWidth: 160 }}
-            >
-              {Object.entries(PRIORIDADES).map(([valor, texto]) => (
-                <MenuItem key={valor} value={valor}>
-                  {texto}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={guardarCatalogo}
-              disabled={guardandoCatalogo}
-              sx={sxBoton}
-            >
-              {guardandoCatalogo ? 'Guardando…' : 'Guardar catálogo'}
-            </Button>
-          </Stack>
-          {errorCatalogo && (
-            <Alert severity="error" sx={{ mt: 1.5 }}>
-              {errorCatalogo}
-            </Alert>
-          )}
-          {avisoCatalogo && (
-            <Alert severity="success" sx={{ mt: 1.5 }}>
-              {avisoCatalogo}
-            </Alert>
-          )}
-        </Box>
-      )}
-
-      <Box
-        sx={{
-          mt: 2.5,
-          p: 2,
-          border: '1px solid var(--color-borde)',
-          borderRadius: 'var(--radio-md)',
-          backgroundColor: 'var(--color-superficie-suave)',
-        }}
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={1}
+        sx={{ alignItems: { xs: 'stretch', sm: 'center' }, mt: 2 }}
       >
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          spacing={1.5}
-          sx={{
-            alignItems: { xs: 'stretch', md: 'center' },
-            justifyContent: 'space-between',
-          }}
-        >
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-            Asignado a:{' '}
-            <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-texto)' }}>
-              {ticket.asignado || 'Sin asignar'}
-            </Box>
-            {asignadoAmi && ' (tú)'}
-          </Typography>
+        <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
+          Asignado a:{' '}
+          <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-texto)' }}>
+            {ticket.asignado || 'Sin asignar'}
+          </Box>
+          {asignadoAmi && ' (tú)'}
+        </Typography>
 
+        <Box sx={{ flex: 1 }} />
+
+        {!cerrado && puedeTomar && !asignadoAmi && (
           <Button
             size="small"
-            variant="outlined"
+            variant="contained"
             onClick={() => asignar()}
-            disabled={asignando || asignadoAmi || cerrado || !puedeTomar}
+            disabled={asignando}
             sx={sxBoton}
           >
-            {asignadoAmi ? 'Ya es tuyo' : 'Tomar ticket'}
+            {asignando ? 'Tomando…' : 'Tomar ticket'}
           </Button>
-        </Stack>
-
-        {esAdmin && (
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={1.5}
-            sx={{ mt: 1.5, alignItems: { xs: 'stretch', sm: 'center' } }}
-          >
-            <TextField
-              select
-              size="small"
-              label="Asignar a otro trabajador"
-              value={trabajadorSeleccionado}
-              onChange={(evento) => setTrabajadorSeleccionado(evento.target.value)}
-              disabled={asignando || cerrado || cargandoTrabajadores}
-              sx={{ minWidth: { xs: 0, sm: 260 }, flex: 1 }}
-              helperText={
-                cargandoTrabajadores
-                  ? 'Cargando trabajadores…'
-                  : trabajadores.length === 0
-                    ? 'No hay trabajadores activos.'
-                    : ' '
-              }
-            >
-              {trabajadores.map((trabajador) => (
-                <MenuItem key={trabajador.idUsuario} value={String(trabajador.idUsuario)}>
-                  {trabajador.nombre} ·{' '}
-                  {AREAS_PERSONAL[trabajador.rolGlobal] ?? trabajador.rolGlobal}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <Button
-              size="small"
-              variant="contained"
-              onClick={() => asignar(Number(trabajadorSeleccionado))}
-              disabled={asignando || cerrado || !trabajadorSeleccionado.trim()}
-              sx={sxBoton}
-            >
-              Asignar
-            </Button>
-          </Stack>
         )}
-
-        {errorTrabajadores && (
-          <Alert severity="warning" sx={{ mt: 1.5 }}>
-            {errorTrabajadores}
-          </Alert>
-        )}
-        {errorAsignacion && (
-          <Alert severity="warning" sx={{ mt: 1.5 }}>
-            {errorAsignacion}
-          </Alert>
-        )}
-        {avisoAsignacion && (
-          <Alert severity="success" sx={{ mt: 1.5 }}>
-            {avisoAsignacion}
-          </Alert>
-        )}
-      </Box>
-
-      {!cerrado && (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+        {!cerrado && (
           <Button
+            size="small"
             color="error"
             variant="outlined"
             onClick={() => {
@@ -404,10 +270,15 @@ export default function DetalleTicketAdmin({
           >
             Cerrar ticket
           </Button>
-        </Box>
-      )}
+        )}
+      </Stack>
 
-      <Divider sx={{ my: 2.5 }} />
+      {(errorAsignacion || avisoAsignacion) && (
+        <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+          {errorAsignacion && <Alert severity="warning">{errorAsignacion}</Alert>}
+          {avisoAsignacion && <Alert severity="success">{avisoAsignacion}</Alert>}
+        </Stack>
+      )}
 
       <Typography sx={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--color-texto)' }}>
         Conversación
@@ -490,6 +361,140 @@ export default function DetalleTicketAdmin({
               {enviando ? 'Enviando…' : 'Enviar respuesta'}
             </Button>
           </Box>
+        </Box>
+      )}
+
+      {esAdmin && !cerrado && (
+        <Box sx={{ mt: 3 }}>
+          <Typography
+            sx={{
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--color-texto-terciario)',
+            }}
+          >
+            Administración
+          </Typography>
+
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={1.5}
+            sx={{ mt: 1.5, alignItems: { xs: 'stretch', sm: 'center' } }}
+          >
+            <TextField
+              select
+              size="small"
+              label="Categoría"
+              value={catalogoActual.categoria}
+              onChange={(evento) =>
+                setCatalogo((actual) => ({ ...actual, categoria: evento.target.value }))
+              }
+              disabled={guardandoCatalogo}
+              sx={{ minWidth: 160 }}
+            >
+              {Object.entries(CATEGORIAS).map(([valor, texto]) => (
+                <MenuItem key={valor} value={valor}>
+                  {texto}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              select
+              size="small"
+              label="Prioridad"
+              value={catalogoActual.prioridad}
+              onChange={(evento) =>
+                setCatalogo((actual) => ({ ...actual, prioridad: evento.target.value }))
+              }
+              disabled={guardandoCatalogo}
+              sx={{ minWidth: 150 }}
+            >
+              {Object.entries(PRIORIDADES).map(([valor, texto]) => (
+                <MenuItem key={valor} value={valor}>
+                  {texto}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={guardarCatalogo}
+              disabled={guardandoCatalogo}
+              sx={sxBoton}
+            >
+              {guardandoCatalogo ? 'Guardando…' : 'Guardar'}
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => setMostrarReasignar((actual) => !actual)}
+              sx={{ ...sxBoton, color: 'var(--color-texto-secundario)' }}
+            >
+              {mostrarReasignar ? 'Ocultar reasignación' : 'Reasignar'}
+            </Button>
+          </Stack>
+          {errorCatalogo && (
+            <Alert severity="error" sx={{ mt: 1.5 }}>
+              {errorCatalogo}
+            </Alert>
+          )}
+          {avisoCatalogo && (
+            <Alert severity="success" sx={{ mt: 1.5 }}>
+              {avisoCatalogo}
+            </Alert>
+          )}
+
+          {mostrarReasignar && (
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={1.5}
+              sx={{ mt: 1.5, alignItems: { xs: 'stretch', sm: 'center' } }}
+            >
+              <TextField
+                select
+                size="small"
+                label="Asignar a otro trabajador"
+                value={trabajadorSeleccionado}
+                onChange={(evento) => setTrabajadorSeleccionado(evento.target.value)}
+                disabled={asignando || cargandoTrabajadores}
+                sx={{ minWidth: { xs: 0, sm: 260 }, flex: 1 }}
+                helperText={
+                  cargandoTrabajadores
+                    ? 'Cargando trabajadores…'
+                    : trabajadores.length === 0
+                      ? 'No hay trabajadores activos.'
+                      : ' '
+                }
+              >
+                {trabajadores.map((trabajador) => (
+                  <MenuItem key={trabajador.idUsuario} value={String(trabajador.idUsuario)}>
+                    {trabajador.nombre} ·{' '}
+                    {AREAS_PERSONAL[trabajador.rolGlobal] ?? trabajador.rolGlobal}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              <Button
+                size="small"
+                variant="contained"
+                onClick={() => asignar(Number(trabajadorSeleccionado))}
+                disabled={asignando || !trabajadorSeleccionado.trim()}
+                sx={sxBoton}
+              >
+                Asignar
+              </Button>
+            </Stack>
+          )}
+
+          {errorTrabajadores && (
+            <Alert severity="warning" sx={{ mt: 1.5 }}>
+              {errorTrabajadores}
+            </Alert>
+          )}
         </Box>
       )}
 
