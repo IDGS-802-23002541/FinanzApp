@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CssBaseline, ThemeProvider as MuiThemeProvider } from '@mui/material'
 import { ThemeContext } from './ThemeContext.js'
-import { crearTemaMui } from '../styles/temaMui.js'
+import { crearTemaMui } from '../theme/temaMui.js'
 
 export function ThemeProvider({ children }) {
   //Toma el tema guardado en localStorage o usa 'claro' por defecto

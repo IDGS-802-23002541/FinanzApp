@@ -27,7 +27,7 @@ import TicketsAdmin from '../features/admin/pages/Tickets.jsx'
 import BuzonComentarios from '../features/admin/pages/BuzonComentarios.jsx'
 import Monitoreo from '../features/admin/pages/Monitoreo.jsx'
 import PanelLayout from '../layouts/PanelLayout.jsx'
-import PaginaNoEncontrada from '../features/PaginaNoEncontrada.jsx'
+import PaginaNoEncontrada from '../pages/PaginaNoEncontrada.jsx'
 import { ROLES } from '../utils/constantes.js'
 
 // Todas las rutas de la aplicación en un solo lugar.

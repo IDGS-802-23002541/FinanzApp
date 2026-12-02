@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles'
 
-// Tokens de color que el tema necesita. Se leen de src/styles/tema.css para no
+// Tokens de color que el tema necesita. Se leen de src/theme/tema.css para no
 // duplicar la paleta en JS.
 const TOKENS = [
   'primario',
