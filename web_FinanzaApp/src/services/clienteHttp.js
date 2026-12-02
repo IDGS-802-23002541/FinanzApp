@@ -5,11 +5,10 @@ async function crearError(respuesta, ruta) {
   const error = new Error(`Error ${respuesta.status} al llamar ${ruta}`)
   error.status = respuesta.status
 
-  try {
+  const contentType = respuesta.headers.get('content-type') ?? ''
+  if (contentType.includes('application/json')) {
     const cuerpo = await respuesta.json()
     if (cuerpo?.mensaje) error.message = cuerpo.mensaje
-  } catch {
-    // La respuesta no trajo JSON: se conserva el mensaje genérico.
   }
 
   return error
