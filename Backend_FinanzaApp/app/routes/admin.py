@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
+from app.utils.seguridad import rate_limit
 from app.services import admin_service
 from app.utils.respuestas import error
 
@@ -8,6 +9,7 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
 @admin_bp.get("/metricas")
+@rate_limit()
 @jwt_required()
 def metricas():
     payload, status = admin_service.metricas(forzar=request.args.get("forzar") == "1")
@@ -15,6 +17,7 @@ def metricas():
 
 
 @admin_bp.get("/trabajadores")
+@rate_limit()
 @jwt_required()
 def listar_trabajadores():
     payload, status = admin_service.listar_trabajadores(
@@ -25,6 +28,7 @@ def listar_trabajadores():
 
 
 @admin_bp.post("/trabajadores")
+@rate_limit()
 @jwt_required()
 def crear_trabajador():
     datos = request.get_json(silent=True)
@@ -33,8 +37,8 @@ def crear_trabajador():
     payload, status = admin_service.crear_trabajador(datos)
     return jsonify(payload), status
 
-
 @admin_bp.put("/trabajadores/<int:idTrabajador>")
+@rate_limit()
 @jwt_required()
 def editar_trabajador(idTrabajador):
     datos = request.get_json(silent=True)
@@ -45,6 +49,7 @@ def editar_trabajador(idTrabajador):
 
 
 @admin_bp.delete("/trabajadores/<int:idTrabajador>")
+@rate_limit()
 @jwt_required()
 def eliminar_trabajador(idTrabajador):
     payload, status = admin_service.eliminar_trabajador(idTrabajador)

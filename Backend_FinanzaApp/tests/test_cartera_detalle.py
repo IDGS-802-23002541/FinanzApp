@@ -29,12 +29,15 @@ def test_periodos_requiere_token():
     assert respuesta.is_json
 
 
+from app.utils.serializers import iniciales
+
+
 def test_iniciales_colaborador():
     class UsuarioFalso:
         nombreUsuario = "Vanesa"
         apaterno = "Rea"
 
-    assert cartera_detalle_service._iniciales(UsuarioFalso()) == "VR"
+    assert iniciales(UsuarioFalso()) == "VR"
 
 
 def test_rango_vacio_es_none():

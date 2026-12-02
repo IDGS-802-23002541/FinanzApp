@@ -3,12 +3,14 @@ from flask_jwt_extended import jwt_required
 
 from app.services import pago_service
 from app.utils.respuestas import error
+from app.utils.seguridad import rate_limit
 
 pagos_bp = Blueprint("pagos", __name__, url_prefix="/pagos-recurrentes")
 
 
 @pagos_bp.post("")
 @jwt_required()
+@rate_limit()
 def crear():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -19,6 +21,7 @@ def crear():
 
 @pagos_bp.get("")
 @jwt_required()
+@rate_limit()
 def listar():
     payload, status = pago_service.listar(
         cartera_id=request.args.get("carteraId"),
@@ -31,6 +34,7 @@ def listar():
 
 @pagos_bp.put("/<int:idPago>")
 @jwt_required()
+@rate_limit()
 def editar(idPago):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
@@ -41,6 +45,7 @@ def editar(idPago):
 
 @pagos_bp.delete("/<int:idPago>")
 @jwt_required()
+@rate_limit()
 def cancelar(idPago):
     payload, status = pago_service.eliminar(idPago)
     return jsonify(payload), status
@@ -48,6 +53,7 @@ def cancelar(idPago):
 
 @pagos_bp.post("/<int:idPago>/hecho")
 @jwt_required()
+@rate_limit()
 def marcar_hecho(idPago):
     datos = request.get_json(silent=True) or {}
     if not isinstance(datos, dict):

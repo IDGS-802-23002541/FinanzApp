@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
+from app.utils.seguridad import rate_limit
 
 from app.services import invitacion_service
 
@@ -8,6 +9,7 @@ invitaciones_bp = Blueprint("invitaciones", __name__)
 
 @invitaciones_bp.post("/carteras/<int:idCartera>/invitaciones")
 @jwt_required()
+@rate_limit()
 def generar(idCartera):
     datos = request.get_json(silent=True) or {}
     payload, status = invitacion_service.generar(idCartera, datos.get("correo"))
@@ -16,6 +18,7 @@ def generar(idCartera):
 
 @invitaciones_bp.get("/carteras/<int:idCartera>/invitaciones")
 @jwt_required()
+@rate_limit()
 def consultar(idCartera):
     payload, status = invitacion_service.consultar(idCartera)
     return jsonify(payload), status
@@ -23,6 +26,7 @@ def consultar(idCartera):
 
 @invitaciones_bp.post("/invitaciones/unirse")
 @jwt_required()
+@rate_limit()
 def unirse():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):

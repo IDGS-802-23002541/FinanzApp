@@ -1,5 +1,6 @@
 from flask import Blueprint, Response, jsonify, request
 from flask_jwt_extended import jwt_required
+from app.utils.seguridad import rate_limit
 
 from app.services import reporte_service
 
@@ -8,6 +9,7 @@ reportes_bp = Blueprint("reportes", __name__, url_prefix="/reportes")
 
 @reportes_bp.get("")
 @jwt_required()
+@rate_limit()
 def vista_previa():
     payload, status = reporte_service.vista_previa(**_parametros())
     return jsonify(payload), status
@@ -15,6 +17,7 @@ def vista_previa():
 
 @reportes_bp.get("/exportar")
 @jwt_required()
+@rate_limit()
 def exportar():
     payload, status = reporte_service.exportar(
         formato=request.args.get("formato"), **_parametros()
@@ -37,6 +40,7 @@ def exportar():
     )
 
 
+@rate_limit()
 def _parametros():
     return {
         "cartera_id": request.args.get("carteraId"),
