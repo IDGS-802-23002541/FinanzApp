@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import {
   Alert,
   Box,
@@ -9,83 +9,34 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { listarTrabajadores } from '../api.js'
-import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
-import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
+import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
-const POR_PAGINA = 10
+const DialogoTrabajador = lazy(() => import('../components/DialogoTrabajador.jsx'))
+const DialogoEliminarTrabajador = lazy(
+  () => import('../components/DialogoEliminarTrabajador.jsx'),
+)
 
 const ESTADOS_TRABAJADOR = {
   ACTIVO: 'Activo',
   INACTIVO: 'Inactivo',
 }
 
-const ESTADOS_TICKET = {
-  ABIERTO: 'Abierto',
-  EN_PROCESO: 'En proceso',
-  ESPERA: 'En espera',
-  RESUELTO: 'Resuelto',
-  CERRADO: 'Cerrado',
-}
-
 function Trabajadores() {
-  const [trabajadores, setTrabajadores] = useState([])
-  const [paginacion, setPaginacion] = useState(null)
-  const [pagina, setPagina] = useState(1)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
-  const [recarga, setRecarga] = useState(0)
+  const {
+    trabajadores,
+    paginacion,
+    pagina,
+    cargando,
+    error,
+    setPagina,
+    recargar,
+  } = useTrabajadoresAdmin()
   const [editor, setEditor] = useState(null)
   const [porEliminar, setPorEliminar] = useState(null)
-
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      setCargando(true)
-      setError('')
-      try {
-        const datos = await listarTrabajadores({
-          pagina,
-          porPagina: POR_PAGINA,
-        })
-        if (!vigente) return
-
-        // Al vaciarse la última página se retrocede para no quedar en blanco.
-        if (datos.trabajadores.length === 0 && pagina > 1) {
-          setPagina((actual) => actual - 1)
-          return
-        }
-        setTrabajadores(datos.trabajadores)
-        setPaginacion(datos.paginacion)
-      } catch (err) {
-        if (vigente) setError(err.message)
-      } finally {
-        if (vigente) setCargando(false)
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [pagina, recarga])
-
-  // Al volver a la pestaña se refrescan los tickets asignados.
-  useEffect(() => {
-    const alVolver = () => {
-      if (document.visibilityState === 'visible') {
-        setRecarga((actual) => actual + 1)
-      }
-    }
-
-    document.addEventListener('visibilitychange', alVolver)
-    return () => document.removeEventListener('visibilitychange', alVolver)
-  }, [])
 
   return (
     <Stack spacing={3}>
@@ -105,7 +56,7 @@ function Trabajadores() {
         <Button
           variant="outlined"
           size="small"
-          onClick={() => setRecarga((actual) => actual + 1)}
+          onClick={() => recargar()}
           disabled={cargando}
         >
           Actualizar
@@ -193,51 +144,19 @@ function Trabajadores() {
                 </Stack>
 
                 <Box sx={{ mt: 1.5 }}>
-                  {tickets.length === 0 ? (
-                    <Typography
-                      variant="body2"
-                      sx={{ color: 'var(--color-texto-terciario)' }}
-                    >
-                      Sin ticket asignado
-                    </Typography>
-                  ) : (
-                    <Stack spacing={1}>
-                      {tickets.map((ticket) => (
-                        <Stack
-                          key={ticket.idTicket}
-                          direction="row"
-                          spacing={1}
-                          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
-                        >
-                          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                            #{ticket.idTicket}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            noWrap
-                            sx={{
-                              flex: 1,
-                              minWidth: 0,
-                              color: 'var(--color-texto-secundario)',
-                            }}
-                          >
-                            {ticket.asunto}
-                          </Typography>
-                          <Chip
-                            label={
-                              ESTADOS_TICKET[ticket.estado] ?? ticket.estado
-                            }
-                            size="small"
-                            sx={{
-                              backgroundColor: 'var(--color-superficie-suave)',
-                              color: 'var(--color-texto-secundario)',
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Stack>
-                      ))}
-                    </Stack>
-                  )}
+                  <Chip
+                    label={
+                      tickets.length === 0
+                        ? 'Sin tickets asignados'
+                        : `${tickets.length} ticket${tickets.length === 1 ? '' : 's'} asignado${tickets.length === 1 ? '' : 's'}`
+                    }
+                    size="small"
+                    sx={{
+                      backgroundColor: 'var(--color-superficie-suave)',
+                      color: 'var(--color-texto-secundario)',
+                      fontWeight: 600,
+                    }}
+                  />
                 </Box>
               </Paper>
             )
@@ -256,25 +175,29 @@ function Trabajadores() {
       )}
 
       {editor && (
-        <DialogoTrabajador
-          trabajador={editor.trabajador}
-          onCerrar={() => setEditor(null)}
-          onGuardado={() => {
-            setRecarga((actual) => actual + 1)
-            if (editor.trabajador) setEditor(null)
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoTrabajador
+            trabajador={editor.trabajador}
+            onCerrar={() => setEditor(null)}
+            onGuardado={() => {
+              recargar()
+              if (editor.trabajador) setEditor(null)
+            }}
+          />
+        </Suspense>
       )}
 
       {porEliminar && (
-        <DialogoEliminarTrabajador
-          trabajador={porEliminar}
-          onCerrar={() => setPorEliminar(null)}
-          onEliminado={() => {
-            setPorEliminar(null)
-            setRecarga((actual) => actual + 1)
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoEliminarTrabajador
+            trabajador={porEliminar}
+            onCerrar={() => setPorEliminar(null)}
+            onEliminado={() => {
+              setPorEliminar(null)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Stack>
   )

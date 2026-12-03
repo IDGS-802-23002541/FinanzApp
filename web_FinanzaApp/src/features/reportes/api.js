@@ -1,7 +1,5 @@
-// Llamadas a la API del módulo de reportes (usar services/apiClient.js).
-import { api } from '../../services/apiClient.js'
-
-const API_URL = import.meta.env.VITE_API_URL ?? ''
+import { clienteHttp } from '../../services/clienteHttp.js'
+import { descargarBlob } from '../../utils/descargas.js'
 
 function queryReporte(filtros = {}) {
   const params = new URLSearchParams()
@@ -18,45 +16,14 @@ function queryReporte(filtros = {}) {
 
 export async function obtenerVistaPreviaReporte(filtros = {}) {
   const query = queryReporte(filtros)
-  const { data } = await api.get(`/reportes${query ? `?${query}` : ''}`)
+  const { data } = await clienteHttp.get(`/reportes${query ? `?${query}` : ''}`)
   return data
 }
 
 export async function descargarReporte(filtros = {}, formato = 'CSV') {
-  const query = queryReporte({ ...filtros, formato })
-  const token = localStorage.getItem('token')
-  const respuesta = await fetch(
-    `${API_URL}/reportes/exportar?${query}&formato=${encodeURIComponent(formato)}`,
-    {
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    },
-  )
+  const query = queryReporte(filtros)
+  const parametros = `${query ? `${query}&` : ''}formato=${encodeURIComponent(formato)}`
+  const { blob, nombre } = await clienteHttp.archivo(`/reportes/exportar?${parametros}`)
 
-  if (!respuesta.ok) {
-    let mensaje = 'No se pudo generar el reporte.'
-    try {
-      const cuerpo = await respuesta.json()
-      if (cuerpo?.mensaje) mensaje = cuerpo.mensaje
-    } catch {
-      // La respuesta no trajo JSON: se conserva el mensaje genérico.
-    }
-    throw new Error(mensaje)
-  }
-
-  const blob = await respuesta.blob()
-  const disposicion = respuesta.headers.get('Content-Disposition') ?? ''
-  const coincidencia = disposicion.match(/filename="([^"]+)"/i)
-  const nombre =
-    coincidencia?.[1] ?? `reporte.${formato.toLowerCase()}`
-
-  const url = URL.createObjectURL(blob)
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = nombre
-  document.body.appendChild(enlace)
-  enlace.click()
-  enlace.remove()
-  URL.revokeObjectURL(url)
+  descargarBlob(blob, nombre || `reporte.${formato.toLowerCase()}`)
 }

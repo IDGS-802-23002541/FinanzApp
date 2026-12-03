@@ -1,10 +1,10 @@
-// Llamadas a la API del módulo de soporte al cliente (usar services/apiClient.js).
-import { api } from '../../services/apiClient.js'
+// Llamadas a la API del módulo de soporte al cliente (usar services/clienteHttp.js).
+import { clienteHttp } from '../../services/clienteHttp.js'
 
 const CATEGORIAS = ['GENERAL', 'CUENTA', 'CARTERA', 'PAGOS', 'ERROR', 'OTRO']
-const ESTADOS = ['ABIERTO', 'EN_PROCESO', 'ESPERA', 'RESUELTO', 'CERRADO']
+const ESTADOS = ['ABIERTO', 'EN_PROCESO', 'CERRADO']
 
-// apiClient.get no acepta opciones: la query se arma aquí.
+// clienteHttp.get no acepta opciones: la query se arma aquí.
 function queryTickets({ estado, busqueda, pagina, porPagina }) {
   const params = new URLSearchParams()
 
@@ -18,7 +18,7 @@ function queryTickets({ estado, busqueda, pagina, porPagina }) {
 }
 
 export async function crearTicket({ asunto, descripcion, categoria }) {
-  const { data } = await api.post('/soporte/tickets', {
+  const { data } = await clienteHttp.post('/soporte/tickets', {
     asunto,
     descripcion,
     categoria: CATEGORIAS.includes(categoria) ? categoria : 'GENERAL',
@@ -28,7 +28,7 @@ export async function crearTicket({ asunto, descripcion, categoria }) {
 }
 
 export async function listarTickets({ estado, busqueda, pagina = 1, porPagina = 10 } = {}) {
-  const { data } = await api.get(
+  const { data } = await clienteHttp.get(
     `/soporte/tickets${queryTickets({ estado, busqueda, pagina, porPagina })}`,
   )
 
@@ -37,7 +37,7 @@ export async function listarTickets({ estado, busqueda, pagina = 1, porPagina = 
 
 // HU-09.3: el cliente solo puede editar su reporte mientras siga ABIERTO.
 export async function actualizarTicket(idTicket, { asunto, descripcion, categoria }) {
-  const { data } = await api.put(`/soporte/tickets/${idTicket}`, {
+  const { data } = await clienteHttp.put(`/soporte/tickets/${idTicket}`, {
     asunto,
     descripcion,
     categoria,
@@ -48,5 +48,14 @@ export async function actualizarTicket(idTicket, { asunto, descripcion, categori
 
 // La baja es lógica: el backend marca el ticket como ELIMINADO y deja de listarse.
 export async function eliminarTicket(idTicket) {
-  await api.delete(`/soporte/tickets/${idTicket}`)
+  await clienteHttp.delete(`/soporte/tickets/${idTicket}`)
+}
+
+// Respuesta del cliente en su propio reporte.
+export async function responderTicket(idTicket, mensaje) {
+  const { data } = await clienteHttp.post(`/soporte/tickets/${idTicket}/respuestas`, {
+    mensaje: mensaje.trim(),
+  })
+
+  return data.respuesta
 }

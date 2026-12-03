@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
-
+from app.utils.seguridad import rate_limit
 from app.services import auth_service
 from app.utils.respuestas import error
 
@@ -15,6 +15,7 @@ def _cuerpo():
 
 
 @auth_bp.post("/registro")
+@rate_limit()
 def registro():
     datos = _cuerpo()
     if datos is None:
@@ -24,6 +25,7 @@ def registro():
 
 
 @auth_bp.post("/login")
+@rate_limit()
 def login():
     datos = _cuerpo()
     if datos is None:
@@ -38,6 +40,7 @@ def login():
 
 
 @auth_bp.post("/recuperar")
+@rate_limit()
 def recuperar():
     datos = _cuerpo()
     if datos is None:
@@ -47,6 +50,7 @@ def recuperar():
 
 
 @auth_bp.post("/restablecer")
+@rate_limit()
 def restablecer():
     datos = _cuerpo()
     if datos is None:
@@ -60,6 +64,7 @@ def restablecer():
 
 
 @auth_bp.post("/reactivar")
+@rate_limit()
 def reactivar():
     datos = _cuerpo()
     if datos is None:
@@ -69,6 +74,7 @@ def reactivar():
 
 
 @auth_bp.post("/reactivar/confirmar")
+@rate_limit()
 def confirmar_reactivacion():
     datos = _cuerpo()
     if datos is None:
@@ -81,6 +87,7 @@ def confirmar_reactivacion():
 
 
 @auth_bp.post("/cambiar")
+@rate_limit()
 @jwt_required()
 def cambiar_contrasenia():
     datos = _cuerpo()
@@ -93,6 +100,7 @@ def cambiar_contrasenia():
 
 
 @auth_bp.post("/desactivar")
+@rate_limit()
 @jwt_required()
 def desactivar_cuenta():
     datos = _cuerpo()
@@ -103,6 +111,7 @@ def desactivar_cuenta():
 
 
 @auth_bp.delete("/cuenta")
+@rate_limit()
 @jwt_required()
 def eliminar_cuenta():
     datos = _cuerpo()
@@ -113,6 +122,7 @@ def eliminar_cuenta():
 
 
 @auth_bp.post("/refresh")
+@rate_limit()
 def refresh():
     datos = _cuerpo()
     if datos is None:
@@ -122,6 +132,7 @@ def refresh():
 
 
 @auth_bp.post("/logout")
+@rate_limit()
 @jwt_required()
 def logout():
     payload, status = auth_service.logout()
@@ -129,6 +140,7 @@ def logout():
 
 
 @auth_bp.get("/preferencias")
+@rate_limit()
 @jwt_required()
 def obtener_preferencias():
     payload, status = auth_service.obtener_preferencia()
@@ -136,6 +148,7 @@ def obtener_preferencias():
 
 
 @auth_bp.put("/preferencias")
+@rate_limit()
 @jwt_required()
 def guardar_preferencias():
     datos = _cuerpo()
@@ -145,6 +158,7 @@ def guardar_preferencias():
     return jsonify(payload), status
 
 @auth_bp.put("/editar_cuenta")
+@rate_limit()
 @jwt_required()
 def editar_cuenta():
     datos = _cuerpo()

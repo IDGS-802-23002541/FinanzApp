@@ -5,6 +5,7 @@ from sqlalchemy import and_, func
 
 from app.extensions import db
 from app.models import Categoria, MiembroCartera, Periodo, Transaccion, Usuario
+from app.utils.serializers import iniciales
 
 
 def miembros(id_cartera):
@@ -21,18 +22,17 @@ def miembros(id_cartera):
 
 
 def colaboradores(id_cartera, filas_miembros=None):
-    filas = (
-        filas_miembros if filas_miembros is not None else miembros(id_cartera)
-    )
+    if filas_miembros is None:
+        filas_miembros = miembros(id_cartera)
 
     return [
         {
             "idUsuario": usuario.idUsuario,
             "nombre": (f"{usuario.nombreUsuario} {usuario.apaterno or ''}".strip()),
-            "iniciales": _iniciales(usuario),
+            "iniciales": iniciales(usuario),
             "rol": ("PROPIETARIO" if membresia.rol == "ADMIN" else "COLABORADOR"),
         }
-        for membresia, usuario in filas
+        for membresia, usuario in filas_miembros
     ]
 
 
@@ -291,6 +291,8 @@ def _periodos(cartera):
 def _serie_por_periodos(cartera, periodos=None):
     if periodos is None:
         periodos = _periodos(cartera)
+    if not periodos:
+        return []
 
     # Un solo agregado para todos los periodos: antes se hacían 2N consultas.
     # El rango usa las columnas tal cual para que el índice (carteraId, fecha)
@@ -399,9 +401,3 @@ def _gastos_por_categoria(filtros):
         }
         for categoria_id, nombre, total in filas
     ]
-
-
-def _iniciales(usuario):
-    return (
-        f"{(usuario.nombreUsuario or ' ')[0]}{(usuario.apaterno or ' ')[0]}"
-    ).upper()

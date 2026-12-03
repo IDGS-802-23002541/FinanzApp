@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './styles/tema.css'
-import App from './app/App.jsx'
+import './theme/tema.css'
+import App from './App.jsx'
 
 // El tema guardado se aplica antes del primer render para no parpadear en claro.
 document.documentElement.dataset.tema = localStorage.getItem('tema') ?? 'claro'
@@ -18,12 +18,11 @@ createRoot(document.getElementById('root')).render(
 if ('serviceWorker' in navigator) {
   if (import.meta.env.PROD) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {})
+      navigator.serviceWorker.register('/sw.js')
     })
   } else {
     navigator.serviceWorker
       .getRegistrations()
       .then((registros) => registros.forEach((registro) => registro.unregister()))
-      .catch(() => {})
   }
 }

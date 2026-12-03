@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   Box,
   Button,
@@ -10,15 +8,10 @@ import {
 } from '@mui/material'
 import Tarjeta from './Tarjeta.jsx'
 import CampoContrasena from '../../auth/components/CampoContrasena.jsx'
-import { useAuth } from '../../../hooks/useAuth.js'
-import { ROLES } from '../../../utils/constantes.js'
-import { desactivarCuenta, eliminarCuenta } from '../api.js'
+import useZonaRiesgo from '../hooks/useZonaRiesgo.js'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 
-const sxBoton = {
-  px: 2,
-  fontSize: '0.875rem',
-}
+const sxBoton = { px: 2, fontSize: '0.875rem' }
 
 const ACCIONES = {
   desactivar: {
@@ -40,51 +33,20 @@ const ACCIONES = {
 }
 
 function ZonaRiesgo() {
-  const { usuario, cerrarSesion } = useAuth()
-  const navegar = useNavigate()
-  const [accion, setAccion] = useState(null)
-  const [contrasenia, setContrasenia] = useState('')
-  const [errorContrasenia, setErrorContrasenia] = useState('')
-  const [enviando, setEnviando] = useState(false)
+  const {
+    esCliente,
+    accion,
+    contrasenia,
+    errorContrasenia,
+    enviando,
+    abrir,
+    cancelar,
+    confirmar,
+    setContrasenia,
+    setErrorContrasenia,
+  } = useZonaRiesgo()
 
-  const abrir = (clave) => {
-    setAccion(clave)
-    setContrasenia('')
-    setErrorContrasenia('')
-  }
-
-  const cancelar = () => {
-    setAccion(null)
-    setContrasenia('')
-    setErrorContrasenia('')
-  }
-
-  const confirmar = async () => {
-    if (!contrasenia) {
-      setErrorContrasenia('Ingresa tu contraseña para confirmar.')
-      return
-    }
-
-    setEnviando(true)
-    setErrorContrasenia('')
-
-    try {
-      if (accion === 'eliminar') {
-        await eliminarCuenta(contrasenia)
-      } else {
-        await desactivarCuenta(contrasenia)
-      }
-
-      await cerrarSesion()
-      navegar('/login')
-    } catch (err) {
-      setErrorContrasenia(err.message)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  if (usuario?.rol !== ROLES.CLIENTE) return null
+  if (!esCliente) return null
 
   const detalle = accion ? ACCIONES[accion] : null
 
@@ -129,12 +91,7 @@ function ZonaRiesgo() {
       <Dialog open={Boolean(detalle)} onClose={cancelar} maxWidth="xs" fullWidth>
         <DialogoTitulo alCerrar={cancelar}>{detalle?.titulo}</DialogoTitulo>
         <DialogContent>
-          <Typography
-            sx={{
-              fontSize: '0.875rem',
-              color: 'var(--color-texto-secundario)',
-            }}
-          >
+          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
             {detalle?.texto}
           </Typography>
           <Box sx={{ mt: 2 }}>

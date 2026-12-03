@@ -6,7 +6,6 @@ import { Box, Typography } from '@mui/material'
 const ARCHIVOS = {
   color: '/marca/logo-color.svg',
   blanco: '/marca/logo-blanco.svg',
-  negro: '/marca/logo-negro.svg',
 }
 
 // Marca de respaldo (círculo con la inicial) mientras el logo no exista o el
@@ -37,7 +36,7 @@ function MarcaRespaldo({ variante, alto }) {
 }
 
 // Logo de FinanzApp. `variante` elige el archivo según el fondo (color para
-// fondos claros, blanco para petróleo, negro para impresión o PDF).
+// fondos claros, blanco para petróleo).
 // `conTexto` añade el nombre junto al símbolo: quítalo si el archivo final ya
 // incluye el wordmark.
 export default function Logo({ variante = 'color', alto = 36, conTexto = false }) {

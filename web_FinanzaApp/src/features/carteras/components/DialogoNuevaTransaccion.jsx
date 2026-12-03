@@ -1,23 +1,21 @@
-import {useState} from 'react'
-import{
-    Alert, 
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    MenuItem,
-    Stack,
-    TextField,
-    ToggleButton,
-    ToggleButtonGroup,
-    Typography,
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  MenuItem,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { crearTransaccion } from '../api.js'
-import { actualizarTransaccion } from '../../transacciones/api.js'
 import SelectorCategorias from './SelectorCategorias.jsx'
+import useFormularioTransaccion from '../hooks/useFormularioTransaccion.js'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
 
 const METODOS_PAGO = [
@@ -26,100 +24,21 @@ const METODOS_PAGO = [
   { valor: 'TRANSFERENCIA', etiqueta: 'Transferencia' },
 ]
 
-// evita que UTC mueva el dia 
-function hoyISO(){
-    const ahora = new Date()
-    const local = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000)
-    return local.toISOString().slice(0, 10)
-}
-
-// Valida lo minimo en el borde; el backend revalida y devuelve el motivo.
-function validar({ tipo, monto, fecha, categoriaId }) {
-  const errores = {}
-  const valor = Number(monto)
-
-  if (!monto || Number.isNaN(valor) || valor <= 0) {
-    errores.monto = 'Escribe un monto mayor a 0.'
-  }
-  if (!fecha) errores.fecha = 'Elige la fecha del movimiento.'
-  if (tipo === 'GASTO' && !categoriaId) {
-    errores.categoriaId = 'Elige una categoría para el gasto.'
-  }
-
-  return errores
-}
-
-// formulario de ingreso/gasto (HU-05.1). Se monta limpio en cada apertura.
 function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion }) {
   const tema = useTheme()
   const pantallaChica = useMediaQuery(tema.breakpoints.down('sm'))
-  const [formulario, setFormulario] = useState({
-    tipo: transaccion?.tipo ?? 'GASTO',
-    monto: transaccion?.monto != null ? String(transaccion.monto) : '',
-    fecha: transaccion?.fecha ?? hoyISO(),
-    categoriaId: transaccion?.categoriaId ?? null,
-    metodoPago: transaccion?.metodoPago ?? 'EFECTIVO',
-    descripcion: transaccion?.descripcion ?? '',
-  })
-  const esEdicion = Boolean(transaccion)
-  const [errores, setErrores] = useState({})
-  const [errorEnvio, setErrorEnvio] = useState('')
-  const [enviando, setEnviando] = useState(false)
-
-  const actualizar = (campo) => (evento) => {
-    setErrores((actuales) => ({ ...actuales, [campo]: undefined }))
-    setErrorEnvio('')
-    setFormulario((actual) => ({ ...actual, [campo]: evento.target.value }))
-  }
-  // Monto: solo dígitos y un punto decimal; descarta cualquier letra o símbolo.
-  const actualizarMonto = (evento) => {
-    const limpio = evento.target.value.replace(/[^0-9.]/g, '')
-    const [entero, ...decimales] = limpio.split('.')
-    const valor = decimales.length > 0 ? `${entero}.${decimales.join('')}` : entero
-
-    setErrores((actuales) => ({ ...actuales, monto: undefined }))
-    setErrorEnvio('')
-    setFormulario((actual) => ({ ...actual, monto: valor }))
-  }
-  // Al cambiar a ingreso se limpia la categoria, porque no aplica.
-  const cambiarTipo = (_evento, nuevo) => {
-    if (!nuevo) return
-    setErrores((actuales) => ({ ...actuales, categoriaId: undefined }))
-    setErrorEnvio('')
-    setFormulario((actual) => ({
-      ...actual,
-      tipo: nuevo,
-      categoriaId: null,
-    }))
-  }
-  const cambiarCategoria = (categoriaId) => {
-    setErrores((actuales) => ({ ...actuales, categoriaId: undefined }))
-    setErrorEnvio('')
-    setFormulario((actual) => ({ ...actual, categoriaId }))
-  }
-
-  const enviar = async (evento) => {
-    evento.preventDefault()
-
-    const nuevosErrores = validar(formulario)
-    setErrores(nuevosErrores)
-    if (Object.keys(nuevosErrores).length > 0) return
-
-    setEnviando(true)
-    setErrorEnvio('')
-    try {
-      if (esEdicion) {
-        await actualizarTransaccion(transaccion.idTransaccion, formulario)
-      } else {
-        await crearTransaccion(idCartera, formulario)
-      }
-      onGuardada()
-    } catch (err) {
-      setErrorEnvio(err.message)
-    } finally {
-      setEnviando(false)
-    }
-  }
+  const {
+    esEdicion,
+    formulario,
+    errores,
+    errorEnvio,
+    enviando,
+    actualizar,
+    actualizarMonto,
+    cambiarTipo,
+    cambiarCategoria,
+    enviar,
+  } = useFormularioTransaccion({ idCartera, transaccion, onGuardada })
 
   return (
     <Dialog open onClose={onCerrar} maxWidth="sm" fullWidth fullScreen={pantallaChica}>
@@ -148,10 +67,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                },
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
                 gap: 2,
               }}
             >
@@ -194,12 +110,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
                 />
                 {errores.categoriaId && (
                   <Typography
-                    sx={{
-                      mt: 0.5,
-                      ml: 1.75,
-                      fontSize: '0.75rem',
-                      color: 'var(--color-error)',
-                    }}
+                    sx={{ mt: 0.5, ml: 1.75, fontSize: '0.75rem', color: 'var(--color-error)' }}
                   >
                     {errores.categoriaId}
                   </Typography>
@@ -241,11 +152,7 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
             Cancelar
           </Button>
           <Button type="submit" variant="contained" disabled={enviando}>
-            {enviando
-              ? 'Guardando…'
-              : esEdicion
-                ? 'Guardar cambios'
-                : 'Guardar'}
+            {enviando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Guardar'}
           </Button>
         </DialogActions>
       </Box>
@@ -254,4 +161,3 @@ function DialogoNuevaTransaccion({ idCartera, onCerrar, onGuardada, transaccion 
 }
 
 export default DialogoNuevaTransaccion
-

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert,
@@ -10,11 +10,14 @@ import {
   Tabs,
   Typography,
 } from '@mui/material'
-import { obtenerCartera } from '../api.js'
+import useCarteraDetalle from '../hooks/useCarteraDetalle.js'
 import { IconoFlechaIzquierda } from '../../../components/ui/Iconos.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import { aparienciaCategoria } from '../aparienciaCategoria.js'
-import DialogoNuevaTransaccion from '../components/DialogoNuevaTransaccion.jsx'
+
+const DialogoNuevaTransaccion = lazy(
+  () => import('../components/DialogoNuevaTransaccion.jsx'),
+)
 
 const SECCIONES = [
   { valor: 'resumen', etiqueta: 'Resumen' },
@@ -29,39 +32,10 @@ function DetalleCartera() {
   const { id } = useParams()
   const navegar = useNavigate()
   const location = useLocation()
-  const [cartera, setCartera] = useState(null)
-  const [cargando, setCargando] = useState(true)
-  const [error, setError] = useState('')
   const [modalAbierto, setModalAbierto] = useState(false)
   const [recarga, setRecarga] = useState(0)
   const [periodoId, setPeriodoId] = useState('')
-  const primeraCarga = useRef(true)
-
-  useEffect(() => {
-    let vigente = true
-
-    const cargar = async () => {
-      if (primeraCarga.current) setCargando(true)
-      setError('')
-
-      try {
-        const datos = await obtenerCartera(id, periodoId)
-        if (vigente) setCartera(datos)
-      } catch (err) {
-        if (vigente) setError(err.message)
-      } finally {
-        if (vigente) {
-          setCargando(false)
-          primeraCarga.current = false
-        }
-      }
-    }
-
-    cargar()
-    return () => {
-      vigente = false
-    }
-  }, [id, recarga, periodoId])
+  const { cartera, cargando, error } = useCarteraDetalle(id, { recarga, periodoId })
 
   if (cargando) {
     return <Cargando variante="detalle" tarjetas={3} />
@@ -192,14 +166,16 @@ function DetalleCartera() {
       />
 
       {modalAbierto && (
-        <DialogoNuevaTransaccion
-          idCartera={id}
-          onCerrar={() => setModalAbierto(false)}
-          onGuardada={() => {
-            setModalAbierto(false)
-            recargar()
-          }}
-        />
+        <Suspense fallback={null}>
+          <DialogoNuevaTransaccion
+            idCartera={id}
+            onCerrar={() => setModalAbierto(false)}
+            onGuardada={() => {
+              setModalAbierto(false)
+              recargar()
+            }}
+          />
+        </Suspense>
       )}
     </Stack>
   )

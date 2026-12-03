@@ -1,21 +1,15 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Link,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
+import BotonEnviar from '../components/BotonEnviar.jsx'
+import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
+import PieAuth from '../components/PieAuth.jsx'
 import {
   confirmarReactivacion,
   solicitarCodigoReactivacion,
 } from '../api.js'
-import { CORREO_VALIDO } from '../../../utils/constantes.js'
-import { IconoFlechaDerecha } from '../../../components/ui/Iconos.jsx'
+import { validarCodigo, validarCorreo } from '../validacion.js'
 
 const TEXTOS_PASO = {
   1: {
@@ -43,15 +37,13 @@ function ReactivarCuenta() {
     const nuevos = {}
 
     if (paso === 1) {
-      if (!correo.trim()) {
-        nuevos.correo = 'Ingresa tu correo electrónico.'
-      } else if (!CORREO_VALIDO.test(correo.trim())) {
-        nuevos.correo = 'Ingresa un correo válido.'
-      }
+      const errorCorreo = validarCorreo(correo)
+      if (errorCorreo) nuevos.correo = errorCorreo
     }
 
-    if (paso === 2 && !codigo.trim()) {
-      nuevos.codigo = 'Ingresa el código que recibiste.'
+    if (paso === 2) {
+      const errorCodigo = validarCodigo(codigo)
+      if (errorCodigo) nuevos.codigo = errorCodigo
     }
 
     setErrores(nuevos)
@@ -64,9 +56,9 @@ function ReactivarCuenta() {
 
     if (!validarPaso()) return
 
-    if (paso === 2) {
-      setEnviando(true)
-      try {
+    setEnviando(true)
+    try {
+      if (paso === 2) {
         await confirmarReactivacion({
           correo: correo.trim(),
           codigo: codigo.trim(),
@@ -76,24 +68,21 @@ function ReactivarCuenta() {
             mensaje: 'Tu cuenta se reactivó. Ya puedes iniciar sesión.',
           },
         })
-      } catch (fallo) {
+        return
+      }
+
+      await solicitarCodigoReactivacion(correo.trim())
+      setPaso(2)
+    } catch (fallo) {
+      if (paso === 1) {
+        setError('No pudimos enviar el código. Intenta de nuevo.')
+      } else {
         setError(
           fallo.status === 400
             ? 'El código no es válido o ya expiró.'
             : 'No pudimos reactivar tu cuenta. Intenta de nuevo.',
         )
-      } finally {
-        setEnviando(false)
       }
-      return
-    }
-
-    setEnviando(true)
-    try {
-      await solicitarCodigoReactivacion(correo.trim())
-      setPaso(2)
-    } catch {
-      setError('No pudimos enviar el código. Intenta de nuevo.')
     } finally {
       setEnviando(false)
     }
@@ -101,25 +90,12 @@ function ReactivarCuenta() {
 
   return (
     <AuthLayout volverA="/login" textoVolver="Volver a iniciar sesión">
-      <Typography
-        sx={{
-          fontSize: '0.75rem',
-          fontWeight: 600,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          color: 'var(--color-texto-terciario)',
-        }}
-      >
-        Paso {paso} de 2
-      </Typography>
-
-      <Typography variant="h1" sx={{ color: 'var(--color-texto)' }}>
-        {TEXTOS_PASO[paso].titulo}
-      </Typography>
-
-      <Typography sx={{ mt: 1, color: 'var(--color-texto-terciario)' }}>
-        {TEXTOS_PASO[paso].descripcion}
-      </Typography>
+      <EncabezadoAuth
+        paso={paso}
+        totalPasos={2}
+        titulo={TEXTOS_PASO[paso].titulo}
+        descripcion={TEXTOS_PASO[paso].descripcion}
+      />
 
       {paso === 2 && (
         <Typography sx={{ mt: 2, color: 'var(--color-texto-secundario)' }}>
@@ -159,17 +135,11 @@ function ReactivarCuenta() {
           )}
         </Stack>
 
-        <Button
-          type="submit"
-          variant="contained"
-          fullWidth
-          disabled={enviando}
-          endIcon={<IconoFlechaDerecha />}
-          sx={{ mt: 3 }}
-        >
-          {paso === 1 && (enviando ? 'Enviando…' : 'Enviar código')}
-          {paso === 2 && (enviando ? 'Reactivando…' : 'Reactivar cuenta')}
-        </Button>
+        <BotonEnviar
+          enviando={enviando}
+          texto={paso === 1 ? 'Enviar código' : 'Reactivar cuenta'}
+          textoEnviando={paso === 1 ? 'Enviando…' : 'Reactivando…'}
+        />
 
         {paso === 2 && (
           <Button
@@ -189,14 +159,11 @@ function ReactivarCuenta() {
         )}
       </Box>
 
-      <Typography
-        sx={{ mt: 4, textAlign: 'center', color: 'var(--color-texto-secundario)' }}
-      >
-        ¿Ya la reactivaste?{' '}
-        <Link component={RouterLink} to="/login">
-          Inicia sesión
-        </Link>
-      </Typography>
+      <PieAuth
+        texto="¿Ya la reactivaste?"
+        enlace="/login"
+        etiqueta="Inicia sesión"
+      />
     </AuthLayout>
   )
 }

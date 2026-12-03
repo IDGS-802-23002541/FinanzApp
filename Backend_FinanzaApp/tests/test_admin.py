@@ -247,7 +247,7 @@ def test_tickets_actuales_agrupa_por_trabajador(monkeypatch):
                     filas=[
                         (7, 101, "Ticket A", "ABIERTO"),
                         (7, 102, "Ticket B", "EN_PROCESO"),
-                        (8, 103, "Ticket C", "ESPERA"),
+                        (8, 103, "Ticket C", "CERRADO"),
                     ]
                 )
             ]
@@ -257,7 +257,7 @@ def test_tickets_actuales_agrupa_por_trabajador(monkeypatch):
     datos = admin_service._tickets_actuales([7, 8])
 
     assert len(datos[7]) == 2
-    assert datos[8] == [{"idTicket": 103, "asunto": "Ticket C", "estado": "ESPERA"}]
+    assert datos[8] == [{"idTicket": 103, "asunto": "Ticket C", "estado": "CERRADO"}]
 
 
 def test_solo_admin_crea_trabajadores(monkeypatch):
@@ -406,8 +406,6 @@ def test_resumen_tickets_mapea_estados():
     assert resumen == {
         "abiertos": 2,
         "enProceso": 1,
-        "enEspera": 0,
-        "resueltos": 0,
         "cerrados": 3,
         "total": 6,
     }

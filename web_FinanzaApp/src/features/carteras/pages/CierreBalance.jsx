@@ -10,107 +10,16 @@ import {
   Divider,
   Paper,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
   Typography,
 } from '@mui/material'
 import { finalizarCartera } from '../api.js'
+import { balanceDesdeResumen } from '../balance.js'
 import { formatearMonto } from '../../../utils/formato.js'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import TarjetaBalance from '../components/TarjetaBalance.jsx'
+import TablaBalance from '../components/TablaBalance.jsx'
 
-// Cierre y balance solo aplica a carteras de viaje o evento.
 const TIPOS_CERRABLES = ['Viaje', 'Evento']
-
-// Si el detalle no trae balance (por ejemplo al recargar), se arma con el resumen.
-function balanceDesdeResumen(cartera) {
-  const ingresos = cartera.resumen?.totalIngresos ?? 0
-  const gastos = cartera.resumen?.totalGastos ?? 0
-
-  return {
-    presupuestoInicial: cartera.presupuestoInicial ?? 0,
-    totalIngresos: ingresos,
-    totalGastos: gastos,
-    balance: ingresos - gastos,
-    porCategoria: cartera.series?.gastosPorCategoria ?? [],
-    porParticipante: [],
-  }
-}
-
-function TarjetaBalance({ etiqueta, valor, destacada = false }) {
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2,
-        flex: 1,
-        minWidth: 160,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-        backgroundColor: destacada
-          ? 'var(--color-superficie-suave)'
-          : 'var(--color-superficie)',
-      }}
-    >
-      <Typography variant="caption" sx={{ color: 'var(--color-texto-terciario)' }}>
-        {etiqueta}
-      </Typography>
-      <Typography sx={{ mt: 0.5, fontSize: '1.15rem', fontWeight: 800 }}>
-        {formatearMonto(valor)}
-      </Typography>
-    </Paper>
-  )
-}
-
-function TablaBalance({ titulo, columnas, filas, vacio }) {
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2.5,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-      }}
-    >
-      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-        {titulo}
-      </Typography>
-
-      {filas.length === 0 ? (
-        <Typography variant="body2" sx={{ mt: 2, color: 'var(--color-texto-secundario)' }}>
-          {vacio}
-        </Typography>
-      ) : (
-        <Box sx={{ mt: 1.5, overflowX: 'auto' }}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                {columnas.map((columna) => (
-                  <TableCell key={columna.clave} align={columna.alineacion ?? 'left'}>
-                    {columna.titulo}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filas.map((fila) => (
-                <TableRow key={fila.clave}>
-                  {columnas.map((columna) => (
-                    <TableCell key={columna.clave} align={columna.alineacion ?? 'left'}>
-                      {columna.formato ? columna.formato(fila[columna.clave]) : fila[columna.clave]}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Box>
-      )}
-    </Paper>
-  )
-}
 
 function CierreBalance() {
   const { cartera, id, recargar } = useOutletContext()
@@ -164,9 +73,7 @@ function CierreBalance() {
       )}
 
       {!estaFinalizada && !esPropietario && (
-        <Alert severity="info">
-          Solo el propietario puede cerrar la cartera.
-        </Alert>
+        <Alert severity="info">Solo el propietario puede cerrar la cartera.</Alert>
       )}
 
       {!estaFinalizada && esPropietario && (
@@ -183,7 +90,7 @@ function CierreBalance() {
               <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                 Cerrar cartera
               </Typography>
-              <Typography variant="body2" sx={{ mt: 0.5, color: 'var(--color-texto-secundario)' }}>
+              <Typography sx={{ mt: 0.5, color: 'var(--color-texto-secundario)' }}>
                 Al cerrar la cartera se calcula el balance total, por categoría y por
                 participante. Después queda en solo lectura.
               </Typography>
@@ -216,12 +123,7 @@ function CierreBalance() {
             titulo="Gastos por categoría"
             columnas={[
               { clave: 'nombre', titulo: 'Categoría' },
-              {
-                clave: 'total',
-                titulo: 'Total',
-                alineacion: 'right',
-                formato: formatearMonto,
-              },
+              { clave: 'total', titulo: 'Total', alineacion: 'right', formato: formatearMonto },
             ]}
             filas={(balanceVisible.porCategoria ?? []).map((fila) => ({
               clave: fila.categoriaId ?? fila.nombre,
@@ -235,24 +137,9 @@ function CierreBalance() {
             titulo="Balance por participante"
             columnas={[
               { clave: 'nombre', titulo: 'Participante' },
-              {
-                clave: 'totalIngresos',
-                titulo: 'Ingresos',
-                alineacion: 'right',
-                formato: formatearMonto,
-              },
-              {
-                clave: 'totalGastos',
-                titulo: 'Gastos',
-                alineacion: 'right',
-                formato: formatearMonto,
-              },
-              {
-                clave: 'balance',
-                titulo: 'Balance',
-                alineacion: 'right',
-                formato: formatearMonto,
-              },
+              { clave: 'totalIngresos', titulo: 'Ingresos', alineacion: 'right', formato: formatearMonto },
+              { clave: 'totalGastos', titulo: 'Gastos', alineacion: 'right', formato: formatearMonto },
+              { clave: 'balance', titulo: 'Balance', alineacion: 'right', formato: formatearMonto },
             ]}
             filas={(balanceVisible.porParticipante ?? []).map((fila) => ({
               clave: fila.usuarioId,
@@ -268,7 +155,7 @@ function CierreBalance() {
           ¿Cerrar la cartera?
         </DialogoTitulo>
         <DialogContent>
-          <Typography variant="body2">
+          <Typography>
             La cartera quedará finalizada y no se podrán registrar, editar ni eliminar
             movimientos. Esta acción no se puede deshacer.
           </Typography>

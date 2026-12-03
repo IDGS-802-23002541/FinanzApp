@@ -5,8 +5,6 @@ import { Box, Chip } from '@mui/material'
 const ESTADOS = {
   ABIERTO: { texto: 'Pendiente', clave: 'pendiente' },
   EN_PROCESO: { texto: 'En proceso', clave: 'proceso' },
-  ESPERA: { texto: 'En espera', clave: 'espera' },
-  RESUELTO: { texto: 'Resuelto', clave: 'resuelto' },
   CERRADO: { texto: 'Cerrado', clave: 'cerrado' },
 }
 

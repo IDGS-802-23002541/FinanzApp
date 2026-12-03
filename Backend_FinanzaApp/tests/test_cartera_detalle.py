@@ -29,12 +29,15 @@ def test_periodos_requiere_token():
     assert respuesta.is_json
 
 
+from app.utils.serializers import iniciales
+
+
 def test_iniciales_colaborador():
     class UsuarioFalso:
         nombreUsuario = "Vanesa"
         apaterno = "Rea"
 
-    assert cartera_detalle_service._iniciales(UsuarioFalso()) == "VR"
+    assert iniciales(UsuarioFalso()) == "VR"
 
 
 def test_rango_vacio_es_none():
@@ -53,3 +56,23 @@ def test_rango_rechaza_formato_invalido():
 
     with pytest.raises(ValueError):
         cartera_detalle_service._validar_rango("01/01/2026", None)
+
+
+def test_colaboradores_usa_filas_recibidas():
+    class UsuarioFalso:
+        idUsuario = 7
+        nombreUsuario = "Vanesa"
+        apaterno = "Rea"
+
+    class MembresiaFalsa:
+        rol = "ADMIN"
+
+    filas = [(MembresiaFalsa(), UsuarioFalso())]
+    assert cartera_detalle_service.colaboradores(1, filas) == [
+        {
+            "idUsuario": 7,
+            "nombre": "Vanesa Rea",
+            "iniciales": "VR",
+            "rol": "PROPIETARIO",
+        }
+    ]

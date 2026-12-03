@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { useAuth } from '../../../hooks/useAuth.js'
-import FormularioSeguridad from '../../ajustes/components/FormularioSeguridad.jsx'
+import FormularioSeguridad from '../components/FormularioSeguridad.jsx'
 import { PANEL_POR_ROL } from '../../../utils/constantes.js'
 
 // CA3 de HU-11.1: con la contraseña temporal solo se puede definir una nueva.

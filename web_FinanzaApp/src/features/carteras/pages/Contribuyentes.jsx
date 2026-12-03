@@ -2,24 +2,21 @@ import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import {
   Alert,
-
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
-  IconButton,
   Paper,
   Stack,
-  Tooltip,
   Typography,
 } from '@mui/material'
 import { eliminarColaborador, salirCartera } from '../api.js'
-import { AvatarUsuario, IconoPapelera, IconoPersonas } from '../../../components/ui/Iconos.jsx'
+import { IconoPersonas } from '../../../components/ui/Iconos.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import FilaContribuyente from '../components/FilaContribuyente.jsx'
 
 function Contribuyentes() {
   const { cartera, id, recargar } = useOutletContext()
@@ -85,10 +82,7 @@ function Contribuyentes() {
             <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
               Contribuyentes
             </Typography>
-            <Typography
-              variant="body2"
-              sx={{ color: 'var(--color-texto-secundario)' }}
-            >
+            <Typography sx={{ color: 'var(--color-texto-secundario)' }}>
               Personas con acceso a esta cartera.
             </Typography>
           </Box>
@@ -114,71 +108,18 @@ function Contribuyentes() {
         ) : (
           <Stack spacing={1.5}>
             {colaboradores.map((persona) => (
-              <Box
+              <FilaContribuyente
                 key={persona.idUsuario}
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.5,
-                  p: 1.5,
-                  border: '1px solid var(--color-borde)',
-                  borderRadius: 'var(--radio-md)',
-                }}
-              >
-                <AvatarUsuario iniciales={persona.iniciales} tamano={40} />
-
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Typography sx={{ fontWeight: 600 }} noWrap>
-                    {persona.nombre}
-                  </Typography>
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    useFlexGap
-                    sx={{ flexWrap: 'wrap', mt: 0.5 }}
-                  >
-                    <Chip
-                      label={persona.rol}
-                      size="small"
-                      sx={{
-                        backgroundColor: 'var(--color-superficie-suave)',
-                        color: 'var(--color-texto-secundario)',
-                        fontWeight: 700,
-                      }}
-                    />
-                    <Chip
-                      label="Activo"
-                      size="small"
-                      sx={{
-                        backgroundColor: 'var(--color-seleccion)',
-                        color: 'var(--color-texto-secundario)',
-                        fontWeight: 700,
-                      }}
-                    />
-                  </Stack>
-                </Box>
-
-                {puedeEliminar && persona.rol === 'Colaborador' && (
-                  <Tooltip title="Eliminar contribuyente">
-                    <IconButton
-                      onClick={() => setPorEliminar(persona)}
-                      aria-label={`Eliminar a ${persona.nombre}`}
-                      sx={{ color: 'var(--color-texto-terciario)' }}
-                    >
-                      <IconoPapelera />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Box>
+                persona={persona}
+                puedeEliminar={puedeEliminar}
+                onEliminar={setPorEliminar}
+              />
             ))}
           </Stack>
         )}
       </Stack>
 
-      <Dialog
-        open={confirmarSalida}
-        onClose={() => setConfirmarSalida(false)}
-      >
+      <Dialog open={confirmarSalida} onClose={() => setConfirmarSalida(false)}>
         <DialogoTitulo alCerrar={() => setConfirmarSalida(false)}>
           Salir de la cartera
         </DialogoTitulo>
@@ -192,12 +133,7 @@ function Contribuyentes() {
           <Button onClick={() => setConfirmarSalida(false)} disabled={saliendo}>
             Cancelar
           </Button>
-          <Button
-            onClick={salir}
-            color="error"
-            variant="contained"
-            disabled={saliendo}
-          >
+          <Button onClick={salir} color="error" variant="contained" disabled={saliendo}>
             {saliendo ? 'Saliendo…' : 'Salir'}
           </Button>
         </DialogActions>
@@ -217,12 +153,7 @@ function Contribuyentes() {
           <Button onClick={() => setPorEliminar(null)} disabled={eliminando}>
             Cancelar
           </Button>
-          <Button
-            onClick={eliminar}
-            color="error"
-            variant="contained"
-            disabled={eliminando}
-          >
+          <Button onClick={eliminar} color="error" variant="contained" disabled={eliminando}>
             {eliminando ? 'Eliminando…' : 'Eliminar'}
           </Button>
         </DialogActions>
@@ -232,4 +163,3 @@ function Contribuyentes() {
 }
 
 export default Contribuyentes
-

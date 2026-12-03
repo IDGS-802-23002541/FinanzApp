@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import {
   Alert,
   Box,
@@ -12,7 +11,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
-import { descargarRegistrosCsv, obtenerRegistros } from '../api.js'
+import useMonitoreoAdmin from '../hooks/useMonitoreoAdmin.js'
+import TarjetaMetrica from '../components/TarjetaMetrica.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 
@@ -38,36 +38,6 @@ function minutosDesde(iso) {
   return (Date.now() - fecha.getTime()) / 60000
 }
 
-function TarjetaKpi({ etiqueta, valor, detalle, alerta }) {
-  return (
-    <Paper
-      elevation={0}
-      sx={{ p: 2, border: '1px solid var(--color-borde)', borderRadius: 2 }}
-    >
-      <Typography
-        sx={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em' }}
-      >
-        {etiqueta}
-      </Typography>
-      <Typography
-        sx={{
-          fontSize: '1.8rem',
-          fontWeight: 800,
-          lineHeight: 1.1,
-          color: alerta ? 'var(--color-error, #b3261e)' : 'inherit',
-        }}
-      >
-        {valor}
-      </Typography>
-      {detalle && (
-        <Typography variant="body2" sx={{ color: 'var(--color-texto-terciario)' }}>
-          {detalle}
-        </Typography>
-      )}
-    </Paper>
-  )
-}
-
 function colorEstatus(estatus) {
   if (estatus >= 500) return 'var(--color-error, #b3261e)'
   if (estatus >= 400) return 'var(--color-advertencia, #b26a00)'
@@ -75,61 +45,11 @@ function colorEstatus(estatus) {
 }
 
 function Monitoreo() {
-  const [registros, setRegistros] = useState([])
-  const [kpis, setKpis] = useState(null)
-  const [cargando, setCargando] = useState(true)
-  const [exportando, setExportando] = useState(false)
-  const [error, setError] = useState('')
-
+  const { registros, kpis, cargando, exportando, error, cargar, exportar } =
+    useMonitoreoAdmin()
   const minutosSinRegistros = minutosDesde(kpis?.ultimoRegistroEn)
   const datosDetenidos =
     minutosSinRegistros !== null && minutosSinRegistros > ULTIMO_REGISTRO_MINUTOS
-
-  const cargar = async () => {
-    setError('')
-    setCargando(true)
-    try {
-      const datos = await obtenerRegistros()
-      setRegistros(datos.registros)
-      setKpis(datos.kpis)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setCargando(false)
-    }
-  }
-
-  useEffect(() => {
-    let vigente = true
-    obtenerRegistros()
-      .then((datos) => {
-        if (vigente) {
-          setRegistros(datos.registros)
-          setKpis(datos.kpis)
-        }
-      })
-      .catch((err) => {
-        if (vigente) setError(err.message)
-      })
-      .finally(() => {
-        if (vigente) setCargando(false)
-      })
-    return () => {
-      vigente = false
-    }
-  }, [])
-
-  const exportar = async () => {
-    setExportando(true)
-    setError('')
-    try {
-      await descargarRegistrosCsv()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setExportando(false)
-    }
-  }
 
   return (
     <Stack spacing={3}>
@@ -151,9 +71,9 @@ function Monitoreo() {
 
       {datosDetenidos && (
         <Alert severity="warning">
-          El último registro es de hace {Math.round(minutosSinRegistros)} minutos.
-          El archivo de logs pudo dejar de escribirse: revise el espacio en disco
-          del servidor.
+          El último registro es de hace {Math.round(minutosSinRegistros)} minutos. El
+          archivo de logs pudo dejar de escribirse: revise el espacio en disco del
+          servidor.
         </Alert>
       )}
 
@@ -165,24 +85,20 @@ function Monitoreo() {
             gap: 2,
           }}
         >
-          <TarjetaKpi
+          <TarjetaMetrica
             etiqueta="DISPONIBILIDAD"
             valor={`${kpis.disponibilidad}%`}
             detalle={`Meta SLO ${SLO_DISPONIBILIDAD}%`}
             alerta={kpis.disponibilidad < SLO_DISPONIBILIDAD}
           />
-          <TarjetaKpi
+          <TarjetaMetrica
             etiqueta="LATENCIA P95"
             valor={`${kpis.latenciaP95Ms} ms`}
             detalle={`Promedio ${kpis.latenciaPromedioMs} ms`}
             alerta={kpis.latenciaP95Ms > 2000}
           />
-          <TarjetaKpi
-            etiqueta="PETICIONES"
-            valor={kpis.total}
-            detalle="En la ventana mostrada"
-          />
-          <TarjetaKpi
+          <TarjetaMetrica etiqueta="PETICIONES" valor={kpis.total} detalle="En la ventana mostrada" />
+          <TarjetaMetrica
             etiqueta="ERRORES 5XX"
             valor={kpis.errores5xx}
             detalle={
@@ -192,7 +108,7 @@ function Monitoreo() {
             }
             alerta={kpis.errores5xx > 0}
           />
-          <TarjetaKpi
+          <TarjetaMetrica
             etiqueta="USUARIOS"
             valor={kpis.usuariosUnicos}
             detalle="Distintos en la ventana"
@@ -204,14 +120,10 @@ function Monitoreo() {
         <Cargando variante="tabla" columnas={6} filas={4} />
       ) : registros.length === 0 ? (
         <Alert severity="info">
-          Todavía no hay registros de acceso. Se guardan con cada petición al
-          servicio.
+          Todavía no hay registros de acceso. Se guardan con cada petición al servicio.
         </Alert>
       ) : (
-        <Paper
-          elevation={0}
-          sx={{ border: '1px solid var(--color-borde)', overflow: 'auto' }}
-        >
+        <Paper elevation={0} sx={{ border: '1px solid var(--color-borde)', overflow: 'auto' }}>
           <Table size="small" sx={{ minWidth: 720 }}>
             <TableHead>
               <TableRow>
@@ -230,10 +142,7 @@ function Monitoreo() {
                   <TableCell>
                     <Typography
                       component="span"
-                      sx={{
-                        fontWeight: 700,
-                        color: colorEstatus(registro.estatus),
-                      }}
+                      sx={{ fontWeight: 700, color: colorEstatus(registro.estatus) }}
                     >
                       {registro.estatus}
                     </Typography>

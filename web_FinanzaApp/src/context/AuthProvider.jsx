@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AuthContext } from './AuthContext.js'
 import { cerrarSesion as cerrarSesionApi } from '../features/auth/api.js'
-import { limpiarSesion } from '../services/apiClient.js'
+import { limpiarSesion } from '../services/sesion.js'
 
 function leerUsuarioGuardado() {
   try {
@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
   // La sesión se restaura al recargar la página.
   const [usuario, setUsuario] = useState(leerUsuarioGuardado)
 
-  // apiClient avisa cuando el refresh token ya no es válido.
+  // clienteHttp avisa cuando el refresh token ya no es válido.
   useEffect(() => {
     const manejarExpiracion = () => setUsuario(null)
 

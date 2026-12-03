@@ -1,5 +1,5 @@
-// Llamadas a la API del modulo de pagos recurrentes (usar services/apiClient.js).
-import { api } from '../../services/apiClient.js'
+// Llamadas a la API del modulo de pagos recurrentes (usar services/clienteHttp.js).
+import { clienteHttp } from '../../services/clienteHttp.js'
 
 const FRECUENCIA_TEXTO = {
   DIARIO: 'Diario',
@@ -38,7 +38,7 @@ export async function listarPagos(idCartera) {
     carteraId: String(idCartera),
     porPagina: '100',
   })
-  const { data } = await api.get(`/pagos-recurrentes?${params}`)
+  const { data } = await clienteHttp.get(`/pagos-recurrentes?${params}`)
   return {
     pagos: (data?.pagos ?? []).map(aVistaPago),
     paginacion: data?.paginacion ?? null,
@@ -54,7 +54,7 @@ export async function crearPago({
   fechaCorte,
   categoriaId,
 }) {
-  const { data } = await api.post('/pagos-recurrentes', {
+  const { data } = await clienteHttp.post('/pagos-recurrentes', {
     carteraId: Number(carteraId),
     nombre: nombre.trim(),
     monto: Number(monto),
@@ -70,7 +70,7 @@ export async function editarPago(
   idPago,
   { nombre, monto, frecuencia, fechaCorte, categoriaId },
 ) {
-  const { data } = await api.put(`/pagos-recurrentes/${idPago}`, {
+  const { data } = await clienteHttp.put(`/pagos-recurrentes/${idPago}`, {
     nombre: nombre.trim(),
     monto: Number(monto),
     frecuencia,
@@ -82,13 +82,13 @@ export async function editarPago(
 
 // Baja logica: el backend cambia el estado a CANCELADO.
 export async function eliminarPago(idPago) {
-  const { data } = await api.delete(`/pagos-recurrentes/${idPago}`)
+  const { data } = await clienteHttp.delete(`/pagos-recurrentes/${idPago}`)
   return data?.pago ? aVistaPago(data.pago) : null
 }
 
 // Registra el periodo como pagado y crea el gasto correspondiente.
 export async function marcarPagoHecho(idPago, fechaProgramada) {
-  const { data } = await api.post(
+  const { data } = await clienteHttp.post(
     `/pagos-recurrentes/${idPago}/hecho`,
     fechaProgramada ? { fechaProgramada } : {},
   )
