@@ -1,34 +1,21 @@
+import { sxBotonPanel } from '../../../components/ui/estilosBotones.js'
 import { Suspense, lazy, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import {
-  Alert,
-  Box,
-  Button,
-  Stack,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
-import { marcarPagoHecho } from '../api.js'
+import { Alert, Button, Stack, useMediaQuery, useTheme } from '@mui/material'
+import { marcarPagoHecho } from '../services/pagosApi.js'
 import usePagosCartera from '../hooks/usePagosCartera.js'
 import TablaPagos from '../components/TablaPagos.jsx'
 import TarjetasPagos from '../components/TarjetasPagos.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
+import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
+import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas } from '../../../components/ui/Iconos.jsx'
-import { hoyISO, venceHoyOAntes } from '../fechas.js'
+import { hoyISO, venceHoyOAntes } from '../../../utils/fechas.js'
 
 const DialogoNuevoPago = lazy(() => import('../components/DialogoNuevoPago.jsx'))
 const DialogoEliminarPago = lazy(
   () => import('../components/DialogoEliminarPago.jsx'),
 )
-
-const sxBoton = {
-  px: 2,
-  borderRadius: 'var(--radio-md)',
-  fontSize: '0.875rem',
-  fontWeight: 600,
-  textTransform: 'none',
-}
 
 function PagosCartera() {
   const { cartera, id } = useOutletContext()
@@ -53,7 +40,6 @@ function PagosCartera() {
   )
   const recordatorioVisible =
     pagosPorVencer.length > 0 && recargaRecordatorioCerrado !== recarga
-
   const manejarGuardado = () => {
     setDialogoAbierto(false)
     setEditando(null)
@@ -78,35 +64,34 @@ function PagosCartera() {
     }
   }
 
+  const propsLista = {
+    pagos,
+    esPropietario,
+    nombreCategoria,
+    hoy,
+    marcandoId,
+    onMarcar: marcarHecho,
+    onEditar: setEditando,
+    onEliminar: setPorEliminar,
+  }
+
   return (
     <Stack spacing={2.5}>
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: 2,
-        }}
+      <EncabezadoPagina
+        titulo="Pagos recurrentes"
+        descripcion="Registra los pagos fijos de esta cartera y consulta su próximo vencimiento."
       >
-        <Box>
-          <Typography variant="h2">Pagos recurrentes</Typography>
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-terciario)', mt: 0.5 }}>
-            Registra los pagos fijos de esta cartera y consulta su próximo vencimiento.
-          </Typography>
-        </Box>
-
         {esPropietario && (
           <Button
             variant="contained"
             startIcon={<IconoMas sx={{ fontSize: 16 }} />}
             onClick={() => setDialogoAbierto(true)}
-            sx={sxBoton}
+            sx={sxBotonPanel}
           >
             Nuevo pago
           </Button>
         )}
-      </Box>
+      </EncabezadoPagina>
 
       {recordatorioVisible && (
         <Alert severity="warning" onClose={() => setRecargaRecordatorioCerrado(recarga)}>
@@ -145,53 +130,26 @@ function PagosCartera() {
           {error}
         </Alert>
       ) : pagos.length === 0 ? (
-        <Box
-          sx={{
-            py: 6,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 2,
-            border: '1px dashed var(--color-borde-fuerte)',
-            borderRadius: 'var(--radio-lg)',
-          }}
-        >
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-            Aún no hay pagos recurrentes en esta cartera.
-          </Typography>
-          {esPropietario && (
-            <Button
-              variant="contained"
-              startIcon={<IconoMas sx={{ fontSize: 16 }} />}
-              onClick={() => setDialogoAbierto(true)}
-              sx={sxBoton}
-            >
-              Registrar el primero
-            </Button>
-          )}
-        </Box>
+        <EstadoVacio
+          titulo="Sin pagos recurrentes"
+          descripcion="Aún no hay pagos recurrentes en esta cartera."
+          accion={
+            esPropietario && (
+              <Button
+                variant="contained"
+                startIcon={<IconoMas sx={{ fontSize: 16 }} />}
+                onClick={() => setDialogoAbierto(true)}
+                sx={sxBotonPanel}
+              >
+                Registrar el primero
+              </Button>
+            )
+          }
+        />
       ) : esMovil ? (
-        <TarjetasPagos
-          pagos={pagos}
-          esPropietario={esPropietario}
-          nombreCategoria={nombreCategoria}
-          hoy={hoy}
-          marcandoId={marcandoId}
-          onMarcar={marcarHecho}
-          onEditar={setEditando}
-          onEliminar={setPorEliminar}
-        />
+        <TarjetasPagos {...propsLista} />
       ) : (
-        <TablaPagos
-          pagos={pagos}
-          esPropietario={esPropietario}
-          nombreCategoria={nombreCategoria}
-          hoy={hoy}
-          marcandoId={marcandoId}
-          onMarcar={marcarHecho}
-          onEditar={setEditando}
-          onEliminar={setPorEliminar}
-        />
+        <TablaPagos {...propsLista} />
       )}
 
       {dialogoAbierto && (

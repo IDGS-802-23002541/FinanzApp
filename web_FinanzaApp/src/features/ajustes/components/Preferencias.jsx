@@ -1,12 +1,5 @@
-import {
-  Alert,
-  Box,
-  Divider,
-  FormControlLabel,
-  Switch,
-  Typography,
-} from '@mui/material'
-import Tarjeta from './Tarjeta.jsx'
+import { Alert, Box, Divider, FormControlLabel, Switch, Typography } from '@mui/material'
+import TarjetaSeccion from './TarjetaSeccion.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import usePreferencias from '../hooks/usePreferencias.js'
 import { useTema } from '../../../hooks/useTema.js'
@@ -34,7 +27,7 @@ function Preferencias() {
   const { avisos, cargando, guardando, error, alternar } = usePreferencias()
 
   return (
-    <Tarjeta titulo="Preferencias" subtitulo="Tema y avisos">
+    <TarjetaSeccion titulo="Preferencias" subtitulo="Tema y avisos">
       <FormControlLabel
         sx={sxEtiqueta}
         control={
@@ -77,7 +70,7 @@ function Preferencias() {
           {error}
         </Alert>
       )}
-    </Tarjeta>
+    </TarjetaSeccion>
   )
 }
 

@@ -6,7 +6,7 @@ import {
   PETROLEO,
   TEXTO_SOBRE_OSCURO,
   contenedor,
-} from '../constantes.js'
+} from '../constantes/constantes.js'
 import Revelar from './Revelar.jsx'
 
 export default function Datos() {

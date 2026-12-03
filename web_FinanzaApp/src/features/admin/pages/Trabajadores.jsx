@@ -1,19 +1,11 @@
 import { Suspense, lazy, useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Pagination,
-  Paper,
-  Stack,
-  Typography,
-} from '@mui/material'
+import { Alert, Box, Button, Chip, Pagination, Stack, Typography } from '@mui/material'
 import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 const DialogoTrabajador = lazy(() => import('../components/DialogoTrabajador.jsx'))
 const DialogoEliminarTrabajador = lazy(
@@ -79,12 +71,10 @@ function Trabajadores() {
             const tickets = trabajador.tickets ?? []
 
             return (
-              <Paper
+              <Tarjeta
                 key={trabajador.idUsuario}
-                elevation={0}
                 sx={{
                   p: 2,
-                  border: '1px solid var(--color-borde)',
                   borderRadius: 'var(--radio-md)',
                 }}
               >
@@ -158,7 +148,7 @@ function Trabajadores() {
                     }}
                   />
                 </Box>
-              </Paper>
+              </Tarjeta>
             )
           })}
         </Stack>

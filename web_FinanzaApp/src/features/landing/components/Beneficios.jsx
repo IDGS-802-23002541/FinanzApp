@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import { BENEFICIOS, contenedor } from '../constantes.js'
+import { BENEFICIOS, contenedor } from '../constantes/constantes.js'
 import Revelar from './Revelar.jsx'
 import TarjetaLanding from './TarjetaLanding.jsx'
 

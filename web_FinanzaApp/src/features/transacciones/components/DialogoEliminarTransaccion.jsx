@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Typography,
-} from '@mui/material'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import { Alert, Button, Typography } from '@mui/material'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 import { formatearMonto } from '../../../utils/formato.js'
-import { eliminarTransaccion } from '../api.js'
+import { eliminarTransaccion } from '../services/transaccionesApi.js'
 
 export default function DialogoEliminarTransaccion({ transaccion, onCerrar, onEliminada }) {
   const [error, setError] = useState('')
@@ -25,25 +18,27 @@ export default function DialogoEliminarTransaccion({ transaccion, onCerrar, onEl
   }
 
   return (
-    <Dialog open onClose={onCerrar} maxWidth="xs" fullWidth>
-      <DialogoTitulo alCerrar={onCerrar}>Eliminar transacción</DialogoTitulo>
-      <DialogContent>
-        <Typography>
-          ¿Eliminar “{transaccion.descripcion || 'Sin descripción'}” por{' '}
-          {formatearMonto(transaccion.monto)}?
-        </Typography>
-        {error && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {error}
-          </Alert>
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onCerrar}>Cancelar</Button>
-        <Button color="error" variant="contained" onClick={confirmar}>
-          Eliminar
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <DialogoBase
+      onCerrar={onCerrar}
+      titulo="Eliminar transacción"
+      acciones={
+        <>
+          <Button onClick={onCerrar}>Cancelar</Button>
+          <Button color="error" variant="contained" onClick={confirmar}>
+            Eliminar
+          </Button>
+        </>
+      }
+    >
+      <Typography>
+        ¿Eliminar “{transaccion.descripcion || 'Sin descripción'}” por{' '}
+        {formatearMonto(transaccion.monto)}?
+      </Typography>
+      {error && (
+        <Alert severity="error" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      )}
+    </DialogoBase>
   )
 }

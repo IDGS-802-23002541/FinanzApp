@@ -1,18 +1,5 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  Pagination,
-  Paper,
-  Snackbar,
-  Stack,
-  Typography,
-} from '@mui/material'
+import { Alert, Box, Button, DialogContentText, Pagination, Snackbar, Stack, Typography } from '@mui/material'
 import FormularioTicket from '../components/FormularioTicket.jsx'
 import DetalleTicket from '../components/DetalleTicket.jsx'
 import DialogoEditarTicket from '../components/DialogoEditarTicket.jsx'
@@ -20,17 +7,12 @@ import FiltrosTicketsCliente from '../components/FiltrosTicketsCliente.jsx'
 import ItemTicket from '../components/ItemTicket.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
 import useMisTickets from '../hooks/useMisTickets.js'
-import { eliminarTicket } from '../api.js'
-
-const estiloPapel = {
-  p: 3,
-  border: '1px solid var(--color-borde)',
-  borderRadius: 'var(--radio-lg)',
-  backgroundColor: 'var(--color-superficie)',
-}
+import { eliminarTicket } from '../services/soporteApi.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 function MisTickets() {
   const {
@@ -140,7 +122,7 @@ function MisTickets() {
         />
       </Box>
 
-      <Paper elevation={0} sx={estiloPapel}>
+      <Tarjeta sx={{ p: 3 }}>
         {cargando && <Cargando variante="lista" filas={4} />}
 
         {!cargando && error && (
@@ -157,38 +139,26 @@ function MisTickets() {
         )}
 
         {!cargando && !error && tickets.length === 0 && (
-          <Stack spacing={2} sx={{ alignItems: 'center', py: 4, textAlign: 'center' }}>
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                backgroundColor: 'var(--color-superficie-suave)',
-                color: 'var(--color-texto-secundario)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <IconoPersonas sx={{ fontSize: 22 }} />
-            </Box>
-            <Typography sx={{ maxWidth: 380, fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-              {mensajeVacio}
-            </Typography>
-            {filtro === '' ? (
-              <Button
-                variant="contained"
-                startIcon={<IconoMas sx={{ fontSize: 16 }} />}
-                onClick={() => setFormularioAbierto(true)}
-              >
-                Nuevo reporte
-              </Button>
-            ) : (
-              <Button variant="outlined" onClick={() => cambiarFiltro('')}>
-                Ver todos
-              </Button>
-            )}
-          </Stack>
+          <EstadoVacio
+            Icono={IconoPersonas}
+            titulo="Sin reportes"
+            descripcion={mensajeVacio}
+            accion={
+              filtro === '' ? (
+                <Button
+                  variant="contained"
+                  startIcon={<IconoMas sx={{ fontSize: 16 }} />}
+                  onClick={() => setFormularioAbierto(true)}
+                >
+                  Nuevo reporte
+                </Button>
+              ) : (
+                <Button variant="outlined" onClick={() => cambiarFiltro('')}>
+                  Ver todos
+                </Button>
+              )
+            }
+          />
         )}
 
         {!cargando && !error && tickets.length > 0 && (
@@ -216,21 +186,17 @@ function MisTickets() {
             />
           </Stack>
         )}
-      </Paper>
+      </Tarjeta>
 
-      <Dialog
-        open={formularioAbierto}
-        onClose={() => setFormularioAbierto(false)}
-        fullWidth
+      <DialogoBase
+        abierto={formularioAbierto}
+        onCerrar={() => setFormularioAbierto(false)}
+        titulo="Nuevo reporte"
         maxWidth="sm"
+        dividers
       >
-        <DialogoTitulo alCerrar={() => setFormularioAbierto(false)}>
-          Nuevo reporte
-        </DialogoTitulo>
-        <DialogContent dividers>
-          <FormularioTicket alCrear={alCrear} />
-        </DialogContent>
-      </Dialog>
+        <FormularioTicket alCrear={alCrear} />
+      </DialogoBase>
 
       <DetalleTicket
         key={seleccionado?.idTicket}
@@ -250,28 +216,26 @@ function MisTickets() {
         alGuardar={alGuardarEdicion}
       />
 
-      <Dialog
-        open={Boolean(borrando)}
-        onClose={() => (eliminando ? null : setBorrando(null))}
-        maxWidth="xs"
-        fullWidth
+      <DialogoBase
+        abierto={Boolean(borrando)}
+        onCerrar={() => (eliminando ? null : setBorrando(null))}
+        titulo="Eliminar reporte"
+        acciones={
+          <>
+            <Button onClick={() => setBorrando(null)} disabled={eliminando}>
+              Cancelar
+            </Button>
+            <Button color="error" onClick={confirmarBorrado} disabled={eliminando}>
+              {eliminando ? 'Eliminando…' : 'Eliminar'}
+            </Button>
+          </>
+        }
       >
-        <DialogoTitulo alCerrar={() => setBorrando(null)}>Eliminar reporte</DialogoTitulo>
-        <DialogContent>
-          <DialogContentText>
-            ¿Seguro que quieres eliminar el reporte #{borrando?.idTicket}? Esta acción
-            no se puede deshacer.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setBorrando(null)} disabled={eliminando}>
-            Cancelar
-          </Button>
-          <Button color="error" onClick={confirmarBorrado} disabled={eliminando}>
-            {eliminando ? 'Eliminando…' : 'Eliminar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        <DialogContentText>
+          ¿Seguro que quieres eliminar el reporte #{borrando?.idTicket}? Esta acción
+          no se puede deshacer.
+        </DialogContentText>
+      </DialogoBase>
 
       <Snackbar
         open={Boolean(aviso)}

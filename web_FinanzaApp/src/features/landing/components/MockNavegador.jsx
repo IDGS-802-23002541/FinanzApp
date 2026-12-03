@@ -1,16 +1,15 @@
 import { Box, Stack } from '@mui/material'
-import { PETROLEO } from '../constantes.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { PETROLEO } from '../constantes/constantes.js'
 
 export default function MockNavegador() {
   const barras = [38, 62, 48, 80, 56, 92]
 
   return (
-    <Box
+    <Tarjeta
       sx={{
         mt: 3,
-        border: '1px solid var(--color-borde)',
         borderRadius: 'var(--radio-md)',
-        backgroundColor: 'var(--color-superficie)',
         overflow: 'hidden',
       }}
     >
@@ -71,6 +70,6 @@ export default function MockNavegador() {
           />
         </Stack>
       </Box>
-    </Box>
+    </Tarjeta>
   )
 }

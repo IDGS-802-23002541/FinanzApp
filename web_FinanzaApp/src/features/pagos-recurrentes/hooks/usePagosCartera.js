@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listarCategorias } from '../../carteras/api.js'
-import { listarPagos } from '../api.js'
+import { listarCategorias } from '../../categorias/services/categoriasApi.js'
+import { listarPagos } from '../services/pagosApi.js'
 
 export default function usePagosCartera(id) {
   const [pagos, setPagos] = useState([])

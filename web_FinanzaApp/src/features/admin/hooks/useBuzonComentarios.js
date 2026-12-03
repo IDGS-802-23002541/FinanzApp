@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { archivarComentario, listarComentarios } from '../api.js'
+import { archivarComentario, listarComentarios } from '../services/adminApi.js'
 
 const POR_PAGINA = 10
 

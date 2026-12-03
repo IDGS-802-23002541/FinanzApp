@@ -1,23 +1,10 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  IconButton,
-  Pagination,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import { Alert,Box,Button,DialogContentText,IconButton,Pagination,Stack,Tooltip,Typography,} from '@mui/material'
 import useBuzonComentarios from '../hooks/useBuzonComentarios.js'
 import { formatearFecha } from '../../../utils/formato.js'
 import { IconoPapelera } from '../../../components/ui/Iconos.jsx'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
 import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
@@ -61,12 +48,10 @@ function BuzonComentarios() {
       ) : (
         <Stack spacing={1.5}>
           {comentarios.map((comentario) => (
-            <Paper
+            <Tarjeta
               key={comentario.idComentario}
-              elevation={0}
               sx={{
                 p: 2,
-                border: '1px solid var(--color-borde)',
                 borderRadius: 'var(--radio-md)',
               }}
             >
@@ -132,7 +117,7 @@ function BuzonComentarios() {
                   </IconButton>
                 </Tooltip>
               </Stack>
-            </Paper>
+            </Tarjeta>
           ))}
         </Stack>
       )}
@@ -147,56 +132,50 @@ function BuzonComentarios() {
         />
       )}
 
-      <Dialog
-        open={Boolean(seleccionado)}
-        onClose={() => setSeleccionado(null)}
-        fullWidth
+      <DialogoBase
+        abierto={Boolean(seleccionado)}
+        onCerrar={() => setSeleccionado(null)}
+        titulo={seleccionado?.nombre ?? ''}
         maxWidth="sm"
+        acciones={<Button onClick={() => setSeleccionado(null)}>Cerrar</Button>}
       >
-        <DialogoTitulo alCerrar={() => setSeleccionado(null)}>
-          {seleccionado?.nombre}
-        </DialogoTitulo>
-        <DialogContent>
-          <Typography
-            variant="body2"
-            sx={{ color: 'var(--color-texto-terciario)' }}
-          >
-            {seleccionado?.correo} ·{' '}
-            {seleccionado && formatearFecha(seleccionado.fechaCreacion)}
-          </Typography>
-          <Typography sx={{ mt: 2, whiteSpace: 'pre-wrap' }}>
-            {seleccionado?.comentario}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSeleccionado(null)}>Cerrar</Button>
-        </DialogActions>
-      </Dialog>
+        <Typography
+          variant="body2"
+          sx={{ color: 'var(--color-texto-terciario)' }}
+        >
+          {seleccionado?.correo} ·{' '}
+          {seleccionado && formatearFecha(seleccionado.fechaCreacion)}
+        </Typography>
+        <Typography sx={{ mt: 2, whiteSpace: 'pre-wrap' }}>
+          {seleccionado?.comentario}
+        </Typography>
+      </DialogoBase>
 
-      <Dialog open={Boolean(porArchivar)} onClose={() => setPorArchivar(null)}>
-        <DialogoTitulo alCerrar={() => setPorArchivar(null)}>
-          Archivar comentario
-        </DialogoTitulo>
-        <DialogContent>
-          <DialogContentText>
-            ¿Deseas archivar el comentario de {porArchivar?.nombre}? Dejará de
-            mostrarse en el buzón, pero se conservará el registro.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPorArchivar(null)} disabled={archivando}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={confirmarArchivar}
-            color="error"
-            variant="contained"
-            disabled={archivando}
-          >
-            {archivando ? 'Archivando…' : 'Archivar'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DialogoBase
+        abierto={Boolean(porArchivar)}
+        onCerrar={() => setPorArchivar(null)}
+        titulo="Archivar comentario"
+        acciones={
+          <>
+            <Button onClick={() => setPorArchivar(null)} disabled={archivando}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={confirmarArchivar}
+              color="error"
+              variant="contained"
+              disabled={archivando}
+            >
+              {archivando ? 'Archivando…' : 'Archivar'}
+            </Button>
+          </>
+        }
+      >
+        <DialogContentText>
+          ¿Deseas archivar el comentario de {porArchivar?.nombre}? Dejará de
+          mostrarse en el buzón, pero se conservará el registro.
+        </DialogContentText>
+      </DialogoBase>
     </Stack>
   )
 }

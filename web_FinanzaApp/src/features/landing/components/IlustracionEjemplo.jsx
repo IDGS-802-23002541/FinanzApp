@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { BLANCO, PETROLEO } from '../constantes.js'
+import { BLANCO, PETROLEO } from '../constantes/constantes.js'
 
 export default function IlustracionEjemplo({ tipo }) {
   const comun = {

@@ -1,11 +1,15 @@
+import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
-import TarjetaResumen from './TarjetaResumen.jsx'
-import {
-  IconoArchivo,
-  IconoCartera,
-  IconoEstrella,
-  IconoPersonas,
-} from '../../../components/ui/Iconos.jsx'
+import TarjetaResumen from '../../../components/ui/TarjetaResumen.jsx'
+import { IconoArchivo, IconoCartera, IconoEstrella, IconoPersonas } from '../../../components/ui/Iconos.jsx'
+
+TarjetasResumenCartera.propTypes = {
+  esHogar: PropTypes.bool.isRequired,
+  presupuestoInicial: PropTypes.number,
+  ingresos: PropTypes.number,
+  gastos: PropTypes.number,
+  disponible: PropTypes.number,
+}
 
 export default function TarjetasResumenCartera({
   esHogar,

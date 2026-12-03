@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CONTRASENIA_VALIDA,
-  CORREO_VALIDO,
-  PANEL_POR_ROL,
-  ROLES,
-} from './constantes.js'
+import { CONTRASENIA_VALIDA, CORREO_VALIDO, PANEL_POR_ROL, ROLES } from './constantes.js'
 
 describe('CONTRASENIA_VALIDA', () => {
   it('acepta mayúscula, número y 8 caracteres', () => {

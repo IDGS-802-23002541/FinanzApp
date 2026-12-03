@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material'
-import EstadoTicket from '../../soporte/components/EstadoTicket.jsx'
+import EstadoTicket from '../../../components/ui/EstadoTicket.jsx'
 import { formatearFecha } from '../../../utils/formato.js'
 
 export default function TarjetasTicketsAdmin({ tickets, seleccionadoId, onAbrir }) {

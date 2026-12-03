@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import { BLANCO, TEXTO_SOBRE_OSCURO, sxEncabezado } from '../constantes.js'
+import { BLANCO, TEXTO_SOBRE_OSCURO, sxEncabezado } from '../constantes/constantes.js'
 
 export default function EncabezadoSeccion({ etiqueta, titulo, texto, oscuro = false }) {
   return (

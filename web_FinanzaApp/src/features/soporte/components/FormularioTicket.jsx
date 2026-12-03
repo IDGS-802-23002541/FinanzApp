@@ -1,14 +1,6 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { crearTicket } from '../api.js'
+import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { crearTicket } from '../services/soporteApi.js'
 
 // Catálogo que acepta el backend en POST /soporte/tickets.
 // La prioridad NO se pide al cliente: la asigna el personal de soporte.

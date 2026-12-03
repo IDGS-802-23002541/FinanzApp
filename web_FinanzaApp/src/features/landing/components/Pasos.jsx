@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import { BLANCO, PASOS, PETROLEO, contenedor } from '../constantes.js'
+import { BLANCO, PASOS, PETROLEO, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import Revelar from './Revelar.jsx'
 import TarjetaLanding from './TarjetaLanding.jsx'

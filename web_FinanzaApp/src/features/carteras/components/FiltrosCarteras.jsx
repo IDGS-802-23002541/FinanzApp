@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { Box, Button, InputAdornment, TextField } from '@mui/material'
 import {
   IconoArchivo,
@@ -9,11 +10,7 @@ import {
   IconoOtro,
   IconoPin,
 } from '../../../components/ui/Iconos.jsx'
-import {
-  sxBotonContorneado,
-  sxBotonPrimario,
-  sxChip,
-} from '../estilos.js'
+import { sxBotonContorneado, sxBotonPrimario, sxChip } from '../../../components/ui/estilosBotones.js'
 
 const FILTROS_TIPO = [
   { texto: 'Todas', tipo: '' },
@@ -22,6 +19,26 @@ const FILTROS_TIPO = [
   { texto: 'Evento', tipo: 'EVENTO', Icono: IconoEstrella },
   { texto: 'Otro', tipo: 'OTRO', Icono: IconoOtro },
 ]
+
+const ESTADOS_FILTRO = [
+  { estado: 'ARCHIVADA', texto: 'Inactivas', Icono: IconoArchivo },
+  { estado: 'FINALIZADA', texto: 'Finalizadas', Icono: IconoCheck },
+]
+
+FiltrosCarteras.propTypes = {
+  filtros: PropTypes.object.isRequired,
+  texto: PropTypes.string,
+  totales: PropTypes.shape({
+    propias: PropTypes.number,
+    compartidas: PropTypes.number,
+  }),
+  hayFiltros: PropTypes.bool,
+  onTexto: PropTypes.func.isRequired,
+  onCambiarTipo: PropTypes.func.isRequired,
+  onAlternarRol: PropTypes.func.isRequired,
+  onAlternarEstado: PropTypes.func.isRequired,
+  onLimpiar: PropTypes.func.isRequired,
+}
 
 export default function FiltrosCarteras({
   filtros,
@@ -151,24 +168,21 @@ export default function FiltrosCarteras({
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-          <Button
-            size="small"
-            variant={filtros.estado === 'ARCHIVADA' ? 'contained' : 'outlined'}
-            startIcon={<IconoArchivo sx={{ fontSize: 15 }} />}
-            onClick={() => onAlternarEstado('ARCHIVADA')}
-            sx={filtros.estado === 'ARCHIVADA' ? sxBotonPrimario : sxBotonContorneado}
-          >
-            Inactivas
-          </Button>
-          <Button
-            size="small"
-            variant={filtros.estado === 'FINALIZADA' ? 'contained' : 'outlined'}
-            startIcon={<IconoCheck sx={{ fontSize: 15 }} />}
-            onClick={() => onAlternarEstado('FINALIZADA')}
-            sx={filtros.estado === 'FINALIZADA' ? sxBotonPrimario : sxBotonContorneado}
-          >
-            Finalizadas
-          </Button>
+          {ESTADOS_FILTRO.map(({ estado, texto, Icono }) => {
+            const activo = filtros.estado === estado
+            return (
+              <Button
+                key={estado}
+                size="small"
+                variant={activo ? 'contained' : 'outlined'}
+                startIcon={<Icono sx={{ fontSize: 15 }} />}
+                onClick={() => onAlternarEstado(estado)}
+                sx={activo ? sxBotonPrimario : sxBotonContorneado}
+              >
+                {texto}
+              </Button>
+            )
+          })}
           <TextField
             size="small"
             placeholder="Buscar cartera…"

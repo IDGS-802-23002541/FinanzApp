@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../../../hooks/useAuth.js'
-import { editarCuenta } from '../api.js'
-import { validarPerfil } from '../validacion.js'
+import { editarCuenta } from '../services/ajustesApi.js'
+import { validarPerfil } from '../validaciones/validacion.js'
 
 function datosDeUsuario(usuario) {
   return {

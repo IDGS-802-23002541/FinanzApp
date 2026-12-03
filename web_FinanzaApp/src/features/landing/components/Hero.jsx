@@ -10,7 +10,7 @@ import {
   PETROLEO,
   TEXTO_SOBRE_OSCURO,
   contenedor,
-} from '../constantes.js'
+} from '../constantes/constantes.js'
 
 export default function Hero() {
   return (

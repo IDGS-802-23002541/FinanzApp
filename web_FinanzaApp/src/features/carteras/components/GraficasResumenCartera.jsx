@@ -1,7 +1,18 @@
+import PropTypes from 'prop-types'
 import { Box } from '@mui/material'
-import BarraPresupuesto from './BarraPresupuesto.jsx'
-import GraficaBarras from './GraficaBarras.jsx'
-import GraficaDona from './GraficaDona.jsx'
+import BarraPresupuesto from '../../../components/ui/BarraPresupuesto.jsx'
+import GraficaBarras from '../../../components/graficas/GraficaBarras.jsx'
+import GraficaDona from '../../../components/graficas/GraficaDona.jsx'
+
+GraficasResumenCartera.propTypes = {
+  esHogar: PropTypes.bool.isRequired,
+  series: PropTypes.shape({
+    ingresosVsEgresos: PropTypes.array.isRequired,
+    gastosPorCategoria: PropTypes.array.isRequired,
+  }).isRequired,
+  presupuestoInicial: PropTypes.number,
+  gastos: PropTypes.number,
+}
 
 export default function GraficasResumenCartera({ esHogar, series, presupuestoInicial, gastos }) {
   const gruposBarras = series.ingresosVsEgresos.slice(-6).map((fila) => ({

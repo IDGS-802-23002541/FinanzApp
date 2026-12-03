@@ -1,25 +1,9 @@
+import { sxBotonCompacto } from '../../../components/ui/estilosBotones.js'
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { editarTrabajador, crearTrabajador } from '../api.js'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
-
-const CORREO_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-
-const sxBoton = {
-  px: 2,
-  fontSize: '0.875rem',
-  textTransform: 'none',
-}
+import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
+import { editarTrabajador, crearTrabajador } from '../services/adminApi.js'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
+import { CORREO_VALIDO } from '../../../utils/constantes.js'
 
 // CA1 de HU-11.1 y HU-11.3: mismas validaciones al crear y al editar.
 function validar({ nombreUsuario, apaterno, correo }) {
@@ -90,79 +74,14 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
   }
 
   return (
-    <Dialog open onClose={onCerrar} fullWidth maxWidth="xs">
-      <Box component="form" onSubmit={guardar} noValidate>
-        <DialogoTitulo alCerrar={onCerrar}>
-          {esEdicion ? 'Editar trabajador' : 'Nuevo trabajador'}
-        </DialogoTitulo>
-
-        <DialogContent>
-          {temporal ? (
-            <Stack spacing={1.5}>
-              <Alert severity="success">
-                Trabajador creado. Comparte estos datos con la persona.
-              </Alert>
-              <Typography variant="body2">
-                Contraseña temporal:{' '}
-                <Box component="span" sx={{ fontWeight: 700 }}>
-                  {temporal}
-                </Box>
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{ color: 'var(--color-texto-terciario)' }}
-              >
-                Se le pedirá cambiarla al iniciar sesión. Cópiala ahora: no se
-                vuelve a mostrar.
-              </Typography>
-            </Stack>
-          ) : (
-            <Stack spacing={2} sx={{ pt: 1 }}>
-              <TextField
-                size="small"
-                required
-                label="Nombre"
-                value={formulario.nombreUsuario}
-                onChange={actualizar('nombreUsuario')}
-                error={Boolean(errores.nombreUsuario)}
-                helperText={errores.nombreUsuario}
-                autoFocus
-              />
-              <TextField
-                size="small"
-                required
-                label="Primer apellido"
-                value={formulario.apaterno}
-                onChange={actualizar('apaterno')}
-                error={Boolean(errores.apaterno)}
-                helperText={errores.apaterno}
-              />
-              <TextField
-                size="small"
-                label="Segundo apellido (opcional)"
-                value={formulario.amaterno}
-                onChange={actualizar('amaterno')}
-                error={Boolean(errores.amaterno)}
-                helperText={errores.amaterno}
-              />
-              <TextField
-                size="small"
-                required
-                label="Correo"
-                type="email"
-                value={formulario.correo}
-                onChange={actualizar('correo')}
-                error={Boolean(errores.correo)}
-                helperText={errores.correo}
-              />
-
-              {errorEnvio && <Alert severity="error">{errorEnvio}</Alert>}
-            </Stack>
-          )}
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onCerrar} disabled={enviando} sx={sxBoton}>
+    <DialogoBase
+      onCerrar={onCerrar}
+      titulo={esEdicion ? 'Editar trabajador' : 'Nuevo trabajador'}
+      maxWidth="xs"
+      onSubmit={guardar}
+      acciones={
+        <>
+          <Button onClick={onCerrar} disabled={enviando} sx={sxBotonCompacto}>
             {temporal ? 'Listo' : 'Cancelar'}
           </Button>
           {!temporal && (
@@ -170,7 +89,7 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
               type="submit"
               variant="contained"
               disabled={enviando}
-              sx={sxBoton}
+              sx={sxBotonCompacto}
             >
               {enviando
                 ? 'Guardando…'
@@ -179,9 +98,72 @@ function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
                   : 'Crear trabajador'}
             </Button>
           )}
-        </DialogActions>
-      </Box>
-    </Dialog>
+        </>
+      }
+    >
+      {temporal ? (
+        <Stack spacing={1.5}>
+          <Alert severity="success">
+            Trabajador creado. Comparte estos datos con la persona.
+          </Alert>
+          <Typography variant="body2">
+            Contraseña temporal:{' '}
+            <Box component="span" sx={{ fontWeight: 700 }}>
+              {temporal}
+            </Box>
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{ color: 'var(--color-texto-terciario)' }}
+          >
+            Se le pedirá cambiarla al iniciar sesión. Cópiala ahora: no se
+            vuelve a mostrar.
+          </Typography>
+        </Stack>
+      ) : (
+        <Stack spacing={2} sx={{ pt: 1 }}>
+          <TextField
+            size="small"
+            required
+            label="Nombre"
+            value={formulario.nombreUsuario}
+            onChange={actualizar('nombreUsuario')}
+            error={Boolean(errores.nombreUsuario)}
+            helperText={errores.nombreUsuario}
+            autoFocus
+          />
+          <TextField
+            size="small"
+            required
+            label="Primer apellido"
+            value={formulario.apaterno}
+            onChange={actualizar('apaterno')}
+            error={Boolean(errores.apaterno)}
+            helperText={errores.apaterno}
+          />
+          <TextField
+            size="small"
+            label="Segundo apellido (opcional)"
+            value={formulario.amaterno}
+            onChange={actualizar('amaterno')}
+            error={Boolean(errores.amaterno)}
+            helperText={errores.amaterno}
+          />
+          <TextField
+            size="small"
+            required
+            label="Correo"
+            type="email"
+            value={formulario.correo}
+            onChange={actualizar('correo')}
+            error={Boolean(errores.correo)}
+            helperText={errores.correo}
+          />
+
+          {errorEnvio && <Alert severity="error">{errorEnvio}</Alert>}
+        </Stack>
+      )}
+    </DialogoBase>
   )
 }
 

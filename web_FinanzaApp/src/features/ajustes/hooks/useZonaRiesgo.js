@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth.js'
-import { desactivarCuenta, eliminarCuenta } from '../api.js'
+import { desactivarCuenta, eliminarCuenta } from '../services/ajustesApi.js'
 
 export default function useZonaRiesgo() {
   const { usuario, cerrarSesion } = useAuth()

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { guardarPreferencias, obtenerPreferencias } from '../api.js'
+import { guardarPreferencias, obtenerPreferencias } from '../services/ajustesApi.js'
 
 const AVISOS_INICIALES = {
   notificacionesMovimientos: true,

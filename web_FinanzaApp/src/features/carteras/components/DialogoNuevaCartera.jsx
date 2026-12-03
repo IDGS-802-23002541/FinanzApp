@@ -1,10 +1,9 @@
+import { sxBotonCompacto } from '../../../components/ui/estilosBotones.js'
+import PropTypes from 'prop-types'
 import {
   Alert,
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
   MenuItem,
   Stack,
   TextField,
@@ -13,10 +12,14 @@ import {
   useTheme,
 } from '@mui/material'
 import useFormularioCartera from '../hooks/useFormularioCartera.js'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
-import { CATEGORIAS_CARTERA } from '../validacion.js'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
+import { CATEGORIAS_CARTERA } from '../validaciones/validacion.js'
 
-const sxBoton = { px: 2, fontSize: '0.875rem', textTransform: 'none' }
+DialogoNuevaCartera.propTypes = {
+  cartera: PropTypes.object,
+  onCerrar: PropTypes.func.isRequired,
+  onGuardada: PropTypes.func.isRequired,
+}
 
 function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
   const tema = useTheme()
@@ -35,20 +38,32 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
   } = useFormularioCartera(cartera, onGuardada)
 
   return (
-    <Dialog open onClose={onCerrar} maxWidth="md" fullWidth fullScreen={pantallaChica}>
-      <Box component="form" noValidate onSubmit={enviar}>
-        <DialogoTitulo alCerrar={onCerrar} sx={{ fontWeight: 700 }}>
-          {esEdicion ? 'Editar cartera' : 'Nueva cartera'}
-        </DialogoTitulo>
+    <DialogoBase
+      onCerrar={onCerrar}
+      titulo={esEdicion ? 'Editar cartera' : 'Nueva cartera'}
+      tituloSx={{ fontWeight: 700 }}
+      maxWidth="md"
+      fullScreen={pantallaChica}
+      dividers
+      onSubmit={enviar}
+      acciones={
+        <>
+          <Button onClick={onCerrar} sx={sxBotonCompacto}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="contained" disabled={enviando} sx={sxBotonCompacto}>
+            {enviando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Crear cartera'}
+          </Button>
+        </>
+      }
+    >
+      <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)', mb: 2 }}>
+        {esEdicion
+          ? 'Actualiza los datos de la cartera. Los cambios aplican a todos sus miembros.'
+          : 'Dale un nombre y elige el tipo de cartera; podrás agregar miembros después.'}
+      </Typography>
 
-        <DialogContent dividers>
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)', mb: 2 }}>
-            {esEdicion
-              ? 'Actualiza los datos de la cartera. Los cambios aplican a todos sus miembros.'
-              : 'Dale un nombre y elige el tipo de cartera; podrás agregar miembros después.'}
-          </Typography>
-
-          <Stack spacing={2}>
+      <Stack spacing={2}>
             <TextField
               size="small"
               required
@@ -163,19 +178,8 @@ function DialogoNuevaCartera({ cartera, onCerrar, onGuardada }) {
                 {errorEnvio}
               </Alert>
             )}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onCerrar} sx={sxBoton}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="contained" disabled={enviando} sx={sxBoton}>
-            {enviando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Crear cartera'}
-          </Button>
-        </DialogActions>
-      </Box>
-    </Dialog>
+      </Stack>
+    </DialogoBase>
   )
 }
 

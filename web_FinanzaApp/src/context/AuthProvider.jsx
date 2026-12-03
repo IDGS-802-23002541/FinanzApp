@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AuthContext } from './AuthContext.js'
-import { cerrarSesion as cerrarSesionApi } from '../features/auth/api.js'
+import { cerrarSesion as cerrarSesionApi } from '../features/auth/services/authApi.js'
 import { limpiarSesion } from '../services/sesion.js'
 
 function leerUsuarioGuardado() {

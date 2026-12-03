@@ -2,7 +2,7 @@ import { Box, Stack } from '@mui/material'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import FormularioPerfil from '../components/FormularioPerfil.jsx'
 import FormularioSeguridad from '../../auth/components/FormularioSeguridad.jsx'
-import Tarjeta from '../components/Tarjeta.jsx'
+import TarjetaSeccion from '../components/TarjetaSeccion.jsx'
 import Preferencias from '../components/Preferencias.jsx'
 import ZonaRiesgo from '../components/ZonaRiesgo.jsx'
 
@@ -14,9 +14,6 @@ const sxColumna = {
   gap: 2.5,
 }
 
-// Interior de Ajustes: identidad y contraseña a la izquierda; preferencias a la
-// derecha y la zona de riesgo siempre al final. Así las dos columnas terminan
-// a una altura parecida en vez de dejar un hueco.
 function Ajustes() {
   return (
     <Stack spacing={3}>
@@ -35,12 +32,12 @@ function Ajustes() {
       >
         <Box sx={sxColumna}>
           <FormularioPerfil />
-          <Tarjeta
+          <TarjetaSeccion
             titulo="Seguridad"
             subtitulo="La contraseña se pide para confirmar que eres tú."
           >
             <FormularioSeguridad />
-          </Tarjeta>
+          </TarjetaSeccion>
         </Box>
 
         <Box sx={sxColumna}>

@@ -1,10 +1,4 @@
-import {
-  Button,
-  InputAdornment,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
+import { Button, InputAdornment, Stack, TextField, Typography } from '@mui/material'
 import { IconoBuscar } from '../../../components/ui/Iconos.jsx'
 
 const FILTROS = [

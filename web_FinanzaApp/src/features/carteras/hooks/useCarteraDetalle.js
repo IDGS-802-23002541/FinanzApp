@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { obtenerCartera } from '../api.js'
+import { obtenerCartera } from '../services/carterasApi.js'
 
 export default function useCarteraDetalle(id, { recarga, periodoId }) {
   const [cartera, setCartera] = useState(null)

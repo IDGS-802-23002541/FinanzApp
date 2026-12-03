@@ -1,8 +1,15 @@
+import PropTypes from 'prop-types'
 import { Box, Stack, Typography } from '@mui/material'
 
 // Cabecera común de las pantallas del panel: título, descripción y acciones.
 // Mantiene el mismo orden y tamaño en todas las vistas para que la jerarquía
 // no cambie al navegar.
+EncabezadoPagina.propTypes = {
+  titulo: PropTypes.string.isRequired,
+  descripcion: PropTypes.string,
+  children: PropTypes.node,
+}
+
 export default function EncabezadoPagina({ titulo, descripcion, children }) {
   return (
     <Stack

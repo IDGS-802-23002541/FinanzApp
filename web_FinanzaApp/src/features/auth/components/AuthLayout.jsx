@@ -1,10 +1,7 @@
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 import Logo from '../../../components/ui/Logo.jsx'
-import {
-  IconoCheck,
-  IconoFlechaIzquierda,
-} from '../../../components/ui/Iconos.jsx'
+import { IconoCheck, IconoFlechaIzquierda } from '../../../components/ui/Iconos.jsx'
 
 const CARACTERISTICAS = [
   'Carteras ilimitadas para hogar, viajes y eventos',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listarTickets } from '../api.js'
+import { listarTickets } from '../services/soporteApi.js'
 
 const POR_PAGINA = 10
 

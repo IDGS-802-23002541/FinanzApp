@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { filtrarCarteras } from '../api.js'
+import { filtrarCarteras } from '../services/carterasApi.js'
 
 const FILTROS_INICIALES = {
   estado: 'ACTIVA',

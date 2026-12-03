@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react'
-import { filtrarCarteras, listarPeriodos } from '../../carteras/api.js'
-import { obtenerVistaPreviaReporte, descargarReporte } from '../api.js'
-import {
-  ETIQUETAS_TIPO,
-  FILTROS_INICIALES,
-  ORDEN_TIPOS,
-} from '../constantes.js'
-import { construirFiltros, idPeriodoDePreset } from '../filtros.js'
+import { filtrarCarteras, listarPeriodos } from '../../carteras/services/carterasApi.js'
+import { obtenerVistaPreviaReporte, descargarReporte } from '../services/reportesApi.js'
+import { ETIQUETAS_TIPO, FILTROS_INICIALES, ORDEN_TIPOS } from '../constantes/constantes.js'
+import { construirFiltros, idPeriodoDePreset } from '../utils/filtros.js'
 
 export default function useReportes() {
   const [carteras, setCarteras] = useState([])

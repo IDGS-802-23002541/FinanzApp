@@ -1,16 +1,7 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  MenuItem,
-  Stack,
-  TextField,
-} from '@mui/material'
-import { actualizarTicket } from '../api.js'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import { Alert, Button, MenuItem, Stack, TextField } from '@mui/material'
+import { actualizarTicket } from '../services/soporteApi.js'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 
 const CATEGORIAS = [
   { valor: 'GENERAL', texto: 'General' },
@@ -60,66 +51,67 @@ function DialogoEditarTicket({ ticket, abierto, alCerrar, alGuardar }) {
   }
 
   return (
-    <Dialog open={abierto} onClose={alCerrar} fullWidth maxWidth="sm">
-      <DialogoTitulo alCerrar={alCerrar}>
-        Editar reporte #{ticket?.idTicket}
-      </DialogoTitulo>
-
-      <DialogContent dividers>
-        <Stack spacing={2}>
-          <TextField
-            label="Asunto"
-            size="small"
-            required
-            value={formulario.asunto}
-            onChange={cambiar('asunto')}
-            inputProps={{ maxLength: 150 }}
-            helperText={`${formulario.asunto.length}/150`}
-          />
-
-          <TextField
-            label="Descripción"
-            size="small"
-            required
-            multiline
-            minRows={4}
-            value={formulario.descripcion}
-            onChange={cambiar('descripcion')}
-            inputProps={{ maxLength: 3000 }}
-            helperText={`${formulario.descripcion.length}/3000`}
-          />
-
-          <TextField
-            select
-            label="Categoría"
-            size="small"
-            value={formulario.categoria}
-            onChange={cambiar('categoria')}
+    <DialogoBase
+      abierto={abierto}
+      onCerrar={alCerrar}
+      titulo={`Editar reporte #${ticket?.idTicket}`}
+      maxWidth="sm"
+      dividers
+      acciones={
+        <>
+          <Button onClick={alCerrar} disabled={guardando}>
+            Cancelar
+          </Button>
+          <Button
+            variant="contained"
+            onClick={guardar}
+            disabled={!completo || guardando}
           >
-            {CATEGORIAS.map((categoria) => (
-              <MenuItem key={categoria.valor} value={categoria.valor}>
-                {categoria.texto}
-              </MenuItem>
-            ))}
-          </TextField>
+            {guardando ? 'Guardando…' : 'Guardar cambios'}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={2}>
+        <TextField
+          label="Asunto"
+          size="small"
+          required
+          value={formulario.asunto}
+          onChange={cambiar('asunto')}
+          inputProps={{ maxLength: 150 }}
+          helperText={`${formulario.asunto.length}/150`}
+        />
 
-          {error && <Alert severity="error">{error}</Alert>}
-        </Stack>
-      </DialogContent>
+        <TextField
+          label="Descripción"
+          size="small"
+          required
+          multiline
+          minRows={4}
+          value={formulario.descripcion}
+          onChange={cambiar('descripcion')}
+          inputProps={{ maxLength: 3000 }}
+          helperText={`${formulario.descripcion.length}/3000`}
+        />
 
-      <DialogActions>
-        <Button onClick={alCerrar} disabled={guardando}>
-          Cancelar
-        </Button>
-        <Button
-          variant="contained"
-          onClick={guardar}
-          disabled={!completo || guardando}
+        <TextField
+          select
+          label="Categoría"
+          size="small"
+          value={formulario.categoria}
+          onChange={cambiar('categoria')}
         >
-          {guardando ? 'Guardando…' : 'Guardar cambios'}
-        </Button>
-      </DialogActions>
-    </Dialog>
+          {CATEGORIAS.map((categoria) => (
+            <MenuItem key={categoria.valor} value={categoria.valor}>
+              {categoria.texto}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        {error && <Alert severity="error">{error}</Alert>}
+      </Stack>
+    </DialogoBase>
   )
 }
 

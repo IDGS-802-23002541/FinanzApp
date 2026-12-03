@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 export default function TarjetasTransacciones({
   items,
@@ -15,15 +16,7 @@ export default function TarjetasTransacciones({
         </Typography>
       )}
       {items.map((item) => (
-        <Box
-          key={item.idTransaccion}
-          sx={{
-            p: 2,
-            border: '1px solid var(--color-borde)',
-            borderRadius: 'var(--radio-lg)',
-            backgroundColor: 'var(--color-superficie)',
-          }}
-        >
+        <Tarjeta key={item.idTransaccion} sx={{ p: 2 }}>
           <Stack
             direction="row"
             sx={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.5 }}
@@ -70,7 +63,7 @@ export default function TarjetasTransacciones({
               </>
             )}
           </Stack>
-        </Box>
+        </Tarjeta>
       ))}
     </Stack>
   )

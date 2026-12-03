@@ -1,22 +1,18 @@
 // Tarjeta con los ultimos movimientos de la cartera (HU-05.1 / resumen).
-import { Alert, Box, Paper, Stack, Typography } from '@mui/material'
+import PropTypes from 'prop-types'
+import { Alert, Box, Stack, Typography } from '@mui/material'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
-import {
-  IconoArchivo,
-  IconoEstrella,
-} from '../../../components/ui/Iconos.jsx'
+import { IconoArchivo, IconoEstrella } from '../../../components/ui/Iconos.jsx'
+
+UltimasTransacciones.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.object),
+  error: PropTypes.string,
+}
 
 function UltimasTransacciones({ items = [], error = '' }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2.5,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
-      }}
-    >
+    <Tarjeta sx={{ p: 2.5 }}>
       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
         Últimas transacciones
       </Typography>
@@ -91,7 +87,7 @@ function UltimasTransacciones({ items = [], error = '' }) {
           })}
         </Stack>
       )}
-    </Paper>
+    </Tarjeta>
   )
 }
 

@@ -1,15 +1,21 @@
+import PropTypes from 'prop-types'
 import { useState } from 'react'
 import { Box, Typography } from '@mui/material'
 
-// Archivos servidos desde public/marca/. Basta con reemplazarlos por el logo
-// definitivo: no hace falta tocar código. Ver public/marca/README.md.
+// Archivos servidos desde public/assets/marca/. Basta con reemplazarlos por el
+// logo definitivo: no hace falta tocar código. Ver docs/marca.md.
 const ARCHIVOS = {
-  color: '/marca/logo-color.svg',
-  blanco: '/marca/logo-blanco.svg',
+  color: '/assets/marca/logo-color.svg',
+  blanco: '/assets/marca/logo-blanco.svg',
 }
 
 // Marca de respaldo (círculo con la inicial) mientras el logo no exista o el
 // archivo no cargue. Usa los tonos fuente para no cambiar con el tema.
+MarcaRespaldo.propTypes = {
+  variante: PropTypes.string.isRequired,
+  alto: PropTypes.number.isRequired,
+}
+
 function MarcaRespaldo({ variante, alto }) {
   const esBlanco = variante === 'blanco'
 
@@ -39,6 +45,12 @@ function MarcaRespaldo({ variante, alto }) {
 // fondos claros, blanco para petróleo).
 // `conTexto` añade el nombre junto al símbolo: quítalo si el archivo final ya
 // incluye el wordmark.
+Logo.propTypes = {
+  variante: PropTypes.oneOf(['color', 'blanco']),
+  alto: PropTypes.number,
+  conTexto: PropTypes.bool,
+}
+
 export default function Logo({ variante = 'color', alto = 36, conTexto = false }) {
   const [cargada, setCargada] = useState(false)
 

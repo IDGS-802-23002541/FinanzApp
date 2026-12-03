@@ -1,21 +1,10 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Divider,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import EstadoTicket from './EstadoTicket.jsx'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import { Alert, Box, Button, Divider, Stack, TextField, Typography } from '@mui/material'
+import EstadoTicket from '../../../components/ui/EstadoTicket.jsx'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 import { AvatarUsuario } from '../../../components/ui/Iconos.jsx'
 import { formatearFecha } from '../../../utils/formato.js'
-import { responderTicket } from '../api.js'
+import { responderTicket } from '../services/soporteApi.js'
 
 // Estados en los que el reporte ya no admite cambios (CA4).
 const SOLO_LECTURA = ['CERRADO']
@@ -61,9 +50,26 @@ function DetalleTicket({
     }
   }
 
+  const acciones =
+    puedeModificar && (alEditar || alEliminar) ? (
+      <>
+        {alEditar && <Button onClick={() => alEditar(ticket)}>Editar</Button>}
+        {alEliminar && (
+          <Button color="error" onClick={() => alEliminar(ticket)}>
+            Eliminar
+          </Button>
+        )}
+      </>
+    ) : undefined
+
   return (
-    <Dialog open={abierto} onClose={alCerrar} fullWidth maxWidth="sm">
-      <DialogoTitulo alCerrar={alCerrar}>
+    <DialogoBase
+      abierto={abierto}
+      onCerrar={alCerrar}
+      maxWidth="sm"
+      dividers
+      acciones={acciones}
+      titulo={
         <Stack
           direction="row"
           spacing={1.5}
@@ -74,10 +80,9 @@ function DetalleTicket({
           </Typography>
           {ticket?.estado && <EstadoTicket estado={ticket.estado} />}
         </Stack>
-      </DialogoTitulo>
-
-      <DialogContent dividers>
-        <Stack spacing={2}>
+      }
+    >
+      <Stack spacing={2}>
           <Typography
             variant="body2"
             sx={{ color: 'var(--color-texto-terciario)' }}
@@ -186,22 +191,8 @@ function DetalleTicket({
               </Box>
             </Box>
           )}
-        </Stack>
-      </DialogContent>
-
-      {puedeModificar && (alEditar || alEliminar) && (
-        <DialogActions>
-          {alEditar && (
-            <Button onClick={() => alEditar(ticket)}>Editar</Button>
-          )}
-          {alEliminar && (
-            <Button color="error" onClick={() => alEliminar(ticket)}>
-              Eliminar
-            </Button>
-          )}
-        </DialogActions>
-      )}
-    </Dialog>
+      </Stack>
+    </DialogoBase>
   )
 }
 

@@ -1,15 +1,8 @@
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
-import EstadoTicket from '../../soporte/components/EstadoTicket.jsx'
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import EstadoTicket from '../../../components/ui/EstadoTicket.jsx'
 import { formatearFecha } from '../../../utils/formato.js'
-
-const CATEGORIAS = {
-  GENERAL: 'General',
-  CUENTA: 'Cuenta',
-  CARTERA: 'Cartera',
-  PAGOS: 'Pagos',
-  ERROR: 'Error',
-  OTRO: 'Otro',
-}
+import { CATEGORIAS } from '../constantes/ticketCatalogos.js'
 
 const sxCabecera = {
   fontSize: '0.75rem',
@@ -30,15 +23,7 @@ const sxCelda = {
 
 export default function TablaTicketsAdmin({ tickets, seleccionadoId, onAbrir }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-        backgroundColor: 'var(--color-superficie)',
-        overflow: 'hidden',
-      }}
-    >
+    <Tarjeta sx={{ overflow: 'hidden' }}>
       <TableContainer>
         <Table size="small" sx={{ minWidth: 760 }}>
           <TableHead>
@@ -123,6 +108,6 @@ export default function TablaTicketsAdmin({ tickets, seleccionadoId, onAbrir }) 
           </TableBody>
         </Table>
       </TableContainer>
-    </Paper>
+    </Tarjeta>
   )
 }

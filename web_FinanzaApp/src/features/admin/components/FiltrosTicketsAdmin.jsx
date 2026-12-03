@@ -1,34 +1,6 @@
+import { sxBotonPanel } from '../../../components/ui/estilosBotones.js'
 import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
-
-const ESTADOS = {
-  ABIERTO: 'Abierto',
-  EN_PROCESO: 'En proceso',
-  CERRADO: 'Cerrado',
-}
-
-const CATEGORIAS = {
-  GENERAL: 'General',
-  CUENTA: 'Cuenta',
-  CARTERA: 'Cartera',
-  PAGOS: 'Pagos',
-  ERROR: 'Error',
-  OTRO: 'Otro',
-}
-
-const PRIORIDADES = {
-  BAJA: 'Baja',
-  MEDIA: 'Media',
-  ALTA: 'Alta',
-  URGENTE: 'Urgente',
-}
-
-const sxBoton = {
-  px: 2,
-  borderRadius: 'var(--radio-md)',
-  fontSize: '0.875rem',
-  fontWeight: 600,
-  textTransform: 'none',
-}
+import { CATEGORIAS, ESTADOS, PRIORIDADES } from '../constantes/ticketCatalogos.js'
 
 export default function FiltrosTicketsAdmin({
   filtros,
@@ -131,7 +103,7 @@ export default function FiltrosTicketsAdmin({
         sx={{ minWidth: 160 }}
       />
 
-      <Button onClick={onLimpiar} disabled={!hayFiltros} sx={sxBoton}>
+      <Button onClick={onLimpiar} disabled={!hayFiltros} sx={sxBotonPanel}>
         Limpiar filtros
       </Button>
 

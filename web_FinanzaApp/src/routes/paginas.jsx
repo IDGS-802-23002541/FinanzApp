@@ -12,19 +12,23 @@ export const ReactivarCuenta = lazy(
 export const CambioObligatorio = lazy(
   () => import('../features/auth/pages/CambioObligatorio.jsx'),
 )
-export const ListaCarteras = lazy(() => import('../features/carteras/pages/Lista.jsx'))
-export const DetalleCartera = lazy(() => import('../features/carteras/pages/Detalle.jsx'))
-export const DetalleResumen = lazy(
-  () => import('../features/carteras/pages/DetalleResumen.jsx'),
+export const ListaCarteras = lazy(
+  () => import('../features/carteras/pages/ListaCarteras.jsx'),
 )
-export const InvitacionQR = lazy(
-  () => import('../features/carteras/pages/InvitacionQR.jsx'),
+export const DetalleCartera = lazy(
+  () => import('../features/carteras/pages/DetalleCartera.jsx'),
+)
+export const ResumenCartera = lazy(
+  () => import('../features/carteras/pages/ResumenCartera.jsx'),
+)
+export const InvitacionCartera = lazy(
+  () => import('../features/invitaciones/pages/InvitacionCartera.jsx'),
 )
 export const CierreBalance = lazy(
-  () => import('../features/carteras/pages/CierreBalance.jsx'),
+  () => import('../features/balance/pages/CierreBalance.jsx'),
 )
-export const Contribuyentes = lazy(
-  () => import('../features/carteras/pages/Contribuyentes.jsx'),
+export const ColaboradoresCartera = lazy(
+  () => import('../features/colaboradores/pages/ColaboradoresCartera.jsx'),
 )
 export const TransaccionesCartera = lazy(
   () => import('../features/transacciones/pages/TransaccionesCartera.jsx'),

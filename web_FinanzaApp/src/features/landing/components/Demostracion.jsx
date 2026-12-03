@@ -1,5 +1,6 @@
 import { Box, Typography } from '@mui/material'
-import { POSTER_DEMO, VIDEO_DEMO, contenedor } from '../constantes.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { POSTER_DEMO, VIDEO_DEMO, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import Revelar from './Revelar.jsx'
 
@@ -20,12 +21,9 @@ export default function Demostracion() {
         texto="Planea, registra y comparte tus gastos sin perder el control."
       />
       <Revelar distancia={32} sx={{ mt: 4 }}>
-        <Box
+        <Tarjeta
           sx={{
             p: { xs: 1, sm: 1.5 },
-            backgroundColor: 'var(--color-superficie)',
-            border: '1px solid var(--color-borde)',
-            borderRadius: 'var(--radio-lg)',
           }}
         >
           <Box
@@ -46,7 +44,7 @@ export default function Demostracion() {
               borderRadius: 'var(--radio-sm)',
             }}
           />
-        </Box>
+        </Tarjeta>
       </Revelar>
       <Typography
         variant="caption"

@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { Box, Button, ButtonBase, IconButton, Stack, Typography } from '@mui/material'
 import {
   IconoCalendario,
@@ -5,7 +6,8 @@ import {
   IconoLapiz,
   IconoPapelera,
 } from '../../../components/ui/Iconos.jsx'
-import { aparienciaCategoria } from '../aparienciaCategoria.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { aparienciaCategoria } from '../utils/aparienciaCategoria.js'
 
 // La colaboración se distingue de lo propio con el color de selección (CA2).
 const ESTILO_ROL = {
@@ -42,6 +44,18 @@ function Etiqueta({ children, sx }) {
 
 // Tarjeta de una cartera del dashboard (HU-03.2): nombre, tipo, estatus, mi rol
 // y acciones. El clic completo es la HU-04.1.
+TarjetaCartera.propTypes = {
+  nombre: PropTypes.string.isRequired,
+  categoria: PropTypes.string.isRequired,
+  descripcion: PropTypes.string,
+  rol: PropTypes.string.isRequired,
+  estatus: PropTypes.string.isRequired,
+  periodo: PropTypes.string,
+  onAbrir: PropTypes.func.isRequired,
+  onEditar: PropTypes.func,
+  onInactivar: PropTypes.func,
+}
+
 function TarjetaCartera({
   nombre,
   categoria,
@@ -58,17 +72,7 @@ function TarjetaCartera({
   const puedeAdministrar = rol === 'Propietario' && estatus === 'Activa'
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: 'var(--color-superficie)',
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
-        overflow: 'hidden',
-      }}
-    >
+    <Tarjeta sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Box sx={{ height: '6px', backgroundColor: fondo }} />
 
       {/* CA4 de HU-03.2: el cuerpo de la tarjeta abre el detalle. */}
@@ -236,7 +240,7 @@ function TarjetaCartera({
             </>
           )}
         </Box>
-    </Box>
+    </Tarjeta>
   )
 }
 

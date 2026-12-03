@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { crearComentario } from '../api.js'
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { crearComentario } from '../services/landingApi.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { CORREO_VALIDO } from '../../../utils/constantes.js'
 
 const CAMPOS_VACIOS = { nombre: '', correo: '', comentario: '' }
 
@@ -77,15 +70,12 @@ function FormularioComentarios() {
   }
 
   return (
-    <Paper
+    <Tarjeta
       component="form"
       noValidate
       onSubmit={manejarEnvio}
-      elevation={0}
       sx={{
         p: { xs: 2.5, md: 4 },
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
         boxShadow: '0 1px 3px rgba(0, 0, 0, 0.06)',
       }}
     >
@@ -151,7 +141,7 @@ function FormularioComentarios() {
           {enviando ? 'Enviando…' : 'Enviar comentario'}
         </Button>
       </Stack>
-    </Paper>
+    </Tarjeta>
   )
 }
 

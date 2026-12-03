@@ -1,5 +1,5 @@
 import { Box, ButtonBase, Chip, Stack, Typography } from '@mui/material'
-import EstadoTicket from './EstadoTicket.jsx'
+import EstadoTicket from '../../../components/ui/EstadoTicket.jsx'
 import { formatearFecha } from '../../../utils/formato.js'
 import { IconoFlechaDerecha } from '../../../components/ui/Iconos.jsx'
 

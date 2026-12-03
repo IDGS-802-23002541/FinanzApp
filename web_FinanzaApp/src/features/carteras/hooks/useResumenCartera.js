@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listarPeriodos } from '../api.js'
-import { listarTransacciones } from '../../transacciones/api.js'
+import { listarPeriodos } from '../services/carterasApi.js'
+import { listarTransacciones } from '../../transacciones/services/transaccionesApi.js'
 
 export default function useResumenCartera(id, { recarga, periodoId }) {
   const [ultimas, setUltimas] = useState([])

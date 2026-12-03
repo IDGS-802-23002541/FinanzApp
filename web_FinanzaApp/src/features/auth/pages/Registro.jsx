@@ -3,15 +3,11 @@ import { Alert, Box, Stack, TextField } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
 import BotonEnviar from '../components/BotonEnviar.jsx'
-import CampoContrasena from '../components/CampoContrasena.jsx'
+import CampoContrasena from '../../../components/ui/CampoContrasena.jsx'
 import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
 import PieAuth from '../components/PieAuth.jsx'
-import { registrar } from '../api.js'
-import {
-  validarConfirmacion,
-  validarContraseniaNueva,
-  validarCorreo,
-} from '../validacion.js'
+import { registrar } from '../services/authApi.js'
+import { validarConfirmacion, validarContraseniaNueva, validarCorreo } from '../validaciones/validacion.js'
 
 function Registro() {
   const navegar = useNavigate()

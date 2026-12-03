@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { contenedor } from '../constantes.js'
+import { contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import ListaBeneficios from './ListaBeneficios.jsx'
 import Revelar from './Revelar.jsx'

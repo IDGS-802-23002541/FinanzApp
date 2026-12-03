@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { Box, Button, Typography } from '@mui/material'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -25,6 +26,12 @@ function agruparEnlaces(enlaces) {
 
 // Barra lateral compartida por los layouts de cliente y admin. En móvil se
 // monta dentro de un Drawer (`enDrawer`), así no arrastra el alto de la ventana.
+SideBar.propTypes = {
+  enlaces: PropTypes.arrayOf(PropTypes.object),
+  enDrawer: PropTypes.bool,
+  onNavegar: PropTypes.func,
+}
+
 export default function SideBar({ enlaces = [], enDrawer = false, onNavegar }) {
   const { usuario, cerrarSesion } = useAuth()
   const { tema } = useTema()

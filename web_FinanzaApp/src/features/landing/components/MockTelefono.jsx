@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material'
 import { formatearMonto } from '../../../utils/formato.js'
-import { MOVIMIENTOS, PETROLEO } from '../constantes.js'
+import { MOVIMIENTOS, PETROLEO } from '../constantes/constantes.js'
 
 export default function MockTelefono() {
   return (

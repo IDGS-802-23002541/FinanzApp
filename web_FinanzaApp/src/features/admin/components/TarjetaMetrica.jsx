@@ -1,5 +1,6 @@
-import { Paper, Typography } from '@mui/material'
+import { Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 export default function TarjetaMetrica({ etiqueta, valor, detalle, alerta = false, to }) {
   const contenido = (
@@ -28,19 +29,16 @@ export default function TarjetaMetrica({ etiqueta, valor, detalle, alerta = fals
   const sx = {
     p: 2.5,
     height: '100%',
-    border: '1px solid var(--color-borde)',
-    borderRadius: 'var(--radio-lg)',
     textAlign: 'left',
     display: 'flex',
     flexDirection: 'column',
     gap: 0.5,
   }
 
-  if (!to) return <Paper elevation={0} sx={sx}>{contenido}</Paper>
+  if (!to) return <Tarjeta sx={sx}>{contenido}</Tarjeta>
 
   return (
-    <Paper
-      elevation={0}
+    <Tarjeta
       component={RouterLink}
       to={to}
       sx={{
@@ -58,6 +56,6 @@ export default function TarjetaMetrica({ etiqueta, valor, detalle, alerta = fals
       <Typography variant="body2" sx={{ mt: 1, color: 'var(--color-primario)', fontWeight: 700 }}>
         Ver detalle →
       </Typography>
-    </Paper>
+    </Tarjeta>
   )
 }

@@ -10,7 +10,7 @@ import {
   FONDO_HOVER_OSCURO,
   PETROLEO,
   contenedor,
-} from '../constantes.js'
+} from '../constantes/constantes.js'
 
 export default function LandingHeader() {
   const [menuAbierto, setMenuAbierto] = useState(false)

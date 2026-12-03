@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material'
-import { EJEMPLOS, contenedor } from '../constantes.js'
+import { EJEMPLOS, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import IlustracionEjemplo from './IlustracionEjemplo.jsx'
 import Revelar from './Revelar.jsx'

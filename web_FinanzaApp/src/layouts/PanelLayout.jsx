@@ -1,13 +1,5 @@
 import { useState } from 'react'
-import {
-  AppBar,
-  Box,
-  Drawer,
-  IconButton,
-  Toolbar,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import { AppBar, Box, Drawer, IconButton, Toolbar, useMediaQuery, useTheme } from '@mui/material'
 import { Outlet } from 'react-router-dom'
 import SideBar from '../components/ui/SideBar.jsx'
 import Logo from '../components/ui/Logo.jsx'

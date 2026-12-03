@@ -1,28 +1,18 @@
 import { Suspense, lazy, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import {
-  Alert,
-  Box,
-  Chip,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
+import { Alert, Box, Chip, MenuItem, Stack,TextField,Typography,useMediaQuery,useTheme,} from '@mui/material'
 import { formatearMonto } from '../../../utils/formato.js'
 import useTransaccionesCartera from '../hooks/useTransaccionesCartera.js'
 import TarjetasTransacciones from '../components/TarjetasTransacciones.jsx'
 import TablaTransacciones from '../components/TablaTransacciones.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 const DialogoEliminarTransaccion = lazy(
   () => import('../components/DialogoEliminarTransaccion.jsx'),
 )
 const DialogoNuevaTransaccion = lazy(
-  () => import('../../carteras/components/DialogoNuevaTransaccion.jsx'),
+  () => import('../components/DialogoNuevaTransaccion.jsx'),
 )
 
 function TransaccionesCartera() {
@@ -48,15 +38,7 @@ function TransaccionesCartera() {
   const [eliminando, setEliminando] = useState(null)
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2.5,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
-      }}
-    >
+    <Tarjeta sx={{ p: 2.5 }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
@@ -173,7 +155,7 @@ function TransaccionesCartera() {
           />
         </Suspense>
       )}
-    </Paper>
+    </Tarjeta>
   )
 }
 

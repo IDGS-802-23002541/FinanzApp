@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { listarPeriodos } from '../../carteras/api.js'
-import { listarTransacciones } from '../api.js'
+import { listarPeriodos } from '../../carteras/services/carterasApi.js'
+import { listarTransacciones } from '../services/transaccionesApi.js'
 
 const PAGINACION_INICIAL = { pagina: 1, porPagina: 10, total: 0, totalPaginas: 0 }
 const TOTALES_INICIALES = { totalIngresos: 0, totalGastos: 0, balance: 0 }

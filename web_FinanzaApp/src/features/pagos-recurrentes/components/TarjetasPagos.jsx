@@ -1,6 +1,7 @@
 import { Box, Button, Chip, Stack, Tooltip, Typography } from '@mui/material'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
-import { venceHoyOAntes } from '../fechas.js'
+import { venceHoyOAntes } from '../../../utils/fechas.js'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 
 export default function TarjetasPagos({
   pagos,
@@ -15,15 +16,7 @@ export default function TarjetasPagos({
   return (
     <Stack spacing={1.25}>
       {pagos.map((pago) => (
-        <Box
-          key={pago.id}
-          sx={{
-            p: 2,
-            border: '1px solid var(--color-borde)',
-            borderRadius: 'var(--radio-lg)',
-            backgroundColor: 'var(--color-superficie)',
-          }}
-        >
+        <Tarjeta key={pago.id} sx={{ p: 2 }}>
           <Stack
             direction="row"
             sx={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.5 }}
@@ -100,7 +93,7 @@ export default function TarjetasPagos({
               </>
             )}
           </Stack>
-        </Box>
+        </Tarjeta>
       ))}
     </Stack>
   )

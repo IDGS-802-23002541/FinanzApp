@@ -3,16 +3,11 @@ import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
 import BotonEnviar from '../components/BotonEnviar.jsx'
-import CampoContrasena from '../components/CampoContrasena.jsx'
+import CampoContrasena from '../../../components/ui/CampoContrasena.jsx'
 import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
 import PieAuth from '../components/PieAuth.jsx'
-import { restablecerContrasenia, solicitarCodigo } from '../api.js'
-import {
-  validarCodigo,
-  validarConfirmacion,
-  validarContraseniaNueva,
-  validarCorreo,
-} from '../validacion.js'
+import { restablecerContrasenia, solicitarCodigo } from '../services/authApi.js'
+import { validarCodigo,validarConfirmacion,validarContraseniaNueva,validarCorreo,} from '../validaciones/validacion.js'
 
 const TEXTOS_PASO = {
   1: {

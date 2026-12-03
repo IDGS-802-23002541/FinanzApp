@@ -1,13 +1,6 @@
-import {
-  Box,
-  Button,
-  ListSubheader,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-} from '@mui/material'
-import { PRESETS } from '../constantes.js'
+import { Box, Button, ListSubheader, MenuItem, Stack, TextField } from '@mui/material'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { PRESETS } from '../constantes/constantes.js'
 import { formatearFecha } from '../../../utils/formato.js'
 
 export default function FiltrosReporte({
@@ -21,14 +14,7 @@ export default function FiltrosReporte({
   onExportar,
 }) {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2.5,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-      }}
-    >
+    <Tarjeta sx={{ p: 2.5 }}>
       <Stack spacing={2}>
         <Box
           sx={{
@@ -143,6 +129,6 @@ export default function FiltrosReporte({
           </Button>
         </Stack>
       </Stack>
-    </Paper>
+    </Tarjeta>
   )
 }

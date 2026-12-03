@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listarTickets, listarTrabajadores } from '../api.js'
+import { listarTickets, listarTrabajadores } from '../services/adminApi.js'
 
 const FILTROS_INICIALES = {
   estado: '',

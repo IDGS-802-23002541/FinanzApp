@@ -1,15 +1,8 @@
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Typography,
-} from '@mui/material'
-import Tarjeta from './Tarjeta.jsx'
-import CampoContrasena from '../../auth/components/CampoContrasena.jsx'
+import { Box, Button, Typography } from '@mui/material'
+import TarjetaSeccion from './TarjetaSeccion.jsx'
+import CampoContrasena from '../../../components/ui/CampoContrasena.jsx'
 import useZonaRiesgo from '../hooks/useZonaRiesgo.js'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 
 const sxBoton = { px: 2, fontSize: '0.875rem' }
 
@@ -51,7 +44,7 @@ function ZonaRiesgo() {
   const detalle = accion ? ACCIONES[accion] : null
 
   return (
-    <Tarjeta
+    <TarjetaSeccion
       titulo="Zona de riesgo"
       subtitulo="Revísalas bien: sacan tu cuenta de servicio y afectan a las carteras de las que eres propietario."
     >
@@ -88,43 +81,47 @@ function ZonaRiesgo() {
         </Button>
       </Box>
 
-      <Dialog open={Boolean(detalle)} onClose={cancelar} maxWidth="xs" fullWidth>
-        <DialogoTitulo alCerrar={cancelar}>{detalle?.titulo}</DialogoTitulo>
-        <DialogContent>
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-            {detalle?.texto}
-          </Typography>
-          <Box sx={{ mt: 2 }}>
-            <CampoContrasena
-              size="small"
-              label="Contraseña actual"
-              autoComplete="current-password"
-              value={contrasenia}
-              onChange={(evento) => {
-                setContrasenia(evento.target.value)
-                setErrorContrasenia('')
-              }}
-              error={Boolean(errorContrasenia)}
-              helperText={errorContrasenia}
-            />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={cancelar} sx={sxBoton} disabled={enviando}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={confirmar}
-            variant="contained"
-            color={accion === 'eliminar' ? 'error' : 'warning'}
-            disabled={enviando}
-            sx={sxBoton}
-          >
-            {enviando ? 'Procesando…' : detalle?.boton}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Tarjeta>
+      <DialogoBase
+        abierto={Boolean(detalle)}
+        onCerrar={cancelar}
+        titulo={detalle?.titulo ?? ''}
+        maxWidth="xs"
+        acciones={
+          <>
+            <Button onClick={cancelar} sx={sxBoton} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={confirmar}
+              variant="contained"
+              color={accion === 'eliminar' ? 'error' : 'warning'}
+              disabled={enviando}
+              sx={sxBoton}
+            >
+              {enviando ? 'Procesando…' : detalle?.boton}
+            </Button>
+          </>
+        }
+      >
+        <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
+          {detalle?.texto}
+        </Typography>
+        <Box sx={{ mt: 2 }}>
+          <CampoContrasena
+            size="small"
+            label="Contraseña actual"
+            autoComplete="current-password"
+            value={contrasenia}
+            onChange={(evento) => {
+              setContrasenia(evento.target.value)
+              setErrorContrasenia('')
+            }}
+            error={Boolean(errorContrasenia)}
+            helperText={errorContrasenia}
+          />
+        </Box>
+      </DialogoBase>
+    </TarjetaSeccion>
   )
 }
 

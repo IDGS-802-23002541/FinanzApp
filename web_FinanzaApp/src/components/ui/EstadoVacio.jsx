@@ -1,7 +1,15 @@
+import PropTypes from 'prop-types'
 import { Box, Stack, Typography } from '@mui/material'
 
 // Estado vacío de una sección del panel: ícono, mensaje y una acción opcional.
 // Se usa en las pestañas del detalle para que todas se lean igual.
+EstadoVacio.propTypes = {
+  Icono: PropTypes.elementType,
+  titulo: PropTypes.string.isRequired,
+  descripcion: PropTypes.string,
+  accion: PropTypes.node,
+}
+
 export default function EstadoVacio({ Icono, titulo, descripcion, accion }) {
   return (
     <Stack

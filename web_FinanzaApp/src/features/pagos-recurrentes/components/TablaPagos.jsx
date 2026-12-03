@@ -13,7 +13,7 @@ import {
 } from '@mui/material'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
 import { IconoCheck } from '../../../components/ui/Iconos.jsx'
-import { venceHoyOAntes } from '../fechas.js'
+import { venceHoyOAntes } from '../../../utils/fechas.js'
 
 const COLUMNAS = [
   'Concepto',

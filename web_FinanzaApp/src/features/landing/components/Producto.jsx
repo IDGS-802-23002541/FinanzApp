@@ -1,5 +1,5 @@
 import { Box, Chip, Stack, Typography } from '@mui/material'
-import { COMPARATIVA, contenedor } from '../constantes.js'
+import { COMPARATIVA, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import ListaBeneficios from './ListaBeneficios.jsx'
 import MockNavegador from './MockNavegador.jsx'

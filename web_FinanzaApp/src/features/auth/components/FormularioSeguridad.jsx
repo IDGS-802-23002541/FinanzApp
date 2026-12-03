@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Alert, Box, Button } from '@mui/material'
-import CampoContrasena from './CampoContrasena.jsx'
+import CampoContrasena from '../../../components/ui/CampoContrasena.jsx'
 import { IconoCandado } from '../../../components/ui/Iconos.jsx'
-import { validarConfirmacion, validarContraseniaNueva } from '../validacion.js'
-import { cambiarContrasenia } from '../api.js'
+import { validarConfirmacion, validarContraseniaNueva } from '../validaciones/validacion.js'
+import { cambiarContrasenia } from '../services/authApi.js'
 
 const FORMULARIO_VACIO = { actual: '', nueva: '', confirmar: '' }
 

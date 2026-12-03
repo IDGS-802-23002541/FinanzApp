@@ -1,21 +1,10 @@
+import { sxBotonCompacto } from '../../../components/ui/estilosBotones.js'
 import { useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  MenuItem,
-  Stack,
-  TextField,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
-import SelectorCategorias from '../../carteras/components/SelectorCategorias.jsx'
-import { crearPago, editarPago } from '../api.js'
+import { Alert, Box, Button, MenuItem, Stack, TextField, useMediaQuery, useTheme } from '@mui/material'
+import SelectorCategorias from '../../categorias/components/SelectorCategorias.jsx'
+import { crearPago, editarPago } from '../services/pagosApi.js'
 import { hoyISO } from '../../../utils/fechas.js'
-import DialogoTitulo from '../../../components/ui/DialogoTitulo.jsx'
+import DialogoBase from '../../../components/ui/DialogoBase.jsx'
 
 const FRECUENCIAS = [
   { valor: 'DIARIO', texto: 'Diario' },
@@ -24,12 +13,6 @@ const FRECUENCIAS = [
   { valor: 'MENSUAL', texto: 'Mensual' },
   { valor: 'ANUAL', texto: 'Anual' },
 ]
-
-const sxBoton = {
-  px: 2,
-  fontSize: '0.875rem',
-  textTransform: 'none',
-}
 
 function validar({ nombre, monto, frecuencia, fechaCorte }) {
   const errores = {}
@@ -111,14 +94,30 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
   }
 
   return (
-    <Dialog open onClose={onCerrar} maxWidth="sm" fullWidth fullScreen={pantallaChica}>
-      <Box component="form" noValidate onSubmit={enviar}>
-        <DialogoTitulo alCerrar={onCerrar} sx={{ fontWeight: 700 }}>
-          {esEdicion ? 'Editar pago recurrente' : 'Nuevo pago recurrente'}
-        </DialogoTitulo>
-
-        <DialogContent dividers>
-          <Stack spacing={2}>
+    <DialogoBase
+      onCerrar={onCerrar}
+      titulo={esEdicion ? 'Editar pago recurrente' : 'Nuevo pago recurrente'}
+      tituloSx={{ fontWeight: 700 }}
+      maxWidth="sm"
+      fullScreen={pantallaChica}
+      dividers
+      onSubmit={enviar}
+      acciones={
+        <>
+          <Button onClick={onCerrar} disabled={enviando} sx={sxBotonCompacto}>
+            Cancelar
+          </Button>
+          <Button type="submit" variant="contained" disabled={enviando} sx={sxBotonCompacto}>
+            {enviando
+              ? 'Guardando…'
+              : esEdicion
+                ? 'Guardar cambios'
+                : 'Guardar pago'}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={2}>
             <TextField
               size="small"
               required
@@ -197,23 +196,8 @@ function DialogoNuevoPago({ carteraId, pago, onCerrar, onGuardado }) {
             </Box>
 
             {errorEnvio && <Alert severity="error">{errorEnvio}</Alert>}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={onCerrar} disabled={enviando} sx={sxBoton}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="contained" disabled={enviando} sx={sxBoton}>
-            {enviando
-              ? 'Guardando…'
-              : esEdicion
-                ? 'Guardar cambios'
-                : 'Guardar pago'}
-          </Button>
-        </DialogActions>
-      </Box>
-    </Dialog>
+      </Stack>
+    </DialogoBase>
   )
 }
 

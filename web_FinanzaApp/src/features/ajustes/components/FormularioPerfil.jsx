@@ -1,5 +1,5 @@
 import { Alert, Box, Button, TextField } from '@mui/material'
-import Tarjeta from './Tarjeta.jsx'
+import TarjetaSeccion from './TarjetaSeccion.jsx'
 import Dato from './Dato.jsx'
 import useFormularioPerfil from '../hooks/useFormularioPerfil.js'
 import { AvatarUsuario, IconoCheck } from '../../../components/ui/Iconos.jsx'
@@ -26,7 +26,7 @@ function FormularioPerfil() {
     .toUpperCase()
 
   return (
-    <Tarjeta
+    <TarjetaSeccion
       titulo="Perfil"
       subtitulo="Tu nombre y contacto se reflejan en toda la app."
       avatar={
@@ -117,7 +117,7 @@ function FormularioPerfil() {
           {guardando ? 'Guardando…' : 'Guardar cambios'}
         </Button>
       </Box>
-    </Tarjeta>
+    </TarjetaSeccion>
   )
 }
 

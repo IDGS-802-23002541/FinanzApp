@@ -1,5 +1,5 @@
 import { Accordion, AccordionDetails, AccordionSummary, Box, Stack, Typography } from '@mui/material'
-import { PREGUNTAS, contenedor } from '../constantes.js'
+import { PREGUNTAS, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import IconoAcordeon from './IconoAcordeon.jsx'
 

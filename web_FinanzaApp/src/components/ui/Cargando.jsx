@@ -1,17 +1,12 @@
-import { Box, Paper, Skeleton, Stack, TableCell, TableRow } from '@mui/material'
+import PropTypes from 'prop-types'
+import { Box, Skeleton, Stack, TableCell, TableRow } from '@mui/material'
+import Tarjeta from './Tarjeta.jsx'
 
 const sxBloque = { backgroundColor: 'var(--color-superficie-suave)' }
 
 function TarjetaEsqueleto() {
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
-      }}
-    >
+    <Tarjeta sx={{ p: 2 }}>
       <Skeleton variant="text" width="55%" sx={sxBloque} />
       <Skeleton
         variant="rounded"
@@ -20,11 +15,16 @@ function TarjetaEsqueleto() {
         sx={{ ...sxBloque, mt: 1 }}
       />
       <Skeleton variant="text" width="80%" sx={{ ...sxBloque, mt: 0.5 }} />
-    </Paper>
+    </Tarjeta>
   )
 }
 
 // Filas de esqueleto para una tabla que ya tiene su TableHead visible.
+FilasTablaCargando.propTypes = {
+  filas: PropTypes.number,
+  columnas: PropTypes.number,
+}
+
 export function FilasTablaCargando({ filas = 5, columnas = 4 }) {
   return Array.from({ length: filas }).map((_, indiceFila) => (
     <TableRow key={indiceFila}>
@@ -43,6 +43,13 @@ export function FilasTablaCargando({ filas = 5, columnas = 4 }) {
 
 // Estados de carga con la forma del contenido: tabla, tarjetas, lista,
 // detalle o formulario. Evita el spinner centrado que deja la pantalla vacía.
+Cargando.propTypes = {
+  variante: PropTypes.oneOf(['detalle', 'tabla', 'tarjetas', 'lista', 'formulario']),
+  filas: PropTypes.number,
+  columnas: PropTypes.number,
+  tarjetas: PropTypes.number,
+}
+
 export default function Cargando({
   variante = 'detalle',
   filas = 5,
@@ -51,14 +58,7 @@ export default function Cargando({
 }) {
   if (variante === 'tabla') {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          border: '1px solid var(--color-borde)',
-          borderRadius: 'var(--radio-lg)',
-          overflow: 'hidden',
-        }}
-      >
+      <Tarjeta sx={{ overflow: 'hidden' }}>
         <Box
           sx={{
             display: 'grid',
@@ -99,7 +99,7 @@ export default function Cargando({
             </Box>
           ))}
         </Stack>
-      </Paper>
+      </Tarjeta>
     )
   }
 
@@ -123,15 +123,7 @@ export default function Cargando({
     return (
       <Stack spacing={1.5}>
         {Array.from({ length: filas }).map((_, indice) => (
-          <Paper
-            key={indice}
-            elevation={0}
-            sx={{
-              p: 2,
-              border: '1px solid var(--color-borde)',
-              borderRadius: 'var(--radio-md)',
-            }}
-          >
+          <Tarjeta key={indice} sx={{ p: 2, borderRadius: 'var(--radio-md)' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
               <Skeleton variant="circular" width={40} height={40} sx={sxBloque} />
               <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -139,7 +131,7 @@ export default function Cargando({
                 <Skeleton variant="text" width="70%" sx={sxBloque} />
               </Box>
             </Box>
-          </Paper>
+          </Tarjeta>
         ))}
       </Stack>
     )
@@ -162,14 +154,7 @@ export default function Cargando({
 
   return (
     <Stack spacing={2}>
-      <Paper
-        elevation={0}
-        sx={{
-          p: 2.5,
-          border: '1px solid var(--color-borde)',
-          borderRadius: 'var(--radio-lg)',
-        }}
-      >
+      <Tarjeta sx={{ p: 2.5 }}>
         <Skeleton variant="text" width="40%" sx={sxBloque} />
         <Skeleton variant="text" width="75%" sx={sxBloque} />
         <Skeleton
@@ -178,7 +163,7 @@ export default function Cargando({
           height={36}
           sx={{ ...sxBloque, mt: 1.5 }}
         />
-      </Paper>
+      </Tarjeta>
       <Box
         sx={{
           display: 'grid',

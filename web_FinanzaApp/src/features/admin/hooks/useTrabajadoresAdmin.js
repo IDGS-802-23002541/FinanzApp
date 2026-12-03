@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listarTrabajadores } from '../api.js'
+import { listarTrabajadores } from '../services/adminApi.js'
 
 const POR_PAGINA = 10
 

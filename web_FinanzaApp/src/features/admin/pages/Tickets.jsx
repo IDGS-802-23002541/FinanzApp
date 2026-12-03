@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, Box, Button, Pagination, Stack, Typography, useMediaQuery, useTheme } from '@mui/material'
+import { Alert, Box, Button, Pagination, Stack, useMediaQuery, useTheme } from '@mui/material'
 import EncabezadoPagina from '../../../components/ui/EncabezadoPagina.jsx'
 import Cargando from '../../../components/ui/Cargando.jsx'
+import EstadoVacio from '../../../components/ui/EstadoVacio.jsx'
 import FiltrosTicketsAdmin from '../components/FiltrosTicketsAdmin.jsx'
 import TablaTicketsAdmin from '../components/TablaTicketsAdmin.jsx'
 import TarjetasTicketsAdmin from '../components/TarjetasTicketsAdmin.jsx'
@@ -13,28 +14,9 @@ function TicketsAdmin() {
   const bajarAlDetalle = useRef(false)
   const tema = useTheme()
   const esMovil = useMediaQuery(tema.breakpoints.down('md'))
-  const {
-    tickets,
-    setTickets,
-    filtros,
-    cargando,
-    error,
-    pagina,
-    total,
-    setTotal,
-    totalPaginas,
-    seleccionado,
-    seleccionadoId,
-    setSeleccionadoId,
-    trabajadores,
-    cargandoTrabajadores,
-    errorAsignacion,
-    hayFiltros,
-    setPagina,
-    recargar,
-    cambiarFiltro,
-    limpiarFiltros,
-  } = useTicketsAdmin()
+  const { tickets, setTickets,filtros, cargando, error,pagina, total,setTotal,totalPaginas,seleccionado,
+    seleccionadoId,setSeleccionadoId,trabajadores, cargandoTrabajadores, errorAsignacion, hayFiltros, setPagina,
+    recargar, cambiarFiltro, limpiarFiltros, } = useTicketsAdmin()
   const [resaltarDetalle, setResaltarDetalle] = useState(false)
   const [avisoCierre, setAvisoCierre] = useState('')
 
@@ -110,25 +92,21 @@ function TicketsAdmin() {
       {cargando ? (
         <Cargando variante={esMovil ? 'lista' : 'tabla'} columnas={7} filas={6} />
       ) : tickets.length === 0 ? (
-        <Box
-          sx={{
-            p: 4,
-            border: '1px dashed var(--color-borde-fuerte)',
-            borderRadius: 'var(--radio-lg)',
-            textAlign: 'center',
-          }}
-        >
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-            {hayFiltros
+        <EstadoVacio
+          titulo="Sin tickets"
+          descripcion={
+            hayFiltros
               ? 'No hay tickets que coincidan con los filtros.'
-              : 'No hay tickets para mostrar.'}
-          </Typography>
-          {hayFiltros && (
-            <Button size="small" onClick={limpiarFiltros} sx={{ mt: 1.5 }}>
-              Limpiar filtros
-            </Button>
-          )}
-        </Box>
+              : 'No hay tickets para mostrar.'
+          }
+          accion={
+            hayFiltros && (
+              <Button size="small" onClick={limpiarFiltros}>
+                Limpiar filtros
+              </Button>
+            )
+          }
+        />
       ) : esMovil ? (
         <TarjetasTicketsAdmin
           tickets={tickets}
@@ -155,18 +133,10 @@ function TicketsAdmin() {
       )}
 
       {!seleccionado ? (
-        <Box
-          sx={{
-            p: 4,
-            border: '1px dashed var(--color-borde-fuerte)',
-            borderRadius: 'var(--radio-lg)',
-            textAlign: 'center',
-          }}
-        >
-          <Typography sx={{ fontSize: '0.875rem', color: 'var(--color-texto-secundario)' }}>
-            Selecciona un ticket para atenderlo.
-          </Typography>
-        </Box>
+        <EstadoVacio
+          titulo="Sin ticket seleccionado"
+          descripcion="Selecciona un ticket para atenderlo."
+        />
       ) : (
         <Box
           ref={detalleRef}

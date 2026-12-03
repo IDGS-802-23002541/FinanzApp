@@ -5,11 +5,8 @@ import AuthLayout from '../components/AuthLayout.jsx'
 import BotonEnviar from '../components/BotonEnviar.jsx'
 import EncabezadoAuth from '../components/EncabezadoAuth.jsx'
 import PieAuth from '../components/PieAuth.jsx'
-import {
-  confirmarReactivacion,
-  solicitarCodigoReactivacion,
-} from '../api.js'
-import { validarCodigo, validarCorreo } from '../validacion.js'
+import { confirmarReactivacion, solicitarCodigoReactivacion } from '../services/authApi.js'
+import { validarCodigo, validarCorreo } from '../validaciones/validacion.js'
 
 const TEXTOS_PASO = {
   1: {

@@ -11,9 +11,9 @@ const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/marca/logo-color.svg',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/assets/marca/logo-color.svg',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
 ]
 
 // Prefijos de la API: se dejan pasar sin interceptar ni guardar.

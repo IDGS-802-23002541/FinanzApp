@@ -1,36 +1,14 @@
 import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import PublicLayout from '../layouts/PublicLayout.jsx'
-import ProtectedRoute from '../routes/ProtectedRoute.jsx'
-import RoleRoute from '../routes/RoleRoute.jsx'
+import ProtectedRoute from './ProtectedRoute.jsx'
+import RoleRoute from './RoleRoute.jsx'
 import Cargando from '../components/ui/Cargando.jsx'
 import { ROLES } from '../utils/constantes.js'
-import {
-  Ajustes,
-  BuzonComentarios,
-  CambioObligatorio,
-  CierreBalance,
-  Contribuyentes,
-  DetalleCartera,
-  DetalleResumen,
-  InicioAdmin,
-  InvitacionQR,
-  Landing,
-  ListaCarteras,
-  Login,
-  Monitoreo,
-  PaginaNoEncontrada,
-  PagosCartera,
-  PanelLayout,
-  ReactivarCuenta,
-  RecuperarContrasena,
-  Registro,
-  Reportes,
-  Soporte,
-  TicketsAdmin,
-  Trabajadores,
-  TransaccionesCartera,
-} from './paginas.jsx'
+import { Ajustes, BuzonComentarios, CambioObligatorio, CierreBalance, ColaboradoresCartera, DetalleCartera, InicioAdmin, InvitacionCartera,
+
+  Landing, ListaCarteras, Login, Monitoreo, PaginaNoEncontrada, PagosCartera, PanelLayout, ReactivarCuenta, RecuperarContrasena, Registro,
+  Reportes, ResumenCartera, Soporte, TicketsAdmin, Trabajadores, TransaccionesCartera } from './paginas.jsx'
 
 function conSuspenso(elemento) {
   return (
@@ -67,11 +45,11 @@ export const router = createBrowserRouter([
                 element: conSuspenso(<DetalleCartera />),
                 children: [
                   { index: true, element: <Navigate to="resumen" replace /> },
-                  { path: 'resumen', element: conSuspenso(<DetalleResumen />) },
+                  { path: 'resumen', element: conSuspenso(<ResumenCartera />) },
                   { path: 'transacciones', element: conSuspenso(<TransaccionesCartera />) },
-                  { path: 'contribuyentes', element: conSuspenso(<Contribuyentes />) },
+                  { path: 'contribuyentes', element: conSuspenso(<ColaboradoresCartera />) },
                   { path: 'pagos', element: conSuspenso(<PagosCartera />) },
-                  { path: 'invitacion', element: conSuspenso(<InvitacionQR />) },
+                  { path: 'invitacion', element: conSuspenso(<InvitacionCartera />) },
                   { path: 'cierre', element: conSuspenso(<CierreBalance />) },
                 ],
               },

@@ -1,11 +1,12 @@
 import { Box, Chip, Stack, Typography } from '@mui/material'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import { IconoCartera } from '../../../components/ui/Iconos.jsx'
 import { formatearMonto } from '../../../utils/formato.js'
-import { BLANCO, MOVIMIENTOS, PETROLEO } from '../constantes.js'
+import { BLANCO, MOVIMIENTOS, PETROLEO } from '../constantes/constantes.js'
 
 export default function SimulacionCartera() {
   return (
-    <Box
+    <Tarjeta
       sx={{
         position: 'relative',
         width: '100%',
@@ -13,8 +14,6 @@ export default function SimulacionCartera() {
         p: { xs: 2.5, sm: 3 },
         backgroundColor: BLANCO,
         color: PETROLEO,
-        border: '1px solid var(--color-borde)',
-        borderRadius: 'var(--radio-lg)',
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
       }}
     >
@@ -102,6 +101,6 @@ export default function SimulacionCartera() {
           </Box>
         ))}
       </Stack>
-    </Box>
+    </Tarjeta>
   )
 }

@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material'
 import Logo from '../../../components/ui/Logo.jsx'
-import { BLANCO, PETROLEO, TEXTO_SOBRE_OSCURO, contenedor } from '../constantes.js'
+import { BLANCO, PETROLEO, TEXTO_SOBRE_OSCURO, contenedor } from '../constantes/constantes.js'
 
 export default function FooterLanding() {
   return (
